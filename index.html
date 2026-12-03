@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#020617" />
   <title>Adil Jahid Yt</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link id="app-manifest" rel="manifest" />
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen p-5">
   <div class="max-w-4xl mx-auto space-y-6">
@@ -13,42 +15,56 @@
         <h1 class="text-4xl font-extrabold tracking-tight">Adil Jahid Yt</h1>
         <p class="text-lg text-slate-400 mt-1">Home Menu</p>
       </div>
-      <span class="text-base font-semibold px-4 py-2 rounded-full bg-emerald-500/20 text-emerald-300">
-        Ready
-      </span>
+      <button id="install-btn" type="button" class="text-base font-bold px-5 py-3 rounded-2xl bg-emerald-500 text-slate-950">
+        Download App
+      </button>
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-      <button type="button" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-3xl p-6 text-left space-y-2 transition">
+      <button type="button" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-left space-y-2">
         <div class="text-3xl font-bold text-red-400">YT</div>
         <div class="text-2xl font-bold">Channels</div>
       </button>
-
-      <button type="button" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-3xl p-6 text-left space-y-2 transition">
+      <button type="button" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-left space-y-2">
         <div class="text-3xl font-bold text-sky-400">@</div>
         <div class="text-2xl font-bold">Gmail</div>
       </button>
-
-      <button type="button" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-3xl p-6 text-left space-y-2 transition">
+      <button type="button" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-left space-y-2">
         <div class="text-3xl font-bold text-emerald-400">$</div>
         <div class="text-2xl font-bold">AdSense</div>
       </button>
-
-      <button type="button" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-3xl p-6 text-left space-y-2 transition">
+      <button type="button" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-left space-y-2">
         <div class="text-3xl font-bold text-amber-400">↺</div>
         <div class="text-2xl font-bold">Recovery</div>
       </button>
-
-      <button type="button" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-3xl p-6 text-left space-y-2 transition">
+      <button type="button" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-left space-y-2">
         <div class="text-3xl font-bold text-purple-400">A</div>
         <div class="text-2xl font-bold">Adil Work</div>
       </button>
-
-      <button type="button" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-3xl p-6 text-left space-y-2 transition">
+      <button type="button" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-left space-y-2">
         <div class="text-3xl font-bold text-cyan-400">J</div>
         <div class="text-2xl font-bold">Jahid Work</div>
       </button>
     </div>
   </div>
+
+  <script>
+    const manifest = {
+      name: "Adil Jahid Yt",
+      short_name: "Adil Jahid Yt",
+      start_url: "/",
+      display: "standalone",
+      background_color: "#020617",
+      theme_color: "#020617",
+      icons: [{ src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Ctext x='96' y='118' font-size='76' font-family='Arial' font-weight='bold' fill='%2334d399' text-anchor='middle'%3EAJ%3C/text%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml" }]
+    };
+    document.getElementById("app-manifest").href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+    let deferredPrompt;
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
+    document.getElementById("install-btn").addEventListener("click", async () => {
+      if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; return; }
+      alert("ব্রাউজারের তিন ফোঁটা (⋮) মেনু থেকে Add to Home screen বা Install app চাপুন।");
+    });
+  </script>
 </body>
 </html>
