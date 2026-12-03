@@ -8,47 +8,140 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link id="app-manifest" rel="manifest" />
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-5">
-  <div class="max-w-4xl mx-auto space-y-6">
-    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-24">
+  <div id="lock-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-5">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-7 space-y-5">
       <div>
-        <h1 class="text-4xl font-extrabold tracking-tight">Adil Jahid Yt</h1>
-        <p class="text-lg text-slate-400 mt-1">Home Menu</p>
+        <h2 class="text-3xl font-extrabold">Adil Jahid Yt</h2>
+        <p class="text-lg text-slate-400 mt-1">Enter PIN to Unlock</p>
       </div>
-      <button id="install-btn" type="button" class="text-base font-bold px-5 py-3 rounded-2xl bg-emerald-500 text-slate-950">
-        Download App
-      </button>
-    </div>
-
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-      <button type="button" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-left space-y-2">
-        <div class="text-3xl font-bold text-red-400">YT</div>
-        <div class="text-2xl font-bold">Channels</div>
-      </button>
-      <button type="button" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-left space-y-2">
-        <div class="text-3xl font-bold text-sky-400">@</div>
-        <div class="text-2xl font-bold">Gmail</div>
-      </button>
-      <button type="button" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-left space-y-2">
-        <div class="text-3xl font-bold text-emerald-400">$</div>
-        <div class="text-2xl font-bold">AdSense</div>
-      </button>
-      <button type="button" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-left space-y-2">
-        <div class="text-3xl font-bold text-amber-400">↺</div>
-        <div class="text-2xl font-bold">Recovery</div>
-      </button>
-      <button type="button" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-left space-y-2">
-        <div class="text-3xl font-bold text-purple-400">A</div>
-        <div class="text-2xl font-bold">Adil Work</div>
-      </button>
-      <button type="button" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-left space-y-2">
-        <div class="text-3xl font-bold text-cyan-400">J</div>
-        <div class="text-2xl font-bold">Jahid Work</div>
+      <input id="pin-input" type="password" inputmode="numeric" placeholder="PIN" class="w-full bg-slate-950 border border-slate-700 rounded-2xl px-4 py-4 text-3xl tracking-widest text-center text-white focus:outline-none focus:border-emerald-400" />
+      <p id="pin-error" class="text-base text-rose-400 hidden">Wrong PIN</p>
+      <button id="unlock-btn" type="button" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xl py-4 rounded-2xl">
+        Unlock
       </button>
     </div>
   </div>
 
+  <div id="app-content" class="max-w-5xl mx-auto p-4 sm:p-6 space-y-5 hidden">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold">Adil Jahid Yt</h1>
+        <p class="text-base text-slate-400">Private Channel Manager</p>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="lock-btn" type="button" class="text-base font-bold px-4 py-2.5 rounded-2xl bg-slate-800 text-slate-200">Lock</button>
+        <button id="install-btn" type="button" class="text-base font-bold px-4 py-2.5 rounded-2xl bg-emerald-500 text-slate-950">Download App</button>
+      </div>
+    </div>
+
+    <input id="global-search" type="text" placeholder="Search channel, gmail, number, IP, buyer..." class="w-full bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3.5 text-lg text-white focus:outline-none focus:border-emerald-400" />
+
+    <div id="tab-buttons" class="flex gap-2 overflow-x-auto pb-1">
+      <button data-tab="dashboard" class="tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-base font-bold bg-emerald-500 text-slate-950">Dashboard</button>
+      <button data-tab="channels" class="tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-base font-bold bg-slate-900 text-slate-300 border border-slate-800">Channels</button>
+      <button data-tab="schedule" class="tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-base font-bold bg-slate-900 text-slate-300 border border-slate-800">Upload Schedule</button>
+      <button data-tab="voice" class="tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-base font-bold bg-slate-900 text-slate-300 border border-slate-800">Voice Library</button>
+      <button data-tab="deals" class="tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-base font-bold bg-slate-900 text-slate-300 border border-slate-800">Deals & Sales</button>
+      <button data-tab="adsense" class="tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-base font-bold bg-slate-900 text-slate-300 border border-slate-800">AdSense</button>
+      <button data-tab="recovery" class="tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-base font-bold bg-slate-900 text-slate-300 border border-slate-800">Recovery</button>
+      <button data-tab="subscriptions" class="tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-base font-bold bg-slate-900 text-slate-300 border border-slate-800">Subscriptions</button>
+      <button data-tab="settings" class="tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-base font-bold bg-slate-900 text-slate-300 border border-slate-800">Settings</button>
+    </div>
+
+    <section id="panel-dashboard" class="tab-panel space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5"><div class="text-base text-slate-400">Total Channels</div><div class="text-3xl font-extrabold mt-1">0</div></div>
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5"><div class="text-base text-emerald-400">Monetized</div><div class="text-3xl font-extrabold mt-1">0</div></div>
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5"><div class="text-base text-rose-400">Demonetized / Removed</div><div class="text-3xl font-extrabold mt-1">0</div></div>
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5"><div class="text-base text-amber-400">In Review / Strikes</div><div class="text-3xl font-extrabold mt-1">0</div></div>
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5"><div class="text-base text-sky-400">Active Deals / Sold</div><div class="text-3xl font-extrabold mt-1">0</div></div>
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5"><div class="text-base text-purple-400">Today Uploads</div><div class="text-3xl font-extrabold mt-1">0</div></div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-2">
+        <h2 class="text-2xl font-bold">Today & This Week</h2>
+        <p class="text-lg text-slate-300">Uploads, re-apply dates, verification steps, subscriptions, and deal deadlines will appear here.</p>
+      </div>
+    </section>
+
+    <section id="panel-channels" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-3">
+      <h2 class="text-2xl font-bold">Channels</h2>
+      <p class="text-lg text-slate-300">Channel info, status, monetization & re-apply dates, strikes, Gmail & recovery, 10 backup codes, AdSense, browser/proxy/IP, videos, voice files, and notes.</p>
+    </section>
+
+    <section id="panel-schedule" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-3">
+      <h2 class="text-2xl font-bold">Upload Schedule & Calendar</h2>
+      <p class="text-lg text-slate-300">Date, time, channel, title, topic, status (Plan / Script / Voice Ready / Editing / Uploaded), and calendar view.</p>
+    </section>
+
+    <section id="panel-voice" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-3">
+      <h2 class="text-2xl font-bold">Voice Library</h2>
+      <p class="text-lg text-slate-300">Record or upload 7-8 voices per channel, link with video title, track Unused / Used status, play, download, and delete.</p>
+    </section>
+
+    <section id="panel-deals" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-3">
+      <h2 class="text-2xl font-bold">Channel Sales & Deals</h2>
+      <p class="text-lg text-slate-300">Sold channel, date, buyer name & Facebook link, start/end date-time, price, paid/due amount, status, and transferred account notes.</p>
+    </section>
+
+    <section id="panel-adsense" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-3">
+      <h2 class="text-2xl font-bold">AdSense</h2>
+      <p class="text-lg text-slate-300">AdSense ID, Gmail, password, connected channels, payment & verification status.</p>
+    </section>
+
+    <section id="panel-recovery" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-3">
+      <h2 class="text-2xl font-bold">Recovery Center</h2>
+      <p class="text-lg text-slate-300">All recovery Gmails and phone numbers in one place, showing which channels or accounts they connect to.</p>
+    </section>
+
+    <section id="panel-subscriptions" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-3">
+      <h2 class="text-2xl font-bold">Subscriptions</h2>
+      <p class="text-lg text-slate-300">Service/browser, account, cost, start/end dates, benefits, and red alert before expiry.</p>
+    </section>
+
+    <section id="panel-settings" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-3">
+      <h2 class="text-2xl font-bold">Settings</h2>
+      <p class="text-lg text-slate-300">Master PIN, auto-lock timer, notification lead time, re-apply wait days, and encrypted backup export.</p>
+    </section>
+  </div>
+
   <script>
+    const CORRECT_PIN = "20242318";
+    const lockScreen = document.getElementById("lock-screen");
+    const appContent = document.getElementById("app-content");
+    const pinInput = document.getElementById("pin-input");
+    const pinError = document.getElementById("pin-error");
+
+    function unlockApp() {
+      if (pinInput.value.trim() === CORRECT_PIN) {
+        lockScreen.classList.add("hidden");
+        appContent.classList.remove("hidden");
+        pinError.classList.add("hidden");
+        pinInput.value = "";
+      } else {
+        pinError.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("unlock-btn").addEventListener("click", unlockApp);
+    pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlockApp(); });
+    document.getElementById("lock-btn").addEventListener("click", () => {
+      appContent.classList.add("hidden");
+      lockScreen.classList.remove("hidden");
+      pinInput.focus();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.className = "tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-base font-bold bg-slate-900 text-slate-300 border border-slate-800";
+        });
+        btn.className = "tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-base font-bold bg-emerald-500 text-slate-950";
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+        document.getElementById("panel-" + btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
     const manifest = {
       name: "Adil Jahid Yt",
       short_name: "Adil Jahid Yt",
