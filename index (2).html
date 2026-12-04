@@ -1,0 +1,2748 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#dc2626">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Adil Jahid Yt</title>
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Hind Siliguri"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Hind Siliguri', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .animate-marquee {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marquee 24s linear infinite;
+        }
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 select-none">
+
+    <!-- ==================== AUTH SCREEN (SIGN UP & BKASH-STYLE PIN/BIOMETRIC LOGIN) ==================== -->
+    <div id="lockScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-slate-950 to-red-950 text-white p-5 overflow-y-auto">
+        <div class="w-full max-w-sm bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-6 shadow-2xl text-center my-auto">
+            <!-- YouTube + AJ Brand Logo -->
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-red-600 via-red-700 to-slate-950 border border-red-400/30 flex flex-col items-center justify-center shadow-lg">
+                <svg class="w-9 h-6" viewBox="0 0 36 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="36" height="26" rx="7" fill="#FF0000"/>
+                    <polygon points="14.5,7.5 14.5,18.5 24.5,13" fill="#FFFFFF"/>
+                </svg>
+                <span class="text-[10px] font-extrabold tracking-wider text-white mt-0.5">AJ YT</span>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight">Adil Jahid <span class="text-red-400">Yt</span></h1>
+            <p id="welcomeGreeting" class="text-xs text-amber-300 font-semibold mt-1">জাহিদ ভাই, আপনাকে অ্যাপে স্বাগতম</p>
+
+            <!-- VIEW 1: SIGN UP / CREATE ACCOUNT -->
+            <div id="signupBox" class="hidden mt-4 text-left space-y-2.5">
+                <div class="text-center mb-1">
+                    <span class="px-2.5 py-0.5 rounded-full bg-red-600/30 border border-red-400/30 text-[11px] font-semibold text-red-200">Create New Account</span>
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-300 mb-1">1. Full Name</label>
+                    <input type="text" id="regName" placeholder="Enter your name" class="w-full bg-slate-900/80 border border-white/20 rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none focus:border-red-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-300 mb-1">2. Mobile Number</label>
+                    <input type="tel" id="regPhone" placeholder="017XXXXXXXX" class="w-full bg-slate-900/80 border border-white/20 rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none focus:border-red-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-300 mb-1">3. Password (6-8 digits/chars)</label>
+                    <input type="password" id="regPassword" placeholder="Enter password" class="w-full bg-slate-900/80 border border-white/20 rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none focus:border-red-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-300 mb-1">4. Login PIN (For quick login)</label>
+                    <input type="password" inputmode="numeric" maxlength="8" id="regPin" placeholder="Set your PIN (e.g. 1234)" class="w-full bg-slate-900/80 border border-white/20 rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none focus:border-red-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-amber-300 font-semibold mb-1">5. Admin Permission Code *</label>
+                    <input type="password" id="regAdminCode" placeholder="Enter Admin Invite Code" class="w-full bg-slate-900/80 border border-amber-400/40 rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <p id="regErrorMsg" class="text-xs text-red-400 min-h-[16px] font-medium text-center"></p>
+                <button onclick="handleCreateAccount()" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold shadow-lg shadow-red-600/30 active:scale-95 transition">
+                    Create Account
+                </button>
+                <div id="backToLoginWrap" class="hidden text-center pt-1">
+                    <button onclick="showLoginBox()" class="text-xs text-slate-300 hover:text-white underline">Already have an account? Login with PIN</button>
+                </div>
+            </div>
+
+            <!-- VIEW 2: BKASH-STYLE PIN & FINGERPRINT LOGIN -->
+            <div id="loginBox" class="mt-4">
+                <div class="mb-2">
+                    <span id="activeAccountBadge" class="inline-block px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-slate-200">Enter Login PIN</span>
+                </div>
+                <div class="relative">
+                    <input type="password" id="pinInput" maxlength="16" placeholder="••••" readonly
+                        class="w-full text-center text-2xl tracking-[0.35em] font-bold bg-slate-900/80 border border-white/20 rounded-2xl py-3 px-4 text-white focus:outline-none focus:border-red-500 transition">
+                </div>
+                <p id="lockErrorMsg" class="text-xs text-red-400 mt-1.5 min-h-[18px] font-medium"></p>
+
+                <div class="grid grid-cols-3 gap-2 mt-2 text-lg font-bold">
+                    <button onclick="appendPin('1')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">1</button>
+                    <button onclick="appendPin('2')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">2</button>
+                    <button onclick="appendPin('3')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">3</button>
+                    <button onclick="appendPin('4')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">4</button>
+                    <button onclick="appendPin('5')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">5</button>
+                    <button onclick="appendPin('6')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">6</button>
+                    <button onclick="appendPin('7')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">7</button>
+                    <button onclick="appendPin('8')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">8</button>
+                    <button onclick="appendPin('9')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">9</button>
+                    <button onclick="clearPin()" class="py-2.5 rounded-xl bg-red-500/20 text-red-300 hover:bg-red-500/30 text-xs font-semibold active:scale-95 transition">Clear</button>
+                    <button onclick="appendPin('0')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">0</button>
+                    <button onclick="unlockApp()" class="py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-lg shadow-red-600/30 active:scale-95 transition">Unlock</button>
+                </div>
+
+                <!-- Biometric / Fingerprint Login Button -->
+                <div id="biometricLoginWrap" class="mt-3">
+                    <button onclick="loginWithBiometric()" class="w-full py-2.5 rounded-xl bg-emerald-600/25 border border-emerald-400/40 hover:bg-emerald-600/40 text-emerald-200 text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition">
+                        <span class="text-base">👆</span> Login with Fingerprint / Face ID
+                    </button>
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
+                    <button onclick="showSignupBox()" class="text-amber-300 hover:underline font-semibold">+ Create Account</button>
+                    <button onclick="openPinShareInfo()" class="text-slate-300 hover:text-white underline">Share PIN Access</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-full shadow-xl text-xs font-semibold flex items-center gap-2 transition-all">
+        <span id="toastIcon">✅</span>
+        <span id="toastText">Copied!</span>
+    </div>
+
+    <!-- ==================== MAIN APP SHELL ==================== -->
+    <div id="appContainer" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+        <!-- Desktop Sidebar -->
+        <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-30">
+            <div class="p-5 flex items-center gap-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-600 via-red-700 to-slate-950 border border-red-400/30 flex flex-col items-center justify-center shadow">
+                    <svg class="w-7 h-5" viewBox="0 0 36 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="36" height="26" rx="7" fill="#FF0000"/>
+                        <polygon points="14.5,7.5 14.5,18.5 24.5,13" fill="#FFFFFF"/>
+                    </svg>
+                    <span class="text-[9px] font-extrabold text-white leading-none mt-0.5">AJ YT</span>
+                </div>
+                <div>
+                    <h2 class="font-bold text-base leading-tight">Adil Jahid <span class="text-red-600">Yt</span></h2>
+                    <p class="text-[11px] text-slate-400">YouTube Channel Vault</p>
+                </div>
+            </div>
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="desktopNav"></nav>
+            <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                <button onclick="lockAppNow()" class="w-full py-2.5 px-3 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 font-semibold text-xs flex items-center justify-center gap-2 hover:bg-red-100 transition">
+                    🔒 Lock Now
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-6">
+
+            <!-- TOP HEADER BAR -->
+            <header class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-3.5 py-2.5">
+                <div class="max-w-6xl mx-auto flex items-center justify-between gap-2.5">
+                    <div onclick="switchTab('dashboard')" class="flex items-center gap-2 cursor-pointer shrink-0">
+                        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-red-600 via-red-700 to-slate-950 border border-red-400/30 flex flex-col items-center justify-center shadow-sm">
+                            <svg class="w-6 h-4" viewBox="0 0 36 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="36" height="26" rx="7" fill="#FF0000"/>
+                                <polygon points="14.5,7.5 14.5,18.5 24.5,13" fill="#FFFFFF"/>
+                            </svg>
+                            <span class="text-[8px] font-extrabold text-white leading-none">AJ</span>
+                        </div>
+                        <div class="hidden sm:block">
+                            <span class="font-bold text-sm block leading-none">Adil Jahid Yt</span>
+                            <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">● Secured</span>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 max-w-md relative">
+                        <input type="text" id="globalSearchInput" oninput="handleGlobalSearch(this.value)"
+                            placeholder="Search channel, gmail, phone, IP, buyer..."
+                            class="w-full bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm rounded-full pl-9 pr-8 py-2 border border-transparent focus:border-red-500 focus:bg-white dark:focus:bg-slate-950 focus:outline-none transition">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <button id="clearSearchBtn" onclick="clearGlobalSearch()" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-red-500 text-xs font-bold">✕</button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="toggleDarkMode()" title="Theme Toggle" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-200 transition">
+                            <span id="themeIcon">🌙</span>
+                        </button>
+                        <button onclick="openNotificationsModal()" title="Reminders & Alerts" class="relative p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200 hover:bg-slate-200 transition">
+                            <span>🔔</span>
+                            <span id="notifBadgeCount" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                        </button>
+                        <button onclick="switchTab('settings')" title="Settings" class="w-9 h-9 rounded-2xl bg-gradient-to-br from-red-600 to-slate-900 border border-red-400/30 text-white flex items-center justify-center text-[10px] font-extrabold">
+                            ▶
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- GLOBAL SEARCH RESULTS OVERLAY -->
+            <div id="globalSearchResults" class="hidden max-w-6xl w-full mx-auto px-3.5 pt-3">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-red-200 dark:border-red-900/50 shadow-lg p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-sm text-red-600">🔍 Search Results (<span id="searchCount">0</span>)</h3>
+                        <button onclick="clearGlobalSearch()" class="text-xs text-slate-400 hover:text-red-500">Close</button>
+                    </div>
+                    <div id="searchResultsList" class="space-y-2 max-h-80 overflow-y-auto"></div>
+                </div>
+            </div>
+
+            <!-- MAIN DYNAMIC VIEWPORT -->
+            <main id="mainView" class="flex-1 max-w-6xl w-full mx-auto px-3.5 pt-3 space-y-4"></main>
+        </div>
+
+        <!-- MOBILE BOTTOM NAVIGATION -->
+        <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 shadow-[0_-4px_15px_rgba(0,0,0,0.05)]">
+            <div class="grid grid-cols-5 items-center text-center">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-1 text-red-600 font-bold">
+                    <span class="text-lg leading-none mb-0.5">🏠</span>
+                    <span class="text-[11px]">Home</span>
+                </button>
+                <button onclick="switchTab('channels')" data-tab="channels" class="mobile-nav-btn flex flex-col items-center justify-center py-1 text-slate-500 dark:text-slate-400">
+                    <span class="text-lg leading-none mb-0.5">📺</span>
+                    <span class="text-[11px]">Channels</span>
+                </button>
+                <button onclick="switchTab('schedule')" data-tab="schedule" class="mobile-nav-btn flex flex-col items-center justify-center py-1 text-slate-500 dark:text-slate-400">
+                    <span class="text-lg leading-none mb-0.5">📅</span>
+                    <span class="text-[11px]">Schedule</span>
+                </button>
+                <button onclick="switchTab('deals')" data-tab="deals" class="mobile-nav-btn flex flex-col items-center justify-center py-1 text-slate-500 dark:text-slate-400">
+                    <span class="text-lg leading-none mb-0.5">🤝</span>
+                    <span class="text-[11px]">Deals</span>
+                </button>
+                <button onclick="switchTab('more')" data-tab="more" class="mobile-nav-btn flex flex-col items-center justify-center py-1 text-slate-500 dark:text-slate-400">
+                    <span class="text-lg leading-none mb-0.5">🎛️</span>
+                    <span class="text-[11px]">More</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ==================== UNIVERSAL MODAL CONTAINER ==================== -->
+    <div id="modalBackdrop" class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div id="modalContent" class="bg-white dark:bg-slate-900 w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] flex flex-col overflow-hidden"></div>
+    </div>
+
+    <script>
+        const DEFAULT_DATA = {
+            settings: {
+                pin: "",
+                adminInviteCode: "jahid20242318",
+                biometricEnabled: false,
+                biometricCredId: "",
+                autoLockMinutes: 5,
+                reapplyDays: 30,
+                notifyBeforeMinutes: 60,
+                darkMode: false
+            },
+            userProfile: null,
+            workTasks: [
+                { id: "wk_1", owner: "adil", title: "Upload YT video, thumbnail & pinned comment", done: false },
+                { id: "wk_2", owner: "jahid", title: "Check YT Studio, CTR/AVD & IP/AdSense", done: false }
+            ],
+            channels: [
+                {
+                    id: "ch_1",
+                    name: "Horror Night Stories",
+                    handle: "@HorrorNightStories",
+                    url: "https://youtube.com/@HorrorNightStories",
+                    niche: "Horror / Suspense Story",
+                    createdDate: "2025-08-14",
+                    subs: "48,500",
+                    watchHours: "12,400",
+                    status: "monetized",
+                    monetizationDate: "2025-11-20",
+                    reapplyDate: "",
+                    pendingStep: "All steps completed",
+                    strikes: 0,
+                    strikeType: "",
+                    strikeDate: "",
+                    strikeExpiry: "",
+                    gmail: "horror.story.bd99@gmail.com",
+                    password: "Horror#2025@Strong",
+                    recoveryEmail: "backup.master.team@gmail.com",
+                    recoveryPhone: "01711-223344",
+                    backupCodes: [
+                        { code: "8492 1048", used: true },
+                        { code: "3920 5812", used: false },
+                        { code: "7741 9023", used: false },
+                        { code: "1029 4857", used: false },
+                        { code: "6593 2014", used: false },
+                        { code: "4820 1938", used: false },
+                        { code: "9102 3847", used: false },
+                        { code: "5738 2910", used: false },
+                        { code: "2049 5817", used: false },
+                        { code: "6182 3940", used: false }
+                    ],
+                    adsenseId: "ads_1",
+                    browser: "IX Browser",
+                    antidetectProfile: "Profile #01 - Horror Main",
+                    ipProxy: "SOCKS5: 103.145.88.12:1080 (BD-Dhaka)",
+                    notes: "Daily upload at 9:30 PM. Strong RPM ($1.80)."
+                },
+                {
+                    id: "ch_2",
+                    name: "Islamic Life & Path",
+                    handle: "@IslamicLifePath",
+                    url: "https://youtube.com/@IslamicLifePath",
+                    niche: "Islamic / History",
+                    createdDate: "2025-10-02",
+                    subs: "19,200",
+                    watchHours: "5,100",
+                    status: "demonetized",
+                    monetizationDate: "2026-11-10",
+                    reapplyDate: "2026-12-10",
+                    pendingStep: "Re-apply after cleanup",
+                    strikes: 1,
+                    strikeType: "Copyright Strike",
+                    strikeDate: "2026-10-15",
+                    strikeExpiry: "2027-01-13",
+                    gmail: "islamic.path.bd24@gmail.com",
+                    password: "Path@786#Secure",
+                    recoveryEmail: "backup.master.team@gmail.com",
+                    recoveryPhone: "01819-556677",
+                    backupCodes: [
+                        { code: "1122 3344", used: false },
+                        { code: "5566 7788", used: false },
+                        { code: "9900 1122", used: false },
+                        { code: "3344 5566", used: false },
+                        { code: "7788 9900", used: false },
+                        { code: "2233 4455", used: false },
+                        { code: "6677 8899", used: false },
+                        { code: "8899 0011", used: false },
+                        { code: "4455 6677", used: false },
+                        { code: "1212 3434", used: false }
+                    ],
+                    adsenseId: "ads_1",
+                    browser: "AdsPower",
+                    antidetectProfile: "Profile #04 - Islamic BD",
+                    ipProxy: "SOCKS5: 45.120.33.91:8080 (SG-Proxy)",
+                    notes: "Old clips removed. Re-apply scheduled for Dec 10."
+                },
+                {
+                    id: "ch_3",
+                    name: "USA Mystery Facts",
+                    handle: "@USAMysteryFactsTV",
+                    url: "https://youtube.com/@USAMysteryFactsTV",
+                    niche: "USA English Facts / Mystery",
+                    createdDate: "2026-09-12",
+                    subs: "4,350",
+                    watchHours: "4,120",
+                    status: "review",
+                    monetizationDate: "2026-12-01",
+                    reapplyDate: "",
+                    pendingStep: "Step 3: Channel Under Review",
+                    strikes: 0,
+                    strikeType: "",
+                    strikeDate: "",
+                    strikeExpiry: "",
+                    gmail: "usa.mystery.us01@gmail.com",
+                    password: "UsaFact$9900!Pass",
+                    recoveryEmail: "usa.recovery.vault@gmail.com",
+                    recoveryPhone: "01711-223344",
+                    backupCodes: [
+                        { code: "9012 3456", used: false },
+                        { code: "7890 1234", used: false },
+                        { code: "5678 9012", used: false },
+                        { code: "3456 7890", used: false },
+                        { code: "1234 5678", used: false },
+                        { code: "2345 6789", used: false },
+                        { code: "4567 8901", used: false },
+                        { code: "6789 0123", used: false },
+                        { code: "8901 2345", used: false },
+                        { code: "0123 4567", used: false }
+                    ],
+                    adsenseId: "ads_2",
+                    browser: "IX Browser",
+                    antidetectProfile: "Profile #07 - USA Residential",
+                    ipProxy: "USA Static IP: 192.241.118.44:50100",
+                    notes: "USA target channel currently in review."
+                },
+                {
+                    id: "ch_4",
+                    name: "Tech Gear Review",
+                    handle: "@TechGearReview",
+                    url: "https://youtube.com/@TechGearReview",
+                    niche: "Tech & Gadget",
+                    createdDate: "2025-05-10",
+                    subs: "31,000",
+                    watchHours: "9,800",
+                    status: "sold",
+                    monetizationDate: "2025-08-01",
+                    reapplyDate: "",
+                    pendingStep: "Sold (Transfer in progress)",
+                    strikes: 0,
+                    strikeType: "",
+                    strikeDate: "",
+                    strikeExpiry: "",
+                    gmail: "techgear.sell@gmail.com",
+                    password: "SoldChannel#2026",
+                    recoveryEmail: "backup.master.team@gmail.com",
+                    recoveryPhone: "01912-889900",
+                    backupCodes: [
+                        { code: "4411 2233", used: true },
+                        { code: "5522 3344", used: true },
+                        { code: "6633 4455", used: false },
+                        { code: "7744 5566", used: false },
+                        { code: "8855 6677", used: false },
+                        { code: "9966 7788", used: false },
+                        { code: "1100 2299", used: false },
+                        { code: "3388 4477", used: false },
+                        { code: "5566 1122", used: false },
+                        { code: "7788 3344", used: false }
+                    ],
+                    adsenseId: "ads_1",
+                    browser: "Chrome Portable",
+                    antidetectProfile: "Local Profile - Sell",
+                    ipProxy: "Direct BD IP",
+                    notes: "Sold to Tanvir. 50% balance remaining."
+                }
+            ],
+            schedules: [
+                {
+                    id: "sch_1",
+                    date: new Date().toISOString().split('T')[0],
+                    time: "21:30",
+                    channelId: "ch_1",
+                    title: "Midnight Express — True Mystery Story",
+                    topic: "Horror Story",
+                    status: "editing"
+                },
+                {
+                    id: "sch_2",
+                    date: new Date().toISOString().split('T')[0],
+                    time: "20:00",
+                    channelId: "ch_3",
+                    title: "The Unsolved Mystery of Flight 914",
+                    topic: "Aviation Mystery",
+                    status: "voice_ready"
+                },
+                {
+                    id: "sch_3",
+                    date: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+                    time: "18:00",
+                    channelId: "ch_2",
+                    title: "Night Prayer Guide & History",
+                    topic: "Islamic Guide",
+                    status: "script"
+                }
+            ],
+            voices: [
+                {
+                    id: "vc_1",
+                    channelId: "ch_1",
+                    videoTitle: "Midnight Express (Part 1)",
+                    status: "unused",
+                    duration: "08:45",
+                    date: "2026-12-03",
+                    audioUrl: ""
+                },
+                {
+                    id: "vc_2",
+                    channelId: "ch_1",
+                    videoTitle: "Old Mansion Mirror Mystery",
+                    status: "unused",
+                    duration: "10:12",
+                    date: "2026-12-03",
+                    audioUrl: ""
+                },
+                {
+                    id: "vc_3",
+                    channelId: "ch_3",
+                    videoTitle: "Flight 914 Full Voiceover",
+                    status: "used",
+                    duration: "09:20",
+                    date: "2026-12-01",
+                    audioUrl: ""
+                }
+            ],
+            deals: [
+                {
+                    id: "dl_1",
+                    channelId: "ch_4",
+                    channelName: "Tech Gear Review",
+                    buyerName: "Tanvir Ahmed",
+                    buyerFb: "https://facebook.com/tanvir.ahmed.bd",
+                    startDate: "2026-11-28 14:00",
+                    endDate: "2026-12-05 22:00",
+                    price: 45000,
+                    paid: 25000,
+                    status: "ongoing",
+                    transferredGmail: "techgear.sell@gmail.com",
+                    notes: "7-day primary ownership transfer window active."
+                }
+            ],
+            adsense: [
+                {
+                    id: "ads_1",
+                    name: "Main BD AdSense",
+                    pubId: "pub-9482716354091823",
+                    gmail: "adsense.main.bd24@gmail.com",
+                    password: "AdsMain$2025@BD",
+                    status: "PIN & Tax Verified ✅",
+                    notes: "Bank account linked."
+                },
+                {
+                    id: "ads_2",
+                    name: "Secondary Partner AdSense",
+                    pubId: "pub-3829104756192834",
+                    gmail: "partner.adsense.bd@gmail.com",
+                    password: "Partner#Ads9922",
+                    status: "Identity Verified",
+                    notes: "For USA channels."
+                }
+            ],
+            subscriptions: [
+                {
+                    id: "sub_1",
+                    service: "IX Browser (Pro Plan)",
+                    accountEmail: "team.tools.bd@gmail.com",
+                    cost: "$12 / mo",
+                    startDate: "2026-11-06",
+                    endDate: new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0],
+                    benefits: "100 Profiles + Team Sharing"
+                },
+                {
+                    id: "sub_2",
+                    service: "USA Static SOCKS5 Proxy (5 IP)",
+                    accountEmail: "usa.mystery.us01@gmail.com",
+                    cost: "$16 / mo",
+                    startDate: "2026-11-18",
+                    endDate: "2026-12-18",
+                    benefits: "Dedicated Residential IPs"
+                },
+                {
+                    id: "sub_3",
+                    service: "ElevenLabs Creator Voice",
+                    accountEmail: "voice.studio.bd@gmail.com",
+                    cost: "$22 / mo",
+                    startDate: "2026-11-22",
+                    endDate: "2026-12-22",
+                    benefits: "100,000 Characters / mo"
+                }
+            ]
+        };
+
+        let appData = null;
+        let currentTab = 'dashboard';
+        let channelFilter = 'all';
+        let failedAttempts = 0;
+        let lockoutUntil = 0;
+        let idleTimer = null;
+        let mediaRecorder = null;
+        let audioChunks = [];
+
+        const ADMIN_MASTER_CODE = "jahid20242318";
+
+        function loadAppData() {
+            try {
+                const raw = localStorage.getItem('adil_jahid_yt_vault_v1');
+                if (raw) {
+                    const decoded = decodeURIComponent(escape(atob(raw)));
+                    appData = JSON.parse(decoded);
+                    if (!appData.settings) appData.settings = {};
+                    appData.settings.adminInviteCode = ADMIN_MASTER_CODE;
+                    if (!Array.isArray(appData.workTasks)) {
+                        appData.workTasks = JSON.parse(JSON.stringify(DEFAULT_DATA.workTasks));
+                    }
+                } else {
+                    appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    appData.settings.adminInviteCode = ADMIN_MASTER_CODE;
+                    saveAppData();
+                }
+            } catch (e) {
+                appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                appData.settings.adminInviteCode = ADMIN_MASTER_CODE;
+            }
+            applyTheme();
+            initAuthScreenState();
+        }
+
+        function initAuthScreenState() {
+            const hasAccount = appData.userProfile && appData.userProfile.pin;
+            const greetEl = document.getElementById('welcomeGreeting');
+            if (hasAccount) {
+                if (greetEl) {
+                    greetEl.textContent = `${appData.userProfile.name} ভাই, আপনাকে অ্যাপে স্বাগতম`;
+                }
+                showLoginBox();
+            } else {
+                if (greetEl) {
+                    greetEl.textContent = 'জাহিদ ভাই, আপনাকে অ্যাপে স্বাগতম';
+                }
+                showSignupBox();
+            }
+        }
+
+        function showSignupBox() {
+            document.getElementById('signupBox').classList.remove('hidden');
+            document.getElementById('loginBox').classList.add('hidden');
+            document.getElementById('regErrorMsg').textContent = '';
+            const hasAccount = appData.userProfile && appData.userProfile.pin;
+            const backWrap = document.getElementById('backToLoginWrap');
+            if (hasAccount) {
+                backWrap.classList.remove('hidden');
+            } else {
+                backWrap.classList.add('hidden');
+            }
+        }
+
+        function showLoginBox() {
+            document.getElementById('signupBox').classList.add('hidden');
+            document.getElementById('loginBox').classList.remove('hidden');
+            document.getElementById('lockErrorMsg').textContent = '';
+            document.getElementById('pinInput').value = '';
+            const badge = document.getElementById('activeAccountBadge');
+            if (appData.userProfile && appData.userProfile.name) {
+                badge.textContent = `👤 ${appData.userProfile.name} • Enter PIN`;
+            } else {
+                badge.textContent = 'Enter Login PIN';
+            }
+        }
+
+        function handleCreateAccount() {
+            const name = document.getElementById('regName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const pin = document.getElementById('regPin').value.trim();
+            const adminCode = document.getElementById('regAdminCode').value.trim();
+            const errEl = document.getElementById('regErrorMsg');
+
+            if (!name || !phone || !password || !pin || !adminCode) {
+                errEl.textContent = 'Please fill in all 5 fields!';
+                return;
+            }
+            if (password.length < 6) {
+                errEl.textContent = 'Password must be at least 6 characters!';
+                return;
+            }
+            if (pin.length < 4) {
+                errEl.textContent = 'Login PIN must be at least 4 digits!';
+                return;
+            }
+            if (adminCode !== ADMIN_MASTER_CODE) {
+                errEl.textContent = 'Invalid Admin Permission Code! Ask Admin.';
+                return;
+            }
+
+            appData.userProfile = {
+                name: name,
+                phone: phone,
+                password: password,
+                pin: pin
+            };
+            appData.settings.pin = pin;
+            saveAppData();
+
+            document.getElementById('regName').value = '';
+            document.getElementById('regPhone').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('regPin').value = '';
+            document.getElementById('regAdminCode').value = '';
+            errEl.textContent = '';
+
+            initAuthScreenState();
+            showToast('Account created! Now login with PIN', '✅');
+        }
+
+        function openPinShareInfo() {
+            if (!appData.userProfile || !appData.userProfile.pin) {
+                showToast('Create an account first!', 'ℹ️');
+                return;
+            }
+            const pinVal = appData.userProfile.pin;
+            const html = `
+                <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">🔑 Share Account PIN</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+                </div>
+                <div class="p-4 space-y-3 text-xs">
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                        আপনার বর্তমান লগইন পিনটি নিচে দেওয়া হলো। আপনি চাইলে আপনার বন্ধুকে এই পিনটি দিলে সে এই পিন ব্যবহার করে সরাসরি আপনার অ্যাকাউন্ট ও ডেটায় ঢুকতে পারবে:
+                    </p>
+                    <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between">
+                        <span class="font-mono font-bold text-base tracking-widest">${pinVal}</span>
+                        <button onclick="copyText('${pinVal}', 'Login PIN')" class="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold">Copy PIN</button>
+                    </div>
+                </div>
+            `;
+            openModal(html);
+        }
+
+        function appendPin(digit) {
+            const input = document.getElementById('pinInput');
+            if (input.value.length < 16) {
+                input.value += digit;
+            }
+            const activePin = (appData.userProfile && appData.userProfile.pin) ? appData.userProfile.pin : appData.settings.pin;
+            if (activePin && input.value === activePin) {
+                unlockApp();
+            }
+        }
+
+        function clearPin() {
+            document.getElementById('pinInput').value = '';
+            document.getElementById('lockErrorMsg').textContent = '';
+        }
+
+        function unlockApp() {
+            const now = Date.now();
+            const errEl = document.getElementById('lockErrorMsg');
+            if (now < lockoutUntil) {
+                const sec = Math.ceil((lockoutUntil - now) / 1000);
+                errEl.textContent = `Too many tries! Wait ${sec}s.`;
+                return;
+            }
+
+            const entered = document.getElementById('pinInput').value.trim();
+            const activePin = (appData.userProfile && appData.userProfile.pin) ? appData.userProfile.pin : appData.settings.pin;
+            if (activePin && entered === activePin) {
+                failedAttempts = 0;
+                document.getElementById('pinInput').value = '';
+                errEl.textContent = '';
+                document.getElementById('lockScreen').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('hidden');
+                resetIdleTimer();
+                renderApp();
+                showToast(`Welcome ${appData.userProfile ? appData.userProfile.name : 'Adil Jahid Yt'}!`, "▶");
+            } else {
+                failedAttempts++;
+                document.getElementById('pinInput').value = '';
+                if (failedAttempts >= 5) {
+                    lockoutUntil = Date.now() + 30000;
+                    errEl.textContent = "5 wrong attempts! Locked for 30s.";
+                } else {
+                    errEl.textContent = `Wrong PIN! (Attempt ${failedAttempts}/5)`;
+                }
+            }
+        }
+
+        async function enableBiometricAuth() {
+            if (!window.PublicKeyCredential) {
+                showToast("Biometric not supported on this browser!", "⚠️");
+                return;
+            }
+            try {
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+                const userId = new Uint8Array(16);
+                window.crypto.getRandomValues(userId);
+
+                const cred = await navigator.credentials.create({
+                    publicKey: {
+                        challenge: challenge,
+                        rp: { name: "Adil Jahid Yt" },
+                        user: {
+                            id: userId,
+                            name: appData.userProfile?.phone || "ajyt_user",
+                            displayName: appData.userProfile?.name || "AJ YT User"
+                        },
+                        pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+                        authenticatorSelection: {
+                            authenticatorAttachment: "platform",
+                            userVerification: "required"
+                        },
+                        timeout: 60000
+                    }
+                });
+
+                if (cred) {
+                    const rawIdArr = Array.from(new Uint8Array(cred.rawId));
+                    appData.settings.biometricCredId = btoa(String.fromCharCode.apply(null, rawIdArr));
+                    appData.settings.biometricEnabled = true;
+                    saveAppData();
+                    renderApp();
+                    showToast("Fingerprint / Biometric enabled!", "👆");
+                }
+            } catch (err) {
+                showToast("Fingerprint setup cancelled or unavailable.", "⚠️");
+            }
+        }
+
+        async function loginWithBiometric() {
+            if (!appData.settings.biometricEnabled || !appData.settings.biometricCredId) {
+                showToast("First login with PIN and enable Fingerprint in Settings!", "ℹ️");
+                return;
+            }
+            try {
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+                const binStr = atob(appData.settings.biometricCredId);
+                const credBytes = new Uint8Array(binStr.length);
+                for (let i = 0; i < binStr.length; i++) credBytes[i] = binStr.charCodeAt(i);
+
+                const assertion = await navigator.credentials.get({
+                    publicKey: {
+                        challenge: challenge,
+                        allowCredentials: [{
+                            id: credBytes,
+                            type: "public-key",
+                            transports: ["internal"]
+                        }],
+                        userVerification: "required",
+                        timeout: 60000
+                    }
+                });
+
+                if (assertion) {
+                    failedAttempts = 0;
+                    document.getElementById('pinInput').value = '';
+                    document.getElementById('lockErrorMsg').textContent = '';
+                    document.getElementById('lockScreen').classList.add('hidden');
+                    document.getElementById('appContainer').classList.remove('hidden');
+                    resetIdleTimer();
+                    renderApp();
+                    showToast("Unlocked with Fingerprint!", "👆");
+                }
+            } catch (err) {
+                showToast("Fingerprint verification failed. Use PIN.", "⚠️");
+            }
+        }
+
+        function lockAppNow() {
+            document.getElementById('appContainer').classList.add('hidden');
+            document.getElementById('lockScreen').classList.remove('hidden');
+            document.getElementById('pinInput').value = '';
+            closeModal();
+        }
+
+        function resetIdleTimer() {
+            clearTimeout(idleTimer);
+            const mins = Number(appData?.settings?.autoLockMinutes || 5);
+            if (mins > 0) {
+                idleTimer = setTimeout(() => {
+                    if (!document.getElementById('appContainer').classList.contains('hidden')) {
+                        lockAppNow();
+                    }
+                }, mins * 60 * 1000);
+            }
+        }
+
+        ['click', 'mousemove', 'keypress', 'touchstart'].forEach(evt => {
+            document.addEventListener(evt, resetIdleTimer, { passive: true });
+        });
+
+        function applyTheme() {
+            const isDark = appData.settings.darkMode;
+            document.documentElement.classList.toggle('dark', isDark);
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+        }
+
+        function toggleDarkMode() {
+            appData.settings.darkMode = !appData.settings.darkMode;
+            saveAppData();
+            applyTheme();
+        }
+
+        function showToast(msg, icon = "✅") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function copyText(text, label = "Value") {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`${label} copied!`, "📋");
+        }
+
+        function toggleSecret(elementId, actualValue) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            if (el.dataset.revealed === "true") {
+                el.textContent = "••••••••••••";
+                el.dataset.revealed = "false";
+            } else {
+                el.textContent = actualValue;
+                el.dataset.revealed = "true";
+            }
+        }
+
+        function daysBetween(dateStr1, dateStr2) {
+            const d1 = new Date(dateStr1);
+            const d2 = new Date(dateStr2);
+            return Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+        }
+
+        function addDays(dateStr, days) {
+            if (!dateStr) return "";
+            const d = new Date(dateStr);
+            d.setDate(d.getDate() + Number(days));
+            return d.toISOString().split('T')[0];
+        }
+
+        function getStatusBadge(status) {
+            const map = {
+                monetized: { label: "Monetized", cls: "bg-emerald-600 text-white" },
+                demonetized: { label: "Demonetized", cls: "bg-red-600 text-white" },
+                review: { label: "In Review", cls: "bg-amber-500 text-slate-950" },
+                rejected: { label: "Rejected", cls: "bg-rose-700 text-white" },
+                removed: { label: "Removed", cls: "bg-slate-800 text-red-400 border border-red-500" },
+                growing: { label: "Growing", cls: "bg-sky-600 text-white" },
+                new: { label: "New", cls: "bg-indigo-600 text-white" },
+                sold: { label: "Sold", cls: "bg-purple-600 text-white" }
+            };
+            return map[status] || { label: status, cls: "bg-slate-600 text-white" };
+        }
+
+        function openWorkModal(owner) {
+            const isAdil = owner === 'adil';
+            const title = isAdil ? 'Adil work' : 'Jahid work';
+            const tasks = appData.workTasks.filter(t => t.owner === owner);
+
+            const html = `
+                <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">▶ ${title} (${tasks.length})</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+                </div>
+                <div class="p-4 overflow-y-auto space-y-3 text-xs">
+                    <form onsubmit="addWorkTask(event, '${owner}')" class="flex gap-2">
+                        <input required name="taskTitle" placeholder="Add YouTube task for ${title}..." class="flex-1 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-red-600 text-white font-bold shrink-0">+ Add</button>
+                    </form>
+                    <div class="space-y-2">
+                        ${tasks.length === 0 ? `<p class="text-slate-400 py-3 text-center">No YouTube tasks yet for ${title}.</p>` : tasks.map(t => `
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 flex items-center justify-between gap-2">
+                                <button onclick="toggleWorkTask('${t.id}', '${owner}')" class="flex items-center gap-2 text-left flex-1">
+                                    <span>${t.done ? '✅' : '⬜'}</span>
+                                    <span class="${t.done ? 'line-through text-slate-400' : 'font-semibold'}">${t.title}</span>
+                                </button>
+                                <button onclick="deleteWorkTask('${t.id}', '${owner}')" class="text-red-500 font-bold">🗑️</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            openModal(html);
+        }
+
+        function addWorkTask(e, owner) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const title = (fd.get('taskTitle') || '').trim();
+            if (!title) return;
+            appData.workTasks.unshift({
+                id: 'wk_' + Date.now(),
+                owner,
+                title,
+                done: false
+            });
+            saveAppData();
+            renderApp();
+            openWorkModal(owner);
+            showToast("YouTube task added!");
+        }
+
+        function toggleWorkTask(id, owner) {
+            const task = appData.workTasks.find(t => t.id === id);
+            if (task) {
+                task.done = !task.done;
+                saveAppData();
+                renderApp();
+                openWorkModal(owner);
+            }
+        }
+
+        function deleteWorkTask(id, owner) {
+            appData.workTasks = appData.workTasks.filter(t => t.id !== id);
+            saveAppData();
+            renderApp();
+            openWorkModal(owner);
+            showToast("Task removed", "🗑️");
+        }
+
+        function generateReminders() {
+            const today = new Date().toISOString().split('T')[0];
+            const reminders = [];
+
+            appData.schedules.forEach(s => {
+                if (s.date === today && s.status !== 'uploaded') {
+                    const ch = appData.channels.find(c => c.id === s.channelId);
+                    reminders.push({
+                        type: 'upload',
+                        urgent: true,
+                        channelId: s.channelId,
+                        text: `⏰ Today ${s.time}: YT Upload on "${ch ? ch.name : 'Channel'}" (${ch ? ch.browser + ' • ' + ch.ipProxy : ''})`
+                    });
+                }
+            });
+
+            appData.channels.forEach(c => {
+                if (c.status === 'demonetized' || c.status === 'rejected') {
+                    const targetDate = c.reapplyDate || addDays(c.monetizationDate, appData.settings.reapplyDays);
+                    if (targetDate) {
+                        const diff = daysBetween(today, targetDate);
+                        if (diff <= 5) {
+                            reminders.push({
+                                type: 'reapply',
+                                urgent: diff <= 3,
+                                channelId: c.id,
+                                text: `🔄 YT Re-apply "${c.name}" in ${diff <= 0 ? '0 days (Today)' : diff + ' days'} (${targetDate}) • ${c.antidetectProfile}`
+                            });
+                        }
+                    }
+                }
+            });
+
+            appData.subscriptions.forEach(sub => {
+                const diff = daysBetween(today, sub.endDate);
+                if (diff <= 3) {
+                    reminders.push({
+                        type: 'sub',
+                        urgent: true,
+                        channelId: null,
+                        text: `💳 Subscription Alert: "${sub.service}" expires in ${diff <= 0 ? '0 days' : diff + ' days'} (${sub.endDate})`
+                    });
+                }
+            });
+
+            appData.deals.forEach(d => {
+                if (d.status === 'ongoing') {
+                    const due = Number(d.price) - Number(d.paid);
+                    reminders.push({
+                        type: 'deal',
+                        urgent: true,
+                        channelId: d.channelId,
+                        text: `🤝 Deal Reminder: "${d.channelName}" buyer ${d.buyerName}, Due $${due.toLocaleString()} (Ends: ${d.endDate})`
+                    });
+                }
+            });
+
+            if (reminders.length === 0) {
+                reminders.push({
+                    type: 'info',
+                    urgent: false,
+                    channelId: null,
+                    text: "✅ All YouTube channels and schedules look good. No urgent alerts today."
+                });
+            }
+
+            const badge = document.getElementById('notifBadgeCount');
+            if (badge) badge.textContent = reminders.length;
+            return reminders;
+        }
+
+        const NAV_ITEMS = [
+            { id: 'dashboard', label: 'Dashboard', icon: '▶' },
+            { id: 'channels', label: 'Channels', icon: '📺' },
+            { id: 'schedule', label: 'Upload Schedule', icon: '📅' },
+            { id: 'voices', label: 'Voice Library', icon: '🎙️' },
+            { id: 'deals', label: 'Deals & Sales', icon: '🤝' },
+            { id: 'adsense', label: 'AdSense', icon: '💰' },
+            { id: 'recovery', label: 'Recovery Center', icon: '🛡️' },
+            { id: 'subscriptions', label: 'Subscriptions', icon: '💳' },
+            { id: 'settings', label: 'Settings & Backup', icon: '⚙️' }
+        ];
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            clearGlobalSearch();
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderNavigation() {
+            const desktopNav = document.getElementById('desktopNav');
+            desktopNav.innerHTML = NAV_ITEMS.map(item => {
+                const active = currentTab === item.id;
+                return `
+                    <button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+                        active 
+                        ? 'bg-red-600 text-white shadow-md shadow-red-600/20' 
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }">
+                        <span class="text-base">${item.icon}</span>
+                        <span>${item.label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const target = btn.dataset.tab;
+                const isMoreActive = ['more', 'voices', 'adsense', 'recovery', 'subscriptions', 'settings'].includes(currentTab) && target === 'more';
+                const isDirectActive = currentTab === target;
+                if (isDirectActive || isMoreActive) {
+                    btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+                    btn.classList.add('text-red-600', 'font-bold');
+                } else {
+                    btn.classList.add('text-slate-500', 'dark:text-slate-400');
+                    btn.classList.remove('text-red-600', 'font-bold');
+                }
+            });
+        }
+
+        function renderApp() {
+            renderNavigation();
+            const main = document.getElementById('mainView');
+            switch (currentTab) {
+                case 'dashboard': main.innerHTML = renderDashboardView(); break;
+                case 'channels': main.innerHTML = renderChannelsView(); break;
+                case 'schedule': main.innerHTML = renderScheduleView(); break;
+                case 'voices': main.innerHTML = renderVoicesView(); break;
+                case 'deals': main.innerHTML = renderDealsView(); break;
+                case 'adsense': main.innerHTML = renderAdsenseView(); break;
+                case 'recovery': main.innerHTML = renderRecoveryView(); break;
+                case 'subscriptions': main.innerHTML = renderSubscriptionsView(); break;
+                case 'settings': main.innerHTML = renderSettingsView(); break;
+                case 'more': main.innerHTML = renderMoreMenuView(); break;
+                default: main.innerHTML = renderDashboardView();
+            }
+        }
+
+        function renderDashboardView() {
+            const total = appData.channels.length;
+            const monetized = appData.channels.filter(c => c.status === 'monetized').length;
+            const demonetized = appData.channels.filter(c => c.status === 'demonetized').length;
+            const review = appData.channels.filter(c => c.status === 'review').length;
+            const strikeChannels = appData.channels.filter(c => Number(c.strikes) > 0).length;
+            const totalStrikes = appData.channels.reduce((sum, c) => sum + Number(c.strikes || 0), 0);
+            const soldCount = appData.channels.filter(c => c.status === 'sold').length;
+            const activeDeals = appData.deals.filter(d => d.status === 'ongoing').length;
+
+            const adilOpenCount = appData.workTasks.filter(t => t.owner === 'adil' && !t.done).length;
+            const jahidOpenCount = appData.workTasks.filter(t => t.owner === 'jahid' && !t.done).length;
+
+            const reminders = generateReminders();
+            const marqueeText = reminders.map(r => r.text).join('   ✦   ');
+            const today = new Date().toISOString().split('T')[0];
+            const todaysTasks = appData.schedules.filter(s => s.date === today);
+
+            // Deals & Sales and Settings removed; Adil work & Jahid work placed side by side
+            const quickMenu = [
+                { title: 'Channels', icon: '📺', color: 'bg-red-50 dark:bg-red-950/40 text-red-600', action: `switchTab('channels')` },
+                { title: 'Schedule', icon: '📅', color: 'bg-blue-50 dark:bg-blue-950/40 text-blue-600', action: `switchTab('schedule')` },
+                { title: 'Voice Bank', icon: '🎙️', color: 'bg-purple-50 dark:bg-purple-950/40 text-purple-600', action: `switchTab('voices')` },
+                { title: `Adil work (${adilOpenCount})`, icon: '🎬', color: 'bg-red-50 dark:bg-red-950/40 text-red-600', action: `openWorkModal('adil')` },
+                { title: `Jahid work (${jahidOpenCount})`, icon: '📈', color: 'bg-rose-50 dark:bg-rose-950/40 text-rose-600', action: `openWorkModal('jahid')` },
+                { title: 'AdSense', icon: '💰', color: 'bg-amber-50 dark:bg-amber-950/40 text-amber-600', action: `switchTab('adsense')` },
+                { title: 'Recovery', icon: '🛡️', color: 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600', action: `switchTab('recovery')` },
+                { title: 'Subscriptions', icon: '💳', color: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600', action: `switchTab('subscriptions')` }
+            ];
+
+            return `
+                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-red-950 text-white p-4 sm:p-5 shadow-md">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-red-600 text-[10px] font-bold uppercase tracking-wider mb-1.5">▶ Adil Jahid Yt • Channel Vault</span>
+                            <h1 class="text-lg sm:text-xl font-bold leading-snug">Channels, IPs, AdSense & Deals in One Place</h1>
+                            <p class="text-xs text-slate-300 mt-1">${total} Channels • ${monetized} Monetized • ${activeDeals} Active Deals</p>
+                        </div>
+                        <button onclick="openChannelFormModal()" class="shrink-0 bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-lg shadow-red-600/30 active:scale-95 transition">
+                            + Add Channel
+                        </button>
+                    </div>
+                </div>
+
+                <div onclick="openNotificationsModal()" class="cursor-pointer flex items-center bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+                    <div class="bg-red-600 text-white px-3 py-2 flex items-center justify-center shrink-0">
+                        <span class="text-base">📢</span>
+                    </div>
+                    <div class="flex-1 overflow-hidden py-1.5 px-2">
+                        <div class="animate-marquee text-xs font-semibold text-slate-700 dark:text-slate-200">
+                            ${marqueeText}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2.5 sm:gap-3">
+                    ${quickMenu.map(item => `
+                        <button onclick="${item.action}" class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-3 flex flex-col items-center justify-center text-center shadow-xs hover:shadow-md active:scale-95 transition">
+                            <div class="w-11 h-11 rounded-2xl ${item.color} flex items-center justify-center text-xl mb-1.5">
+                                ${item.icon}
+                            </div>
+                            <span class="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-200 leading-tight">${item.title}</span>
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    <div onclick="filterChannelsAndGo('all')" class="cursor-pointer bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 text-center">
+                        <div class="text-lg font-extrabold text-slate-800 dark:text-white">${total}</div>
+                        <div class="text-[11px] text-slate-500">Total</div>
+                    </div>
+                    <div onclick="filterChannelsAndGo('monetized')" class="cursor-pointer bg-emerald-50/70 dark:bg-emerald-950/30 p-3 rounded-2xl border border-emerald-200/70 dark:border-emerald-900/50 text-center">
+                        <div class="text-lg font-extrabold text-emerald-600">${monetized}</div>
+                        <div class="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">Monetized</div>
+                    </div>
+                    <div onclick="filterChannelsAndGo('demonetized')" class="cursor-pointer bg-red-50/70 dark:bg-red-950/30 p-3 rounded-2xl border border-red-200/70 dark:border-red-900/50 text-center">
+                        <div class="text-lg font-extrabold text-red-600">${demonetized}</div>
+                        <div class="text-[11px] text-red-700 dark:text-red-400 font-medium">Demonetized</div>
+                    </div>
+                    <div onclick="filterChannelsAndGo('review')" class="cursor-pointer bg-amber-50/70 dark:bg-amber-950/30 p-3 rounded-2xl border border-amber-200/70 dark:border-amber-900/50 text-center">
+                        <div class="text-lg font-extrabold text-amber-600">${review}</div>
+                        <div class="text-[11px] text-amber-700 dark:text-amber-400 font-medium">In Review</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 text-center">
+                        <div class="text-lg font-extrabold text-rose-600">${strikeChannels} <span class="text-xs font-normal">(${totalStrikes})</span></div>
+                        <div class="text-[11px] text-slate-500">Strikes</div>
+                    </div>
+                    <div onclick="switchTab('deals')" class="cursor-pointer bg-purple-50/70 dark:bg-purple-950/30 p-3 rounded-2xl border border-purple-200/70 dark:border-purple-900/50 text-center">
+                        <div class="text-lg font-extrabold text-purple-600">${soldCount} / ${activeDeals}</div>
+                        <div class="text-[11px] text-purple-700 dark:text-purple-400 font-medium">Sold / Deals</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-1 h-5 bg-red-600 rounded-full"></span>
+                            <h2 class="font-bold text-base">Active <span class="text-red-600">Channels</span></h2>
+                        </div>
+                        <button onclick="switchTab('channels')" class="text-xs font-bold text-red-600 hover:underline">View All →</button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                        ${appData.channels.slice(0, 4).map(ch => renderChannelCardHTML(ch)).join('')}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/70 dark:border-slate-800 p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-sm flex items-center gap-1.5">🎬 Today's Uploads (${todaysTasks.length})</h3>
+                            <button onclick="switchTab('schedule')" class="text-xs text-red-600 font-semibold">+ Add</button>
+                        </div>
+                        ${todaysTasks.length === 0 ? `<p class="text-xs text-slate-400 py-3">No uploads scheduled for today.</p>` : `
+                            <div class="space-y-2">
+                                ${todaysTasks.map(t => {
+                                    const ch = appData.channels.find(c => c.id === t.channelId);
+                                    return `
+                                        <div onclick="openChannelDetail('${t.channelId}')" class="cursor-pointer p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-2 hover:border-red-400 border border-transparent">
+                                            <div class="min-w-0">
+                                                <p class="text-xs font-bold truncate">${t.title}</p>
+                                                <p class="text-[11px] text-slate-500 truncate">${ch ? ch.name : ''} • ${ch ? ch.browser : ''}</p>
+                                            </div>
+                                            <span class="shrink-0 px-2 py-1 rounded-lg bg-red-100 dark:bg-red-950 text-red-600 text-[11px] font-bold">⏰ ${t.time}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        `}
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/70 dark:border-slate-800 p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-sm flex items-center gap-1.5">⚡ Reminders & Alerts</h3>
+                            <span class="text-[11px] text-slate-400">Live</span>
+                        </div>
+                        <div class="space-y-2">
+                            ${reminders.slice(0, 4).map(r => `
+                                <div onclick="${r.channelId ? `openChannelDetail('${r.channelId}')` : ''}" class="${r.channelId ? 'cursor-pointer' : ''} p-2.5 rounded-xl ${r.urgent ? 'bg-red-50/80 dark:bg-red-950/30 border border-red-200/60 dark:border-red-900/50' : 'bg-slate-50 dark:bg-slate-800/60'} text-xs leading-relaxed">
+                                    ${r.text}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterChannelsAndGo(filter) {
+            channelFilter = filter;
+            switchTab('channels');
+        }
+
+        function renderChannelCardHTML(ch) {
+            const badge = getStatusBadge(ch.status);
+            const gradients = [
+                'from-red-700 via-rose-800 to-slate-900',
+                'from-emerald-700 via-teal-800 to-slate-900',
+                'from-indigo-700 via-blue-800 to-slate-900',
+                'from-amber-700 via-orange-800 to-slate-900'
+            ];
+            const grad = gradients[ch.name.length % gradients.length];
+
+            return `
+                <div onclick="openChannelDetail('${ch.id}')" class="cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
+                    <div class="relative h-28 sm:h-32 bg-gradient-to-br ${grad} p-2.5 flex flex-col justify-between text-white">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shadow-xs ${badge.cls}">
+                                ${badge.label}
+                            </span>
+                            ${Number(ch.strikes) > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-black/70 text-red-400 text-[10px] font-bold">⚠️ ${ch.strikes}</span>` : ''}
+                        </div>
+                        <div class="text-center my-auto">
+                            <div class="w-10 h-10 mx-auto rounded-full bg-white/15 backdrop-blur-xs flex items-center justify-center font-extrabold text-base border border-white/25">
+                                ${ch.name.charAt(0)}
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-xs text-[10px] font-medium truncate max-w-[85%]">
+                                🌐 ${ch.browser}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-2.5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 line-clamp-1 group-hover:text-red-600 transition">${ch.name}</h3>
+                            <p class="text-[11px] text-slate-500 truncate mt-0.5">${ch.niche}</p>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-red-600">👥 ${ch.subs}</span>
+                            <span class="text-[10px] text-slate-400">⏱️ ${ch.watchHours}h</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderChannelsView() {
+            const filters = [
+                { id: 'all', label: 'All' },
+                { id: 'monetized', label: 'Monetized' },
+                { id: 'demonetized', label: 'Demonetized' },
+                { id: 'review', label: 'In Review' },
+                { id: 'sold', label: 'Sold' }
+            ];
+
+            const list = channelFilter === 'all' 
+                ? appData.channels 
+                : appData.channels.filter(c => c.status === channelFilter);
+
+            return `
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h1 class="text-lg font-bold">📺 Channels (${list.length})</h1>
+                        <p class="text-xs text-slate-500">Tap any channel for credentials, backup codes & IP</p>
+                    </div>
+                    <button onclick="openChannelFormModal()" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow">
+                        + Add Channel
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    ${filters.map(f => `
+                        <button onclick="channelFilter='${f.id}'; renderApp();" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                            channelFilter === f.id 
+                            ? 'bg-red-600 text-white shadow-xs' 
+                            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
+                        }">
+                            ${f.label}
+                        </button>
+                    `).join('')}
+                </div>
+
+                ${list.length === 0 ? `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-800">
+                        <p class="text-sm text-slate-500">No channels found in this filter.</p>
+                    </div>
+                ` : `
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                        ${list.map(ch => renderChannelCardHTML(ch)).join('')}
+                    </div>
+                `}
+            `;
+        }
+
+        function openChannelDetail(channelId) {
+            const ch = appData.channels.find(c => c.id === channelId);
+            if (!ch) return;
+            const badge = getStatusBadge(ch.status);
+            const ads = appData.adsense.find(a => a.id === ch.adsenseId);
+            const chSchedules = appData.schedules.filter(s => s.channelId === ch.id);
+            const chVoices = appData.voices.filter(v => v.channelId === ch.id);
+            const autoReapply = ch.reapplyDate || (ch.monetizationDate ? addDays(ch.monetizationDate, appData.settings.reapplyDays) : 'Not set');
+
+            const html = `
+                <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-bold text-base sm:text-lg truncate">${ch.name}</h2>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${badge.cls}">${badge.label}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 truncate">${ch.handle} • Created: ${ch.createdDate || 'N/A'}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="openChannelFormModal('${ch.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold">✏️ Edit</button>
+                        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-sm font-bold">✕</button>
+                    </div>
+                </div>
+
+                <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                            <div class="font-extrabold text-sm text-red-600">${ch.subs}</div>
+                            <div class="text-[11px] text-slate-500">Subscribers</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                            <div class="font-extrabold text-sm">${ch.watchHours}</div>
+                            <div class="text-[11px] text-slate-500">Watch Hours</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                            <div class="font-extrabold text-sm ${Number(ch.strikes) > 0 ? 'text-red-600' : 'text-emerald-600'}">${ch.strikes}</div>
+                            <div class="text-[11px] text-slate-500">Strikes</div>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 space-y-1.5">
+                        <h4 class="font-bold text-xs text-blue-700 dark:text-blue-300 uppercase">🌐 Browser, Profile & IP</h4>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Browser:</span>
+                            <span class="font-bold">${ch.browser}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Profile:</span>
+                            <span class="font-bold">${ch.antidetectProfile}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-500">IP / Proxy:</span>
+                            <div class="flex items-center gap-1.5">
+                                <code class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 font-mono text-xs">${ch.ipProxy}</code>
+                                <button onclick="copyText('${ch.ipProxy}', 'IP')" class="text-blue-600 font-bold text-xs">Copy</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                        <h4 class="font-bold text-xs text-red-600 uppercase">🔐 Account & Recovery</h4>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-500">Gmail:</span>
+                            <div class="flex items-center gap-2">
+                                <span class="font-semibold select-all">${ch.gmail}</span>
+                                <button onclick="copyText('${ch.gmail}', 'Gmail')" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[11px] font-bold">Copy</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-500">Password:</span>
+                            <div class="flex items-center gap-2">
+                                <span id="chPassSecret" data-revealed="false" class="font-mono font-bold tracking-wider">••••••••••••</span>
+                                <button onclick="toggleSecret('chPassSecret', '${ch.password}')" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[11px]">👁️</button>
+                                <button onclick="copyText('${ch.password}', 'Password')" class="px-2 py-0.5 rounded bg-red-600 text-white text-[11px] font-bold">Copy</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-500">Recovery Email:</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-medium">${ch.recoveryEmail || 'None'}</span>
+                                ${ch.recoveryEmail ? `<button onclick="copyText('${ch.recoveryEmail}', 'Recovery Email')" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[11px]">Copy</button>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-500">Recovery Phone:</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold">${ch.recoveryPhone || 'None'}</span>
+                                ${ch.recoveryPhone ? `<button onclick="copyText('${ch.recoveryPhone}', 'Recovery Phone')" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[11px]">Copy</button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-bold text-xs uppercase">🗝️ 10 Backup Codes (Tap to toggle used)</h4>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                            ${(ch.backupCodes || []).map((bc, idx) => `
+                                <div class="flex items-center justify-between px-2 py-1.5 rounded-lg border text-[11px] font-mono ${
+                                    bc.used 
+                                    ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900 line-through text-slate-400' 
+                                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 font-bold'
+                                }">
+                                    <span onclick="toggleBackupCodeUsed('${ch.id}', ${idx})" class="cursor-pointer">${bc.code}</span>
+                                    <button onclick="copyText('${bc.code}', 'Backup Code')" class="text-[10px] text-blue-600 ml-1">📋</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-900/50 space-y-1">
+                            <h4 class="font-bold text-xs text-emerald-700 dark:text-emerald-400">💵 Monetization & AdSense</h4>
+                            <p class="text-xs">AdSense: <b>${ads ? ads.name : 'Not linked'}</b></p>
+                            <p class="text-xs">Apply/Reject Date: <b>${ch.monetizationDate || 'N/A'}</b></p>
+                            <p class="text-xs text-red-600 font-semibold">Next Re-apply: ${autoReapply}</p>
+                            <p class="text-xs">Step: ${ch.pendingStep || 'None'}</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-900/50 space-y-1">
+                            <h4 class="font-bold text-xs text-amber-700 dark:text-amber-400">⚠️ Strikes & Notes</h4>
+                            <p class="text-xs">Strikes: <b>${ch.strikes}</b> ${ch.strikeType ? `(${ch.strikeType})` : ''}</p>
+                            ${ch.strikeExpiry ? `<p class="text-xs text-red-600">Expires: ${ch.strikeExpiry}</p>` : ''}
+                            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">📝 ${ch.notes || 'No notes'}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+                        <span>🎬 Scheduled: <b>${chSchedules.length}</b></span>
+                        <span>🎙️ Voices: <b>${chVoices.length}</b></span>
+                        <button onclick="deleteChannel('${ch.id}')" class="text-red-600 font-bold hover:underline">🗑️ Delete</button>
+                    </div>
+                </div>
+            `;
+            openModal(html);
+        }
+
+        function toggleBackupCodeUsed(channelId, codeIndex) {
+            const ch = appData.channels.find(c => c.id === channelId);
+            if (!ch) return;
+            ch.backupCodes[codeIndex].used = !ch.backupCodes[codeIndex].used;
+            saveAppData();
+            openChannelDetail(channelId);
+            showToast("Backup code updated");
+        }
+
+        function deleteChannel(channelId) {
+            appData.channels = appData.channels.filter(c => c.id !== channelId);
+            saveAppData();
+            closeModal();
+            renderApp();
+            showToast("Channel deleted", "🗑️");
+        }
+
+        function openChannelFormModal(editId = null) {
+            const ch = editId ? appData.channels.find(c => c.id === editId) : null;
+            const codesString = ch ? ch.backupCodes.map(b => b.code).join(', ') : '1111 2222, 3333 4444, 5555 6666, 7777 8888, 9999 0000, 1234 5678, 2345 6789, 3456 7890, 4567 8901, 5678 9012';
+
+            const html = `
+                <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">${ch ? '✏️ Edit Channel' : '➕ Add Channel'}</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+                </div>
+                <form onsubmit="saveChannelForm(event, '${editId || ''}')" class="p-4 overflow-y-auto space-y-3 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold block mb-1">Channel Name *</label>
+                            <input required name="name" value="${ch ? ch.name : ''}" placeholder="Channel Name" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Niche</label>
+                            <input name="niche" value="${ch ? ch.niche : ''}" placeholder="Niche" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Status</label>
+                            <select name="status" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <option value="new" ${ch?.status==='new'?'selected':''}>New</option>
+                                <option value="growing" ${ch?.status==='growing'?'selected':''}>Growing</option>
+                                <option value="monetized" ${ch?.status==='monetized'?'selected':''}>Monetized</option>
+                                <option value="demonetized" ${ch?.status==='demonetized'?'selected':''}>Demonetized</option>
+                                <option value="review" ${ch?.status==='review'?'selected':''}>In Review</option>
+                                <option value="rejected" ${ch?.status==='rejected'?'selected':''}>Rejected</option>
+                                <option value="removed" ${ch?.status==='removed'?'selected':''}>Removed</option>
+                                <option value="sold" ${ch?.status==='sold'?'selected':''}>Sold</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Created Date</label>
+                            <input type="date" name="createdDate" value="${ch ? ch.createdDate : ''}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Subscribers</label>
+                            <input name="subs" value="${ch ? ch.subs : '0'}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Watch Hours</label>
+                            <input name="watchHours" value="${ch ? ch.watchHours : '0'}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-red-50/60 dark:bg-red-950/20 border border-red-200/60 dark:border-red-900/40 space-y-2.5">
+                        <p class="font-bold text-red-600">🔐 Login & Recovery</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input required name="gmail" value="${ch ? ch.gmail : ''}" placeholder="Channel Gmail *" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <input required name="password" value="${ch ? ch.password : ''}" placeholder="Gmail Password *" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <input name="recoveryEmail" value="${ch ? ch.recoveryEmail : ''}" placeholder="Recovery Email" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <input name="recoveryPhone" value="${ch ? ch.recoveryPhone : ''}" placeholder="Recovery Phone" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-500 mb-1">10 Backup Codes (comma separated)</label>
+                            <textarea name="backupCodes" rows="2" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[11px]">${codesString}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="font-bold block mb-1">Browser</label>
+                            <input name="browser" value="${ch ? ch.browser : 'IX Browser'}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Profile</label>
+                            <input name="antidetectProfile" value="${ch ? ch.antidetectProfile : ''}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">IP / Proxy</label>
+                            <input name="ipProxy" value="${ch ? ch.ipProxy : ''}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="font-bold block mb-1">AdSense</label>
+                            <select name="adsenseId" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <option value="">None</option>
+                                ${appData.adsense.map(a => `<option value="${a.id}" ${ch?.adsenseId===a.id?'selected':''}>${a.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Apply / Reject Date</label>
+                            <input type="date" name="monetizationDate" value="${ch ? ch.monetizationDate : ''}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Strikes</label>
+                            <input type="number" min="0" max="3" name="strikes" value="${ch ? ch.strikes : 0}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="font-bold block mb-1">Notes</label>
+                        <input name="notes" value="${ch ? ch.notes : ''}" placeholder="Notes..." class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm shadow-lg">
+                        💾 Save Channel
+                    </button>
+                </form>
+            `;
+            openModal(html);
+        }
+
+        function saveChannelForm(e, editId) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const rawCodes = (fd.get('backupCodes') || '').split(',').map(s => s.trim()).filter(Boolean);
+            const backupCodes = rawCodes.slice(0, 10).map(code => ({ code, used: false }));
+
+            const existing = editId ? appData.channels.find(c => c.id === editId) : null;
+            const monDate = fd.get('monetizationDate');
+            const status = fd.get('status');
+
+            const obj = {
+                id: editId || 'ch_' + Date.now(),
+                name: fd.get('name'),
+                handle: '@' + fd.get('name').replace(/\s+/g, ''),
+                url: '',
+                niche: fd.get('niche') || 'General',
+                createdDate: fd.get('createdDate'),
+                subs: fd.get('subs') || '0',
+                watchHours: fd.get('watchHours') || '0',
+                status: status,
+                monetizationDate: monDate,
+                reapplyDate: (status === 'demonetized' || status === 'rejected') && monDate ? addDays(monDate, appData.settings.reapplyDays) : '',
+                pendingStep: existing?.pendingStep || '',
+                strikes: Number(fd.get('strikes') || 0),
+                strikeType: existing?.strikeType || '',
+                strikeDate: existing?.strikeDate || '',
+                strikeExpiry: existing?.strikeExpiry || '',
+                gmail: fd.get('gmail'),
+                password: fd.get('password'),
+                recoveryEmail: fd.get('recoveryEmail'),
+                recoveryPhone: fd.get('recoveryPhone'),
+                backupCodes: existing && existing.backupCodes.length === backupCodes.length ? existing.backupCodes.map((b, i) => ({ code: backupCodes[i], used: b.used })) : backupCodes,
+                adsenseId: fd.get('adsenseId'),
+                browser: fd.get('browser') || 'Chrome',
+                antidetectProfile: fd.get('antidetectProfile') || 'Default',
+                ipProxy: fd.get('ipProxy') || 'Direct IP',
+                notes: fd.get('notes')
+            };
+
+            if (editId) {
+                const idx = appData.channels.findIndex(c => c.id === editId);
+                appData.channels[idx] = obj;
+            } else {
+                appData.channels.unshift(obj);
+            }
+            saveAppData();
+            closeModal();
+            renderApp();
+            showToast("Channel saved!");
+        }
+
+        function renderScheduleView() {
+            const statusMap = {
+                plan: { label: 'Plan', cls: 'bg-slate-200 text-slate-700' },
+                script: { label: 'Script Ready', cls: 'bg-blue-100 text-blue-700' },
+                voice_ready: { label: 'Voice Ready', cls: 'bg-purple-100 text-purple-700' },
+                editing: { label: 'Editing', cls: 'bg-amber-100 text-amber-800' },
+                uploaded: { label: 'Uploaded ✅', cls: 'bg-emerald-100 text-emerald-700' }
+            };
+
+            const sorted = [...appData.schedules].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+            return `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-lg font-bold">📅 Upload Schedule</h1>
+                        <p class="text-xs text-slate-500">Reminders trigger before scheduled upload time</p>
+                    </div>
+                    <button onclick="openScheduleModal()" class="bg-red-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow">+ Add Schedule</button>
+                </div>
+
+                <div class="space-y-2.5">
+                    ${sorted.map(s => {
+                        const ch = appData.channels.find(c => c.id === s.channelId);
+                        const st = statusMap[s.status] || statusMap.plan;
+                        return `
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="space-y-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="px-2.5 py-0.5 rounded-lg bg-red-50 dark:bg-red-950 text-red-600 text-xs font-bold">📆 ${s.date} • ⏰ ${s.time}</span>
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${st.cls}">${st.label}</span>
+                                    </div>
+                                    <h3 class="font-bold text-sm">${s.title}</h3>
+                                    <p class="text-xs text-slate-500">📺 <b>${ch ? ch.name : 'Channel'}</b> • Topic: ${s.topic} • 🌐 ${ch ? ch.browser : ''}</p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <select onchange="updateScheduleStatus('${s.id}', this.value)" class="text-xs p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                                        <option value="plan" ${s.status==='plan'?'selected':''}>Plan</option>
+                                        <option value="script" ${s.status==='script'?'selected':''}>Script</option>
+                                        <option value="voice_ready" ${s.status==='voice_ready'?'selected':''}>Voice Ready</option>
+                                        <option value="editing" ${s.status==='editing'?'selected':''}>Editing</option>
+                                        <option value="uploaded" ${s.status==='uploaded'?'selected':''}>Uploaded</option>
+                                    </select>
+                                    <button onclick="deleteSchedule('${s.id}')" class="p-2 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 text-xs">🗑️</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function openScheduleModal() {
+            const today = new Date().toISOString().split('T')[0];
+            const html = `
+                <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">📅 New Upload Schedule</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+                </div>
+                <form onsubmit="saveScheduleForm(event)" class="p-4 space-y-3 text-xs">
+                    <div>
+                        <label class="font-bold block mb-1">Channel *</label>
+                        <select required name="channelId" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                            ${appData.channels.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold block mb-1">Video Title *</label>
+                        <input required name="title" placeholder="Video title" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold block mb-1">Date *</label>
+                            <input required type="date" name="date" value="${today}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Time *</label>
+                            <input required type="time" name="time" value="21:30" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold block mb-1">Topic</label>
+                            <input name="topic" placeholder="Topic" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Status</label>
+                            <select name="status" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <option value="plan">Plan</option>
+                                <option value="script">Script</option>
+                                <option value="voice_ready">Voice Ready</option>
+                                <option value="editing">Editing</option>
+                                <option value="uploaded">Uploaded</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-red-600 text-white font-bold text-sm">Save Schedule</button>
+                </form>
+            `;
+            openModal(html);
+        }
+
+        function saveScheduleForm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            appData.schedules.push({
+                id: 'sch_' + Date.now(),
+                channelId: fd.get('channelId'),
+                title: fd.get('title'),
+                date: fd.get('date'),
+                time: fd.get('time'),
+                topic: fd.get('topic') || 'General',
+                status: fd.get('status')
+            });
+            saveAppData();
+            closeModal();
+            renderApp();
+            showToast("Schedule added!");
+        }
+
+        function updateScheduleStatus(id, status) {
+            const item = appData.schedules.find(s => s.id === id);
+            if (item) {
+                item.status = status;
+                saveAppData();
+                renderApp();
+                showToast("Status updated");
+            }
+        }
+
+        function deleteSchedule(id) {
+            appData.schedules = appData.schedules.filter(s => s.id !== id);
+            saveAppData();
+            renderApp();
+            showToast("Schedule deleted", "🗑️");
+        }
+
+        function renderVoicesView() {
+            return `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-lg font-bold">🎙️ Voice Library (${appData.voices.length})</h1>
+                        <p class="text-xs text-slate-500">Store pre-recorded or generated voiceovers per channel</p>
+                    </div>
+                    <button onclick="openVoiceModal()" class="bg-purple-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow">+ Add / Record</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${appData.voices.map(v => {
+                        const ch = appData.channels.find(c => c.id === v.channelId);
+                        const isUsed = v.status === 'used';
+                        return `
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2.5">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isUsed ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-700'}">
+                                            ${isUsed ? 'Used' : 'Unused'}
+                                        </span>
+                                        <h3 class="font-bold text-sm mt-1">${v.videoTitle}</h3>
+                                        <p class="text-xs text-slate-500">📺 ${ch ? ch.name : 'Channel'} • ⏱️ ${v.duration} • ${v.date}</p>
+                                    </div>
+                                    <button onclick="deleteVoice('${v.id}')" class="text-red-500 text-xs font-bold">🗑️</button>
+                                </div>
+                                ${v.audioUrl ? `
+                                    <audio controls src="${v.audioUrl}" class="w-full h-9 rounded-lg"></audio>
+                                ` : `
+                                    <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] text-slate-500 flex items-center justify-between">
+                                        <span>🎧 Voice entry saved</span>
+                                        <button onclick="showToast('Record or upload audio to play here', 'ℹ️')" class="text-purple-600 font-bold">Play</button>
+                                    </div>
+                                `}
+                                <div class="flex items-center justify-between pt-1">
+                                    <button onclick="toggleVoiceUsed('${v.id}')" class="text-xs font-semibold text-blue-600 hover:underline">
+                                        ${isUsed ? '↩️ Mark Unused' : '✅ Mark Used'}
+                                    </button>
+                                    ${v.audioUrl ? `<a href="${v.audioUrl}" download="${v.videoTitle}.webm" class="text-xs font-bold text-emerald-600">⬇️ Download</a>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function openVoiceModal() {
+            const html = `
+                <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">🎙️ Record or Upload Voice</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+                </div>
+                <form onsubmit="saveVoiceForm(event)" class="p-4 space-y-3 text-xs">
+                    <div>
+                        <label class="font-bold block mb-1">Channel *</label>
+                        <select required name="channelId" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                            ${appData.channels.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold block mb-1">Video Title *</label>
+                        <input required name="videoTitle" placeholder="Target video title" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900 space-y-2">
+                        <p class="font-bold text-purple-700 dark:text-purple-300">🎤 Record in App (Optional)</p>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="startRecBtn" onclick="startRecording()" class="px-3 py-2 rounded-xl bg-red-600 text-white font-bold">● Record</button>
+                            <button type="button" id="stopRecBtn" onclick="stopRecording()" disabled class="px-3 py-2 rounded-xl bg-slate-400 text-white font-bold">■ Stop</button>
+                            <span id="recStatus" class="text-xs font-semibold text-slate-500">Ready</span>
+                        </div>
+                        <audio id="recPreview" controls class="hidden w-full h-9 mt-2"></audio>
+                        <input type="hidden" name="recordedAudioUrl" id="recordedAudioUrl">
+                    </div>
+
+                    <div>
+                        <label class="font-bold block mb-1">Or Upload Audio File</label>
+                        <input type="file" accept="audio/*" onchange="handleAudioFileUpload(event)" class="w-full p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-purple-600 text-white font-bold text-sm">Save Voice</button>
+                </form>
+            `;
+            openModal(html);
+        }
+
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const url = URL.createObjectURL(blob);
+                    document.getElementById('recordedAudioUrl').value = url;
+                    const prev = document.getElementById('recPreview');
+                    prev.src = url;
+                    prev.classList.remove('hidden');
+                    document.getElementById('recStatus').textContent = "✅ Recorded!";
+                };
+                mediaRecorder.start();
+                document.getElementById('startRecBtn').disabled = true;
+                document.getElementById('stopRecBtn').disabled = false;
+                document.getElementById('stopRecBtn').classList.replace('bg-slate-400', 'bg-slate-900');
+                document.getElementById('recStatus').textContent = "🔴 Recording...";
+            } catch (err) {
+                showToast("Microphone permission denied!", "⚠️");
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                document.getElementById('startRecBtn').disabled = false;
+                document.getElementById('stopRecBtn').disabled = true;
+            }
+        }
+
+        function handleAudioFileUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const url = URL.createObjectURL(file);
+                document.getElementById('recordedAudioUrl').value = url;
+                const prev = document.getElementById('recPreview');
+                prev.src = url;
+                prev.classList.remove('hidden');
+            }
+        }
+
+        function saveVoiceForm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            appData.voices.unshift({
+                id: 'vc_' + Date.now(),
+                channelId: fd.get('channelId'),
+                videoTitle: fd.get('videoTitle'),
+                status: 'unused',
+                duration: 'Audio',
+                date: new Date().toISOString().split('T')[0],
+                audioUrl: fd.get('recordedAudioUrl') || ''
+            });
+            saveAppData();
+            closeModal();
+            renderApp();
+            showToast("Voice saved!");
+        }
+
+        function toggleVoiceUsed(id) {
+            const v = appData.voices.find(x => x.id === id);
+            if (v) {
+                v.status = v.status === 'used' ? 'unused' : 'used';
+                saveAppData();
+                renderApp();
+            }
+        }
+
+        function deleteVoice(id) {
+            appData.voices = appData.voices.filter(x => x.id !== id);
+            saveAppData();
+            renderApp();
+            showToast("Voice deleted", "🗑️");
+        }
+
+        function renderDealsView() {
+            return `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-lg font-bold">🤝 Channel Sales & Deals (${appData.deals.length})</h1>
+                        <p class="text-xs text-slate-500">Buyer info, deal window, and remaining balance</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="switchTab('voices')" class="bg-purple-600 text-white text-xs font-bold px-3 py-2.5 rounded-xl">🎙️ Voices</button>
+                        <button onclick="openDealModal()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow">+ New Deal</button>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    ${appData.deals.map(d => {
+                        const due = Number(d.price) - Number(d.paid);
+                        const stBadge = d.status === 'completed' 
+                            ? 'bg-emerald-100 text-emerald-700' 
+                            : d.status === 'cancelled' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800';
+                        const stText = d.status === 'completed' ? 'Completed ✅' : d.status === 'cancelled' ? 'Cancelled' : 'Ongoing ⏳';
+
+                        return `
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${stBadge}">${stText}</span>
+                                        <h3 class="font-bold text-base mt-1">📺 ${d.channelName}</h3>
+                                        <p class="text-xs text-slate-500">Buyer: <b>${d.buyerName}</b> • <a href="${d.buyerFb}" target="_blank" class="text-blue-600 underline">Facebook Link ↗</a></p>
+                                    </div>
+                                    <button onclick="deleteDeal('${d.id}')" class="text-red-500 text-xs">🗑️</button>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-xl text-xs">
+                                    <div>
+                                        <span class="text-slate-400 block text-[11px]">Total</span>
+                                        <b class="text-sm">$${Number(d.price).toLocaleString()}</b>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-400 block text-[11px]">Paid</span>
+                                        <b class="text-sm text-emerald-600">$${Number(d.paid).toLocaleString()}</b>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-400 block text-[11px]">Due</span>
+                                        <b class="text-sm ${due > 0 ? 'text-red-600' : 'text-slate-500'}">$${due.toLocaleString()}</b>
+                                    </div>
+                                </div>
+
+                                <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1">
+                                    <p>📅 Start: <b>${d.startDate}</b> → End: <b class="text-red-600">${d.endDate}</b></p>
+                                    <p>📧 Transferred Gmail: <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">${d.transferredGmail}</code></p>
+                                    ${d.notes ? `<p class="text-slate-500">📝 ${d.notes}</p>` : ''}
+                                </div>
+
+                                <div class="flex items-center justify-end gap-2 pt-1">
+                                    <select onchange="updateDealStatus('${d.id}', this.value)" class="text-xs p-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">
+                                        <option value="ongoing" ${d.status==='ongoing'?'selected':''}>Ongoing</option>
+                                        <option value="completed" ${d.status==='completed'?'selected':''}>Completed</option>
+                                        <option value="cancelled" ${d.status==='cancelled'?'selected':''}>Cancelled</option>
+                                    </select>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function openDealModal() {
+            const html = `
+                <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">🤝 New Channel Deal</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+                </div>
+                <form onsubmit="saveDealForm(event)" class="p-4 space-y-3 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold block mb-1">Channel Name *</label>
+                            <input required name="channelName" placeholder="Channel name" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Buyer Name *</label>
+                            <input required name="buyerName" placeholder="Buyer full name" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="font-bold block mb-1">Buyer Facebook Link</label>
+                        <input name="buyerFb" placeholder="https://facebook.com/..." class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold block mb-1">Start Date & Time</label>
+                            <input type="datetime-local" name="startDate" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">End Date & Time</label>
+                            <input type="datetime-local" name="endDate" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold block mb-1">Total Price *</label>
+                            <input required type="number" name="price" placeholder="1000" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Paid Amount *</label>
+                            <input required type="number" name="paid" placeholder="500" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="font-bold block mb-1">Transferred Gmail & Notes</label>
+                        <input name="transferredGmail" placeholder="Gmail account" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 mb-2">
+                        <input name="notes" placeholder="Deal notes..." class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm">Save Deal</button>
+                </form>
+            `;
+            openModal(html);
+        }
+
+        function saveDealForm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            appData.deals.unshift({
+                id: 'dl_' + Date.now(),
+                channelId: '',
+                channelName: fd.get('channelName'),
+                buyerName: fd.get('buyerName'),
+                buyerFb: fd.get('buyerFb') || '#',
+                startDate: (fd.get('startDate') || '').replace('T', ' '),
+                endDate: (fd.get('endDate') || '').replace('T', ' '),
+                price: Number(fd.get('price') || 0),
+                paid: Number(fd.get('paid') || 0),
+                status: 'ongoing',
+                transferredGmail: fd.get('transferredGmail') || '',
+                notes: fd.get('notes') || ''
+            });
+            saveAppData();
+            closeModal();
+            renderApp();
+            showToast("Deal added!");
+        }
+
+        function updateDealStatus(id, status) {
+            const d = appData.deals.find(x => x.id === id);
+            if (d) {
+                d.status = status;
+                saveAppData();
+                renderApp();
+            }
+        }
+
+        function deleteDeal(id) {
+            appData.deals = appData.deals.filter(x => x.id !== id);
+            saveAppData();
+            renderApp();
+        }
+
+        function renderAdsenseView() {
+            return `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-lg font-bold">💰 AdSense Accounts (${appData.adsense.length})</h1>
+                        <p class="text-xs text-slate-500">Connected channels and account status</p>
+                    </div>
+                    <button onclick="openAdsenseModal()" class="bg-amber-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow">+ Add AdSense</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${appData.adsense.map(a => {
+                        const linkedChannels = appData.channels.filter(c => c.adsenseId === a.id);
+                        return `
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2.5">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">${a.status}</span>
+                                        <h3 class="font-bold text-base mt-1">${a.name}</h3>
+                                        <p class="text-xs font-mono text-slate-500">${a.pubId}</p>
+                                    </div>
+                                    <button onclick="deleteAdsense('${a.id}')" class="text-red-500 text-xs">🗑️</button>
+                                </div>
+
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-1.5 text-xs">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-slate-500">Gmail:</span>
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="font-semibold">${a.gmail}</span>
+                                            <button onclick="copyText('${a.gmail}', 'Gmail')" class="text-blue-600 font-bold">Copy</button>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-slate-500">Password:</span>
+                                        <div class="flex items-center gap-1.5">
+                                            <span id="adsPass_${a.id}" data-revealed="false" class="font-mono font-bold">••••••••••</span>
+                                            <button onclick="toggleSecret('adsPass_${a.id}', '${a.password}')">👁️</button>
+                                            <button onclick="copyText('${a.password}', 'Password')" class="text-red-600 font-bold">Copy</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <p class="text-xs font-bold mb-1">Connected Channels (${linkedChannels.length}):</p>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${linkedChannels.length === 0 ? '<span class="text-xs text-slate-400">No channels linked</span>' : 
+                                            linkedChannels.map(lc => `<span onclick="openChannelDetail('${lc.id}')" class="cursor-pointer px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 text-xs font-semibold">📺 ${lc.name}</span>`).join('')
+                                        }
+                                    </div>
+                                </div>
+                                ${a.notes ? `<p class="text-xs text-slate-500">📝 ${a.notes}</p>` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function openAdsenseModal() {
+            const html = `
+                <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">💰 Add AdSense Account</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+                </div>
+                <form onsubmit="saveAdsenseForm(event)" class="p-4 space-y-3 text-xs">
+                    <input required name="name" placeholder="Account Label *" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <input name="pubId" placeholder="Publisher ID (pub-...)" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono">
+                    <input required name="gmail" placeholder="AdSense Gmail *" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <input required name="password" placeholder="AdSense Password *" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <input name="status" value="PIN & Tax Verified ✅" placeholder="Status" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <input name="notes" placeholder="Notes..." class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <button type="submit" class="w-full py-3 rounded-xl bg-amber-600 text-white font-bold text-sm">Save AdSense</button>
+                </form>
+            `;
+            openModal(html);
+        }
+
+        function saveAdsenseForm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            appData.adsense.push({
+                id: 'ads_' + Date.now(),
+                name: fd.get('name'),
+                pubId: fd.get('pubId') || 'pub-pending',
+                gmail: fd.get('gmail'),
+                password: fd.get('password'),
+                status: fd.get('status'),
+                notes: fd.get('notes')
+            });
+            saveAppData();
+            closeModal();
+            renderApp();
+            showToast("AdSense added!");
+        }
+
+        function deleteAdsense(id) {
+            appData.adsense = appData.adsense.filter(a => a.id !== id);
+            saveAppData();
+            renderApp();
+        }
+
+        function renderRecoveryView() {
+            const phoneMap = {};
+            const emailMap = {};
+
+            appData.channels.forEach(c => {
+                if (c.recoveryPhone) {
+                    if (!phoneMap[c.recoveryPhone]) phoneMap[c.recoveryPhone] = [];
+                    phoneMap[c.recoveryPhone].push(c);
+                }
+                if (c.recoveryEmail) {
+                    if (!emailMap[c.recoveryEmail]) emailMap[c.recoveryEmail] = [];
+                    emailMap[c.recoveryEmail].push(c);
+                }
+            });
+
+            return `
+                <div>
+                    <h1 class="text-lg font-bold">🛡️ Recovery Center</h1>
+                    <p class="text-xs text-slate-500">See which channels link to each recovery phone or email</p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <input type="text" oninput="filterRecoveryList(this.value)" placeholder="Search recovery phone or email..." class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-red-500">
+                </div>
+
+                <div id="recoveryContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-2.5">
+                        <h3 class="font-bold text-sm text-cyan-600">📱 Recovery Numbers (${Object.keys(phoneMap).length})</h3>
+                        ${Object.entries(phoneMap).map(([phone, chs]) => `
+                            <div class="recovery-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5" data-key="${phone.toLowerCase()}">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="font-bold text-sm">📞 ${phone}</span>
+                                    <button onclick="copyText('${phone}', 'Phone')" class="text-xs text-blue-600 font-bold">Copy</button>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${chs.map(c => `<span onclick="openChannelDetail('${c.id}')" class="cursor-pointer px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-red-50">📺 ${c.name}</span>`).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h3 class="font-bold text-sm text-emerald-600">📧 Recovery Emails (${Object.keys(emailMap).length})</h3>
+                        ${Object.entries(emailMap).map(([email, chs]) => `
+                            <div class="recovery-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5" data-key="${email.toLowerCase()}">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="font-bold text-xs sm:text-sm truncate">✉️ ${email}</span>
+                                    <button onclick="copyText('${email}', 'Email')" class="text-xs text-blue-600 font-bold shrink-0">Copy</button>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${chs.map(c => `<span onclick="openChannelDetail('${c.id}')" class="cursor-pointer px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-red-50">📺 ${c.name}</span>`).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterRecoveryList(q) {
+            const query = q.toLowerCase().trim();
+            document.querySelectorAll('.recovery-card').forEach(card => {
+                card.style.display = card.dataset.key.includes(query) ? 'block' : 'none';
+            });
+        }
+
+        function renderSubscriptionsView() {
+            const today = new Date().toISOString().split('T')[0];
+
+            return `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-lg font-bold">💳 Subscriptions (${appData.subscriptions.length})</h1>
+                        <p class="text-xs text-slate-500">Highlights red within 3 days of expiration</p>
+                    </div>
+                    <button onclick="openSubModal()" class="bg-rose-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow">+ Add Subscription</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${appData.subscriptions.map(sub => {
+                        const daysLeft = daysBetween(today, sub.endDate);
+                        const isExpiring = daysLeft <= 3;
+                        return `
+                            <div class="rounded-2xl p-4 border transition ${
+                                isExpiring 
+                                ? 'bg-red-50 dark:bg-red-950/40 border-red-400 dark:border-red-700 shadow-sm' 
+                                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                            }">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isExpiring ? 'bg-red-600 text-white' : 'bg-emerald-100 text-emerald-700'}">
+                                            ${daysLeft < 0 ? 'Expired' : daysLeft <= 3 ? `⚠️ ${daysLeft}d left` : `Active (${daysLeft}d left)`}
+                                        </span>
+                                        <h3 class="font-bold text-base mt-1">${sub.service}</h3>
+                                        <p class="text-xs text-slate-500">Account: ${sub.accountEmail}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="font-extrabold text-sm text-red-600 block">${sub.cost}</span>
+                                        <button onclick="deleteSub('${sub.id}')" class="text-xs text-slate-400 hover:text-red-600 mt-1">🗑️</button>
+                                    </div>
+                                </div>
+                                <div class="mt-3 pt-2.5 border-t border-slate-200/60 dark:border-slate-800 text-xs flex justify-between">
+                                    <span>Start: <b>${sub.startDate}</b></span>
+                                    <span class="${isExpiring ? 'text-red-600 font-bold' : ''}">End: <b>${sub.endDate}</b></span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1.5">✨ Benefits: ${sub.benefits}</p>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function openSubModal() {
+            const html = `
+                <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">💳 Add Subscription</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+                </div>
+                <form onsubmit="saveSubForm(event)" class="p-4 space-y-3 text-xs">
+                    <input required name="service" placeholder="Service Name *" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <input required name="accountEmail" placeholder="Account Email *" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <input required name="cost" placeholder="Cost *" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold block mb-1">Start Date</label>
+                            <input required type="date" name="startDate" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">End Date *</label>
+                            <input required type="date" name="endDate" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                        </div>
+                    </div>
+                    <input name="benefits" placeholder="Plan benefits" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 text-white font-bold text-sm">Save Subscription</button>
+                </form>
+            `;
+            openModal(html);
+        }
+
+        function saveSubForm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            appData.subscriptions.push({
+                id: 'sub_' + Date.now(),
+                service: fd.get('service'),
+                accountEmail: fd.get('accountEmail'),
+                cost: fd.get('cost'),
+                startDate: fd.get('startDate'),
+                endDate: fd.get('endDate'),
+                benefits: fd.get('benefits') || 'Standard Plan'
+            });
+            saveAppData();
+            closeModal();
+            renderApp();
+            showToast("Subscription added!");
+        }
+
+        function deleteSub(id) {
+            appData.subscriptions = appData.subscriptions.filter(s => s.id !== id);
+            saveAppData();
+            renderApp();
+        }
+
+        function renderMoreMenuView() {
+            const items = [
+                { id: 'voices', title: 'Voice Library', desc: 'Record & manage voiceovers', icon: '🎙️' },
+                { id: 'adsense', title: 'AdSense', desc: 'Publisher IDs, logins & channels', icon: '💰' },
+                { id: 'recovery', title: 'Recovery Center', desc: 'Phone & email lookup', icon: '🛡️' },
+                { id: 'subscriptions', title: 'Subscriptions', desc: 'Browser, proxy & tool renewals', icon: '💳' },
+                { id: 'settings', title: 'Settings & Backup', desc: 'PIN, auto-lock & backup export', icon: '⚙️' }
+            ];
+            return `
+                <h1 class="text-lg font-bold">🎛️ More Modules</h1>
+                <div class="space-y-2.5">
+                    ${items.map(i => `
+                        <button onclick="switchTab('${i.id}')" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center justify-between text-left hover:border-red-500 transition">
+                            <div class="flex items-center gap-3.5">
+                                <span class="text-2xl">${i.icon}</span>
+                                <div>
+                                    <h3 class="font-bold text-sm">${i.title}</h3>
+                                    <p class="text-xs text-slate-500">${i.desc}</p>
+                                </div>
+                            </div>
+                            <span class="text-slate-400 font-bold">→</span>
+                        </button>
+                    `).join('')}
+                </div>
+                <button onclick="lockAppNow()" class="w-full py-3.5 rounded-2xl bg-red-600 text-white font-bold text-sm shadow-lg mt-4">
+                    🔒 Lock App
+                </button>
+            `;
+        }
+
+        function renderSettingsView() {
+            const userName = appData.userProfile?.name || 'User';
+            const userPhone = appData.userProfile?.phone || '';
+            const userPass = appData.userProfile?.password || '';
+            const userPin = appData.userProfile?.pin || appData.settings.pin || '';
+            const bioEnabled = appData.settings.biometricEnabled;
+
+            return `
+                <div class="flex items-center justify-between">
+                    <h1 class="text-lg font-bold">⚙️ Account, Security & Backup</h1>
+                    <button onclick="lockAppNow()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">🔒 Lock Now</button>
+                </div>
+
+                <!-- User Account & Share PIN Card -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 text-xs">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-sm text-red-600">👤 My Account (${userName})</h3>
+                            <p class="text-slate-500">Mobile: <b>${userPhone}</b></p>
+                        </div>
+                        <button type="button" onclick="copyText('${userPin}', 'Login PIN')" class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-bold">
+                            🔑 Copy PIN (${userPin})
+                        </button>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="font-bold text-emerald-700 dark:text-emerald-300">👆 Fingerprint / Biometric Lock</p>
+                            <p class="text-[11px] text-slate-500">${bioEnabled ? 'Enabled on this device' : 'Enable fingerprint to unlock without typing PIN'}</p>
+                        </div>
+                        <button type="button" onclick="enableBiometricAuth()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold shrink-0">
+                            ${bioEnabled ? 'Re-register' : 'Enable Now'}
+                        </button>
+                    </div>
+                </div>
+
+                <form onsubmit="saveSettingsForm(event)" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 text-xs">
+                    <h3 class="font-bold text-sm text-red-600">🔐 Change My Password, PIN & Timers</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold block mb-1">Account Name</label>
+                            <input required name="userName" value="${userName}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Account Password</label>
+                            <input required name="userPassword" value="${userPass}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Login PIN (Shareable with friend)</label>
+                            <input required name="pin" value="${userPin}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Auto-Lock (Minutes)</label>
+                            <input type="number" min="1" max="60" name="autoLockMinutes" value="${appData.settings.autoLockMinutes}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Re-apply Wait Days</label>
+                            <input type="number" min="1" max="180" name="reapplyDays" value="${appData.settings.reapplyDays}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Alert Before Upload (Minutes)</label>
+                            <input type="number" min="5" max="240" name="notifyBeforeMinutes" value="${appData.settings.notifyBeforeMinutes}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                        </div>
+                    </div>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs">Save Settings</button>
+                </form>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 text-xs">
+                    <h3 class="font-bold text-sm text-emerald-600">💾 Backup & Restore (For Device Transfer)</h3>
+                    <p class="text-slate-500">Download a backup file to move your channels & PIN to another phone, or restore an existing backup.</p>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="exportBackupFile()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold">⬇️ Download Backup</button>
+                        <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">
+                            ⬆️ Restore Backup
+                            <input type="file" accept=".json,.ytvault" onchange="importBackupFile(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveSettingsForm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const newName = fd.get('userName').trim();
+            const newPass = fd.get('userPassword').trim();
+            const newPin = fd.get('pin').trim();
+
+            if (!appData.userProfile) {
+                appData.userProfile = { name: newName || 'User', phone: '', password: newPass, pin: newPin };
+            } else {
+                if (newName) appData.userProfile.name = newName;
+                if (newPass) appData.userProfile.password = newPass;
+                if (newPin) appData.userProfile.pin = newPin;
+            }
+            if (newPin) appData.settings.pin = newPin;
+            appData.settings.autoLockMinutes = Number(fd.get('autoLockMinutes') || 5);
+            appData.settings.reapplyDays = Number(fd.get('reapplyDays') || 30);
+            appData.settings.notifyBeforeMinutes = Number(fd.get('notifyBeforeMinutes') || 60);
+            saveAppData();
+            resetIdleTimer();
+            renderApp();
+            showToast("Account & Settings saved!", "🔐");
+        }
+
+        function exportBackupFile() {
+            const encryptedPayload = localStorage.getItem('adil_jahid_yt_vault_v1');
+            const blob = new Blob([encryptedPayload], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Adil-Jahid-Yt-Backup-${new Date().toISOString().split('T')[0]}.ytvault`;
+            a.click();
+            showToast("Backup downloaded!");
+        }
+
+        function importBackupFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const content = evt.target.result.trim();
+                    const decoded = decodeURIComponent(escape(atob(content)));
+                    const parsed = JSON.parse(decoded);
+                    if (parsed && parsed.channels) {
+                        parsed.settings.adminInviteCode = ADMIN_MASTER_CODE;
+                        appData = parsed;
+                        saveAppData();
+                        renderApp();
+                        showToast("Backup restored!", "✅");
+                    } else {
+                        showToast("Invalid backup file!", "❌");
+                    }
+                } catch (err) {
+                    showToast("Could not read backup file!", "❌");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function handleGlobalSearch(query) {
+            const q = query.toLowerCase().trim();
+            const box = document.getElementById('globalSearchResults');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            const listEl = document.getElementById('searchResultsList');
+
+            if (!q) {
+                box.classList.add('hidden');
+                clearBtn.classList.add('hidden');
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            box.classList.remove('hidden');
+            const results = [];
+
+            appData.channels.forEach(c => {
+                if (
+                    c.name.toLowerCase().includes(q) ||
+                    c.gmail.toLowerCase().includes(q) ||
+                    (c.recoveryPhone && c.recoveryPhone.includes(q)) ||
+                    (c.recoveryEmail && c.recoveryEmail.toLowerCase().includes(q)) ||
+                    (c.ipProxy && c.ipProxy.toLowerCase().includes(q)) ||
+                    (c.antidetectProfile && c.antidetectProfile.toLowerCase().includes(q))
+                ) {
+                    results.push({
+                        badge: '📺 Channel',
+                        title: c.name,
+                        sub: `${c.gmail} • ${c.ipProxy} • Recovery: ${c.recoveryPhone || 'N/A'}`,
+                        action: `openChannelDetail('${c.id}')`
+                    });
+                }
+            });
+
+            appData.deals.forEach(d => {
+                if (d.buyerName.toLowerCase().includes(q) || d.channelName.toLowerCase().includes(q)) {
+                    results.push({
+                        badge: '🤝 Deal',
+                        title: `${d.channelName} (Buyer: ${d.buyerName})`,
+                        sub: `Total: $${d.price} • Due: $${d.price - d.paid}`,
+                        action: `switchTab('deals')`
+                    });
+                }
+            });
+
+            appData.adsense.forEach(a => {
+                if (a.name.toLowerCase().includes(q) || a.gmail.toLowerCase().includes(q)) {
+                    results.push({
+                        badge: '💰 AdSense',
+                        title: a.name,
+                        sub: a.gmail,
+                        action: `switchTab('adsense')`
+                    });
+                }
+            });
+
+            document.getElementById('searchCount').textContent = results.length;
+            listEl.innerHTML = results.length === 0 
+                ? `<p class="text-xs text-slate-400 py-2">No matches found.</p>`
+                : results.map(r => `
+                    <div onclick="${r.action}; clearGlobalSearch();" class="cursor-pointer p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/30 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-bold text-red-600">${r.badge}</span>
+                            <p class="font-bold text-xs truncate">${r.title}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${r.sub}</p>
+                        </div>
+                        <span class="text-xs font-bold text-slate-400">→</span>
+                    </div>
+                `).join('');
+        }
+
+        function clearGlobalSearch() {
+            document.getElementById('globalSearchInput').value = '';
+            document.getElementById('globalSearchResults').classList.add('hidden');
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+        }
+
+        function openNotificationsModal() {
+            const reminders = generateReminders();
+            const html = `
+                <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">🔔 Reminders & Alerts (${reminders.length})</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+                </div>
+                <div class="p-4 space-y-2.5 overflow-y-auto text-xs">
+                    ${reminders.map(r => `
+                        <div onclick="${r.channelId ? `closeModal(); openChannelDetail('${r.channelId}')` : ''}" class="${r.channelId ? 'cursor-pointer hover:border-red-500' : ''} p-3 rounded-xl border ${r.urgent ? 'bg-red-50/80 dark:bg-red-950/30 border-red-200 dark:border-red-900' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                            <p class="font-medium leading-relaxed">${r.text}</p>
+                            ${r.channelId ? `<span class="text-[11px] text-red-600 font-bold mt-1 inline-block">Open Channel →</span>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            openModal(html);
+        }
+
+        function openModal(innerHTML) {
+            const backdrop = document.getElementById('modalBackdrop');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = innerHTML;
+            backdrop.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modalBackdrop').classList.add('hidden');
+        }
+
+        document.getElementById('modalBackdrop').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        window.onload = function() {
+            loadAppData();
+        };
+        /* ===== নমুনা ডেটা পরিষ্কার ===== */
+DEFAULT_DATA.channels.forEach(function(c){
+  c.password = '';
+  c.ipProxy = '';
+  c.backupCodes = [];
+});
+DEFAULT_DATA.adsense.forEach(function(a){ a.password = ''; });
+
+/* ===== ১০টা আলাদা ব্যাকআপ কোড ঘর ===== */
+var _origOpenForm = openChannelFormModal;
+openChannelFormModal = function(editId){
+  _origOpenForm(editId);
+  var ta = document.querySelector('textarea[name="backupCodes"]');
+  if(!ta) return;
+  var ch = editId ? appData.channels.find(function(c){return c.id===editId;}) : null;
+  var codes = ch ? ch.backupCodes.map(function(b){return b.code;}) : [];
+  var html = '<label class="block text-[11px] text-slate-500 mb-1">10 Backup Codes (প্রতিটি আলাদা ঘরে)</label><div class="grid grid-cols-2 gap-1.5">';
+  for(var i=0;i<10;i++){
+    html += '<div class="flex items-center gap-1"><input data-bc="1" value="'+(codes[i]||'')+'" placeholder="Code '+(i+1)+'" class="flex-1 min-w-0 p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[11px]"><button type="button" onclick="copyText(this.previousElementSibling.value,\'Code\')" class="px-2 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-[11px]">📋</button></div>';
+  }
+  html += '</div><input type="hidden" name="backupCodes" value="">';
+  ta.parentElement.innerHTML = html;
+};
+
+var _origSaveChannel = saveChannelForm;
+saveChannelForm = function(e, editId){
+  var vals = Array.prototype.map.call(e.target.querySelectorAll('input[data-bc]'), function(i){return i.value.trim();}).filter(Boolean);
+  var h = e.target.querySelector('input[name="backupCodes"]');
+  if(h) h.value = vals.join(',');
+  _origSaveChannel(e, editId);
+};
+    </script>
+</body>
+    </html>
