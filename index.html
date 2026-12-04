@@ -63,11 +63,11 @@
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 select-none">
 
-    <!-- ==================== LOCK SCREEN (PIN: 20242318) ==================== -->
-    <div id="lockScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-slate-950 to-red-950 text-white p-6">
-        <div class="w-full max-w-sm bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-7 shadow-2xl text-center">
+    <!-- ==================== AUTH SCREEN (SIGN UP & BKASH-STYLE PIN/BIOMETRIC LOGIN) ==================== -->
+    <div id="lockScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-slate-950 to-red-950 text-white p-5 overflow-y-auto">
+        <div class="w-full max-w-sm bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-6 shadow-2xl text-center my-auto">
             <!-- YouTube + AJ Brand Logo -->
-            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-red-600 via-red-700 to-slate-950 border border-red-400/30 flex flex-col items-center justify-center shadow-lg">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-red-600 via-red-700 to-slate-950 border border-red-400/30 flex flex-col items-center justify-center shadow-lg">
                 <svg class="w-9 h-6" viewBox="0 0 36 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect width="36" height="26" rx="7" fill="#FF0000"/>
                     <polygon points="14.5,7.5 14.5,18.5 24.5,13" fill="#FFFFFF"/>
@@ -75,36 +75,79 @@
                 <span class="text-[10px] font-extrabold tracking-wider text-white mt-0.5">AJ YT</span>
             </div>
             <h1 class="text-2xl font-bold tracking-tight">Adil Jahid <span class="text-red-400">Yt</span></h1>
-            <p class="text-xs text-slate-300 mt-1">YouTube Channel Vault • 2 Users Only</p>
+            <p id="welcomeGreeting" class="text-xs text-amber-300 font-semibold mt-1">জাহিদ ভাই, আপনাকে অ্যাপে স্বাগতম</p>
 
-            <div class="mt-6">
-                <label class="block text-xs text-slate-300 mb-2">Enter Master PIN</label>
-                <div class="relative">
-                    <input type="password" id="pinInput" maxlength="16" placeholder="••••••••" 
-                        class="w-full text-center text-2xl tracking-[0.35em] font-bold bg-slate-900/80 border border-white/20 rounded-2xl py-3.5 px-4 text-white focus:outline-none focus:border-red-500 transition"
-                        onkeydown="if(event.key==='Enter') unlockApp()">
+            <!-- VIEW 1: SIGN UP / CREATE ACCOUNT -->
+            <div id="signupBox" class="hidden mt-4 text-left space-y-2.5">
+                <div class="text-center mb-1">
+                    <span class="px-2.5 py-0.5 rounded-full bg-red-600/30 border border-red-400/30 text-[11px] font-semibold text-red-200">Create New Account</span>
                 </div>
-                <p id="lockErrorMsg" class="text-xs text-red-400 mt-2 min-h-[18px] font-medium"></p>
+                <div>
+                    <label class="block text-[11px] text-slate-300 mb-1">1. Full Name</label>
+                    <input type="text" id="regName" placeholder="Enter your name" class="w-full bg-slate-900/80 border border-white/20 rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none focus:border-red-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-300 mb-1">2. Mobile Number</label>
+                    <input type="tel" id="regPhone" placeholder="017XXXXXXXX" class="w-full bg-slate-900/80 border border-white/20 rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none focus:border-red-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-300 mb-1">3. Password (6-8 digits/chars)</label>
+                    <input type="password" id="regPassword" placeholder="Enter password" class="w-full bg-slate-900/80 border border-white/20 rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none focus:border-red-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-300 mb-1">4. Login PIN (For quick login)</label>
+                    <input type="password" inputmode="numeric" maxlength="8" id="regPin" placeholder="Set your PIN (e.g. 1234)" class="w-full bg-slate-900/80 border border-white/20 rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none focus:border-red-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-amber-300 font-semibold mb-1">5. Admin Permission Code *</label>
+                    <input type="password" id="regAdminCode" placeholder="Enter Admin Invite Code" class="w-full bg-slate-900/80 border border-amber-400/40 rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <p id="regErrorMsg" class="text-xs text-red-400 min-h-[16px] font-medium text-center"></p>
+                <button onclick="handleCreateAccount()" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold shadow-lg shadow-red-600/30 active:scale-95 transition">
+                    Create Account
+                </button>
+                <div id="backToLoginWrap" class="hidden text-center pt-1">
+                    <button onclick="showLoginBox()" class="text-xs text-slate-300 hover:text-white underline">Already have an account? Login with PIN</button>
+                </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2.5 mt-4 text-lg font-bold">
-                <button onclick="appendPin('1')" class="py-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">1</button>
-                <button onclick="appendPin('2')" class="py-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">2</button>
-                <button onclick="appendPin('3')" class="py-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">3</button>
-                <button onclick="appendPin('4')" class="py-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">4</button>
-                <button onclick="appendPin('5')" class="py-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">5</button>
-                <button onclick="appendPin('6')" class="py-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">6</button>
-                <button onclick="appendPin('7')" class="py-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">7</button>
-                <button onclick="appendPin('8')" class="py-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">8</button>
-                <button onclick="appendPin('9')" class="py-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">9</button>
-                <button onclick="clearPin()" class="py-3 rounded-xl bg-red-500/20 text-red-300 hover:bg-red-500/30 text-sm font-semibold active:scale-95 transition">Clear</button>
-                <button onclick="appendPin('0')" class="py-3 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">0</button>
-                <button onclick="unlockApp()" class="py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold shadow-lg shadow-red-600/30 active:scale-95 transition">Unlock</button>
-            </div>
+            <!-- VIEW 2: BKASH-STYLE PIN & FINGERPRINT LOGIN -->
+            <div id="loginBox" class="mt-4">
+                <div class="mb-2">
+                    <span id="activeAccountBadge" class="inline-block px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-slate-200">Enter Login PIN</span>
+                </div>
+                <div class="relative">
+                    <input type="password" id="pinInput" maxlength="16" placeholder="••••" readonly
+                        class="w-full text-center text-2xl tracking-[0.35em] font-bold bg-slate-900/80 border border-white/20 rounded-2xl py-3 px-4 text-white focus:outline-none focus:border-red-500 transition">
+                </div>
+                <p id="lockErrorMsg" class="text-xs text-red-400 mt-1.5 min-h-[18px] font-medium"></p>
 
-            <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
-                <span>🔒 Encrypted Vault</span>
-                <span>Auto-Lock Active</span>
+                <div class="grid grid-cols-3 gap-2 mt-2 text-lg font-bold">
+                    <button onclick="appendPin('1')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">1</button>
+                    <button onclick="appendPin('2')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">2</button>
+                    <button onclick="appendPin('3')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">3</button>
+                    <button onclick="appendPin('4')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">4</button>
+                    <button onclick="appendPin('5')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">5</button>
+                    <button onclick="appendPin('6')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">6</button>
+                    <button onclick="appendPin('7')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">7</button>
+                    <button onclick="appendPin('8')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">8</button>
+                    <button onclick="appendPin('9')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">9</button>
+                    <button onclick="clearPin()" class="py-2.5 rounded-xl bg-red-500/20 text-red-300 hover:bg-red-500/30 text-xs font-semibold active:scale-95 transition">Clear</button>
+                    <button onclick="appendPin('0')" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">0</button>
+                    <button onclick="unlockApp()" class="py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-lg shadow-red-600/30 active:scale-95 transition">Unlock</button>
+                </div>
+
+                <!-- Biometric / Fingerprint Login Button -->
+                <div id="biometricLoginWrap" class="mt-3">
+                    <button onclick="loginWithBiometric()" class="w-full py-2.5 rounded-xl bg-emerald-600/25 border border-emerald-400/40 hover:bg-emerald-600/40 text-emerald-200 text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition">
+                        <span class="text-base">👆</span> Login with Fingerprint / Face ID
+                    </button>
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
+                    <button onclick="showSignupBox()" class="text-amber-300 hover:underline font-semibold">+ Create Account</button>
+                    <button onclick="openPinShareInfo()" class="text-slate-300 hover:text-white underline">Share PIN Access</button>
+                </div>
             </div>
         </div>
     </div>
@@ -236,12 +279,16 @@
     <script>
         const DEFAULT_DATA = {
             settings: {
-                pin: "20242318",
+                pin: "",
+                adminInviteCode: "jahid20242318",
+                biometricEnabled: false,
+                biometricCredId: "",
                 autoLockMinutes: 5,
                 reapplyDays: 30,
                 notifyBeforeMinutes: 60,
                 darkMode: false
             },
+            userProfile: null,
             workTasks: [
                 { id: "wk_1", owner: "adil", title: "Upload YT video, thumbnail & pinned comment", done: false },
                 { id: "wk_2", owner: "jahid", title: "Check YT Studio, CTR/AVD & IP/AdSense", done: false }
@@ -538,34 +585,141 @@
         let mediaRecorder = null;
         let audioChunks = [];
 
+        const ADMIN_MASTER_CODE = "jahid20242318";
+
         function loadAppData() {
             try {
                 const raw = localStorage.getItem('adil_jahid_yt_vault_v1');
                 if (raw) {
                     const decoded = decodeURIComponent(escape(atob(raw)));
                     appData = JSON.parse(decoded);
-                    appData.settings.pin = "20242318";
+                    if (!appData.settings) appData.settings = {};
+                    appData.settings.adminInviteCode = ADMIN_MASTER_CODE;
                     if (!Array.isArray(appData.workTasks)) {
                         appData.workTasks = JSON.parse(JSON.stringify(DEFAULT_DATA.workTasks));
                     }
                 } else {
                     appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    appData.settings.adminInviteCode = ADMIN_MASTER_CODE;
                     saveAppData();
                 }
             } catch (e) {
                 appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                appData.settings.adminInviteCode = ADMIN_MASTER_CODE;
             }
             applyTheme();
+            initAuthScreenState();
         }
 
-        function saveAppData() {
-            try {
-                const jsonStr = JSON.stringify(appData);
-                const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
-                localStorage.setItem('adil_jahid_yt_vault_v1', encoded);
-            } catch (e) {
-                showToast("Failed to save data!", "⚠️");
+        function initAuthScreenState() {
+            const hasAccount = appData.userProfile && appData.userProfile.pin;
+            const greetEl = document.getElementById('welcomeGreeting');
+            if (hasAccount) {
+                if (greetEl) {
+                    greetEl.textContent = `${appData.userProfile.name} ভাই, আপনাকে অ্যাপে স্বাগতম`;
+                }
+                showLoginBox();
+            } else {
+                if (greetEl) {
+                    greetEl.textContent = 'জাহিদ ভাই, আপনাকে অ্যাপে স্বাগতম';
+                }
+                showSignupBox();
             }
+        }
+
+        function showSignupBox() {
+            document.getElementById('signupBox').classList.remove('hidden');
+            document.getElementById('loginBox').classList.add('hidden');
+            document.getElementById('regErrorMsg').textContent = '';
+            const hasAccount = appData.userProfile && appData.userProfile.pin;
+            const backWrap = document.getElementById('backToLoginWrap');
+            if (hasAccount) {
+                backWrap.classList.remove('hidden');
+            } else {
+                backWrap.classList.add('hidden');
+            }
+        }
+
+        function showLoginBox() {
+            document.getElementById('signupBox').classList.add('hidden');
+            document.getElementById('loginBox').classList.remove('hidden');
+            document.getElementById('lockErrorMsg').textContent = '';
+            document.getElementById('pinInput').value = '';
+            const badge = document.getElementById('activeAccountBadge');
+            if (appData.userProfile && appData.userProfile.name) {
+                badge.textContent = `👤 ${appData.userProfile.name} • Enter PIN`;
+            } else {
+                badge.textContent = 'Enter Login PIN';
+            }
+        }
+
+        function handleCreateAccount() {
+            const name = document.getElementById('regName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const pin = document.getElementById('regPin').value.trim();
+            const adminCode = document.getElementById('regAdminCode').value.trim();
+            const errEl = document.getElementById('regErrorMsg');
+
+            if (!name || !phone || !password || !pin || !adminCode) {
+                errEl.textContent = 'Please fill in all 5 fields!';
+                return;
+            }
+            if (password.length < 6) {
+                errEl.textContent = 'Password must be at least 6 characters!';
+                return;
+            }
+            if (pin.length < 4) {
+                errEl.textContent = 'Login PIN must be at least 4 digits!';
+                return;
+            }
+            if (adminCode !== ADMIN_MASTER_CODE) {
+                errEl.textContent = 'Invalid Admin Permission Code! Ask Admin.';
+                return;
+            }
+
+            appData.userProfile = {
+                name: name,
+                phone: phone,
+                password: password,
+                pin: pin
+            };
+            appData.settings.pin = pin;
+            saveAppData();
+
+            document.getElementById('regName').value = '';
+            document.getElementById('regPhone').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('regPin').value = '';
+            document.getElementById('regAdminCode').value = '';
+            errEl.textContent = '';
+
+            initAuthScreenState();
+            showToast('Account created! Now login with PIN', '✅');
+        }
+
+        function openPinShareInfo() {
+            if (!appData.userProfile || !appData.userProfile.pin) {
+                showToast('Create an account first!', 'ℹ️');
+                return;
+            }
+            const pinVal = appData.userProfile.pin;
+            const html = `
+                <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">🔑 Share Account PIN</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+                </div>
+                <div class="p-4 space-y-3 text-xs">
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                        আপনার বর্তমান লগইন পিনটি নিচে দেওয়া হলো। আপনি চাইলে আপনার বন্ধুকে এই পিনটি দিলে সে এই পিন ব্যবহার করে সরাসরি আপনার অ্যাকাউন্ট ও ডেটায় ঢুকতে পারবে:
+                    </p>
+                    <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between">
+                        <span class="font-mono font-bold text-base tracking-widest">${pinVal}</span>
+                        <button onclick="copyText('${pinVal}', 'Login PIN')" class="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold">Copy PIN</button>
+                    </div>
+                </div>
+            `;
+            openModal(html);
         }
 
         function appendPin(digit) {
@@ -573,7 +727,8 @@
             if (input.value.length < 16) {
                 input.value += digit;
             }
-            if (input.value === appData.settings.pin) {
+            const activePin = (appData.userProfile && appData.userProfile.pin) ? appData.userProfile.pin : appData.settings.pin;
+            if (activePin && input.value === activePin) {
                 unlockApp();
             }
         }
@@ -593,7 +748,8 @@
             }
 
             const entered = document.getElementById('pinInput').value.trim();
-            if (entered === appData.settings.pin) {
+            const activePin = (appData.userProfile && appData.userProfile.pin) ? appData.userProfile.pin : appData.settings.pin;
+            if (activePin && entered === activePin) {
                 failedAttempts = 0;
                 document.getElementById('pinInput').value = '';
                 errEl.textContent = '';
@@ -601,7 +757,7 @@
                 document.getElementById('appContainer').classList.remove('hidden');
                 resetIdleTimer();
                 renderApp();
-                showToast("Unlocked Adil Jahid Yt", "▶");
+                showToast(`Welcome ${appData.userProfile ? appData.userProfile.name : 'Adil Jahid Yt'}!`, "▶");
             } else {
                 failedAttempts++;
                 document.getElementById('pinInput').value = '';
@@ -611,6 +767,88 @@
                 } else {
                     errEl.textContent = `Wrong PIN! (Attempt ${failedAttempts}/5)`;
                 }
+            }
+        }
+
+        async function enableBiometricAuth() {
+            if (!window.PublicKeyCredential) {
+                showToast("Biometric not supported on this browser!", "⚠️");
+                return;
+            }
+            try {
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+                const userId = new Uint8Array(16);
+                window.crypto.getRandomValues(userId);
+
+                const cred = await navigator.credentials.create({
+                    publicKey: {
+                        challenge: challenge,
+                        rp: { name: "Adil Jahid Yt" },
+                        user: {
+                            id: userId,
+                            name: appData.userProfile?.phone || "ajyt_user",
+                            displayName: appData.userProfile?.name || "AJ YT User"
+                        },
+                        pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+                        authenticatorSelection: {
+                            authenticatorAttachment: "platform",
+                            userVerification: "required"
+                        },
+                        timeout: 60000
+                    }
+                });
+
+                if (cred) {
+                    const rawIdArr = Array.from(new Uint8Array(cred.rawId));
+                    appData.settings.biometricCredId = btoa(String.fromCharCode.apply(null, rawIdArr));
+                    appData.settings.biometricEnabled = true;
+                    saveAppData();
+                    renderApp();
+                    showToast("Fingerprint / Biometric enabled!", "👆");
+                }
+            } catch (err) {
+                showToast("Fingerprint setup cancelled or unavailable.", "⚠️");
+            }
+        }
+
+        async function loginWithBiometric() {
+            if (!appData.settings.biometricEnabled || !appData.settings.biometricCredId) {
+                showToast("First login with PIN and enable Fingerprint in Settings!", "ℹ️");
+                return;
+            }
+            try {
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+                const binStr = atob(appData.settings.biometricCredId);
+                const credBytes = new Uint8Array(binStr.length);
+                for (let i = 0; i < binStr.length; i++) credBytes[i] = binStr.charCodeAt(i);
+
+                const assertion = await navigator.credentials.get({
+                    publicKey: {
+                        challenge: challenge,
+                        allowCredentials: [{
+                            id: credBytes,
+                            type: "public-key",
+                            transports: ["internal"]
+                        }],
+                        userVerification: "required",
+                        timeout: 60000
+                    }
+                });
+
+                if (assertion) {
+                    failedAttempts = 0;
+                    document.getElementById('pinInput').value = '';
+                    document.getElementById('lockErrorMsg').textContent = '';
+                    document.getElementById('lockScreen').classList.add('hidden');
+                    document.getElementById('appContainer').classList.remove('hidden');
+                    resetIdleTimer();
+                    renderApp();
+                    showToast("Unlocked with Fingerprint!", "👆");
+                }
+            } catch (err) {
+                showToast("Fingerprint verification failed. Use PIN.", "⚠️");
             }
         }
 
@@ -2221,18 +2459,54 @@
         }
 
         function renderSettingsView() {
+            const userName = appData.userProfile?.name || 'User';
+            const userPhone = appData.userProfile?.phone || '';
+            const userPass = appData.userProfile?.password || '';
+            const userPin = appData.userProfile?.pin || appData.settings.pin || '';
+            const bioEnabled = appData.settings.biometricEnabled;
+
             return `
                 <div class="flex items-center justify-between">
-                    <h1 class="text-lg font-bold">⚙️ Security & Settings</h1>
+                    <h1 class="text-lg font-bold">⚙️ Account, Security & Backup</h1>
                     <button onclick="lockAppNow()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">🔒 Lock Now</button>
                 </div>
 
+                <!-- User Account & Share PIN Card -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 text-xs">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-sm text-red-600">👤 My Account (${userName})</h3>
+                            <p class="text-slate-500">Mobile: <b>${userPhone}</b></p>
+                        </div>
+                        <button type="button" onclick="copyText('${userPin}', 'Login PIN')" class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-bold">
+                            🔑 Copy PIN (${userPin})
+                        </button>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="font-bold text-emerald-700 dark:text-emerald-300">👆 Fingerprint / Biometric Lock</p>
+                            <p class="text-[11px] text-slate-500">${bioEnabled ? 'Enabled on this device' : 'Enable fingerprint to unlock without typing PIN'}</p>
+                        </div>
+                        <button type="button" onclick="enableBiometricAuth()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold shrink-0">
+                            ${bioEnabled ? 'Re-register' : 'Enable Now'}
+                        </button>
+                    </div>
+                </div>
+
                 <form onsubmit="saveSettingsForm(event)" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 text-xs">
-                    <h3 class="font-bold text-sm text-red-600">🔐 Master PIN & Timers</h3>
+                    <h3 class="font-bold text-sm text-red-600">🔐 Change My Password, PIN & Timers</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="font-bold block mb-1">Master PIN (Current: ${appData.settings.pin})</label>
-                            <input required name="pin" value="${appData.settings.pin}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">
+                            <label class="font-bold block mb-1">Account Name</label>
+                            <input required name="userName" value="${userName}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Account Password</label>
+                            <input required name="userPassword" value="${userPass}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Login PIN (Shareable with friend)</label>
+                            <input required name="pin" value="${userPin}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">
                         </div>
                         <div>
                             <label class="font-bold block mb-1">Auto-Lock (Minutes)</label>
@@ -2247,13 +2521,12 @@
                             <input type="number" min="5" max="240" name="notifyBeforeMinutes" value="${appData.settings.notifyBeforeMinutes}" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
                         </div>
                     </div>
-                    <p class="text-[11px] text-amber-600 font-semibold">⚠️ Keep your master PIN written down safely.</p>
                     <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs">Save Settings</button>
                 </form>
 
                 <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 text-xs">
-                    <h3 class="font-bold text-sm text-emerald-600">💾 Backup & Restore</h3>
-                    <p class="text-slate-500">Download an encrypted backup file or restore from one.</p>
+                    <h3 class="font-bold text-sm text-emerald-600">💾 Backup & Restore (For Device Transfer)</h3>
+                    <p class="text-slate-500">Download a backup file to move your channels & PIN to another phone, or restore an existing backup.</p>
                     <div class="flex flex-wrap gap-2.5">
                         <button onclick="exportBackupFile()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold">⬇️ Download Backup</button>
                         <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">
@@ -2268,13 +2541,25 @@
         function saveSettingsForm(e) {
             e.preventDefault();
             const fd = new FormData(e.target);
-            appData.settings.pin = fd.get('pin').trim() || "20242318";
+            const newName = fd.get('userName').trim();
+            const newPass = fd.get('userPassword').trim();
+            const newPin = fd.get('pin').trim();
+
+            if (!appData.userProfile) {
+                appData.userProfile = { name: newName || 'User', phone: '', password: newPass, pin: newPin };
+            } else {
+                if (newName) appData.userProfile.name = newName;
+                if (newPass) appData.userProfile.password = newPass;
+                if (newPin) appData.userProfile.pin = newPin;
+            }
+            if (newPin) appData.settings.pin = newPin;
             appData.settings.autoLockMinutes = Number(fd.get('autoLockMinutes') || 5);
             appData.settings.reapplyDays = Number(fd.get('reapplyDays') || 30);
             appData.settings.notifyBeforeMinutes = Number(fd.get('notifyBeforeMinutes') || 60);
             saveAppData();
             resetIdleTimer();
-            showToast("Settings saved!", "🔐");
+            renderApp();
+            showToast("Account & Settings saved!", "🔐");
         }
 
         function exportBackupFile() {
@@ -2298,7 +2583,7 @@
                     const decoded = decodeURIComponent(escape(atob(content)));
                     const parsed = JSON.parse(decoded);
                     if (parsed && parsed.channels) {
-                        parsed.settings.pin = "20242318";
+                        parsed.settings.adminInviteCode = ADMIN_MASTER_CODE;
                         appData = parsed;
                         saveAppData();
                         renderApp();
@@ -2426,7 +2711,6 @@
 
         window.onload = function() {
             loadAppData();
-            document.getElementById('pinInput').focus();
         };
         /* ===== নমুনা ডেটা পরিষ্কার ===== */
 DEFAULT_DATA.channels.forEach(function(c){
