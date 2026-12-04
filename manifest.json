@@ -1,8 +1,8 @@
 {
   "name": "Adil Jahid Yt",
   "short_name": "AJ YT",
-  "start_url": "/channel-manager/index.html",
-  "scope": "/channel-manager/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#dc2626",
