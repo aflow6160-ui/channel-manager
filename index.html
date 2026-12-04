@@ -7,6 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Adil Jahid Yt</title>
+    <link rel="manifest" href="manifest.json">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2427,6 +2428,37 @@
             loadAppData();
             document.getElementById('pinInput').focus();
         };
+        /* ===== নমুনা ডেটা পরিষ্কার ===== */
+DEFAULT_DATA.channels.forEach(function(c){
+  c.password = '';
+  c.ipProxy = '';
+  c.backupCodes = [];
+});
+DEFAULT_DATA.adsense.forEach(function(a){ a.password = ''; });
+
+/* ===== ১০টা আলাদা ব্যাকআপ কোড ঘর ===== */
+var _origOpenForm = openChannelFormModal;
+openChannelFormModal = function(editId){
+  _origOpenForm(editId);
+  var ta = document.querySelector('textarea[name="backupCodes"]');
+  if(!ta) return;
+  var ch = editId ? appData.channels.find(function(c){return c.id===editId;}) : null;
+  var codes = ch ? ch.backupCodes.map(function(b){return b.code;}) : [];
+  var html = '<label class="block text-[11px] text-slate-500 mb-1">10 Backup Codes (প্রতিটি আলাদা ঘরে)</label><div class="grid grid-cols-2 gap-1.5">';
+  for(var i=0;i<10;i++){
+    html += '<div class="flex items-center gap-1"><input data-bc="1" value="'+(codes[i]||'')+'" placeholder="Code '+(i+1)+'" class="flex-1 min-w-0 p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[11px]"><button type="button" onclick="copyText(this.previousElementSibling.value,\'Code\')" class="px-2 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-[11px]">📋</button></div>';
+  }
+  html += '</div><input type="hidden" name="backupCodes" value="">';
+  ta.parentElement.innerHTML = html;
+};
+
+var _origSaveChannel = saveChannelForm;
+saveChannelForm = function(e, editId){
+  var vals = Array.prototype.map.call(e.target.querySelectorAll('input[data-bc]'), function(i){return i.value.trim();}).filter(Boolean);
+  var h = e.target.querySelector('input[name="backupCodes"]');
+  if(h) h.value = vals.join(',');
+  _origSaveChannel(e, editId);
+};
     </script>
 </body>
     </html>
