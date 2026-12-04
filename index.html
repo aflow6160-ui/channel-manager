@@ -1,12 +1,12 @@
- <!DOCTYPE html>
-<html lang="en" class="light">
+<!DOCTYPE html>
+<html lang="bn" class="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#dc2626" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Adil Jahid Yt</title>
+  <title>Adil Jahid Yt — Channel Manager</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="aj-logo-512.png" />
   <link rel="apple-touch-icon" href="aj-logo-512.png" />
@@ -20,7 +20,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Inter"', '"Hind Siliguri"', 'sans-serif'],
+            sans: ['"Hind Siliguri"', '"Inter"', 'sans-serif'],
           },
         },
       },
@@ -28,414 +28,565 @@
   </script>
   <style>
     body {
-      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      font-family: '"Hind Siliguri"', '"Inter"', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    @keyframes marquee {
+    @keyframes tickerMove {
       0% { transform: translateX(100%); }
       100% { transform: translateX(-100%); }
     }
-    .animate-marquee {
+    .moving-ticker {
       display: inline-block;
       white-space: nowrap;
-      animation: marquee 20s linear infinite;
+      animation: tickerMove 18s linear infinite;
     }
-    .animate-marquee:hover {
+    .moving-ticker:hover {
       animation-play-state: paused;
     }
-    ::-webkit-scrollbar { width: 3px; height: 3px; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 select-none">
 
-  <!-- AUTH / LOCK SCREEN -->
+  <!-- LOCK / AUTH SCREEN (4-Digit PIN Login + Restricted Create Account with Code jahid20242318 + Eye Icon + Fingerprint) -->
   <div id="lockScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-red-950 to-slate-900 px-4 py-6 overflow-y-auto">
     <div class="w-full max-w-sm bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-6 shadow-2xl text-white my-auto">
-      <!-- App Brand Logo -->
-      <div class="text-center mb-5">
-        <img src="aj-logo-512.png" alt="Adil Jahid Yt Logo" onerror="this.style.display='none'" class="w-16 h-16 mx-auto mb-2.5 rounded-2xl object-cover border border-white/20 shadow-lg bg-slate-900" />
-        <h1 class="text-2xl font-bold tracking-tight">Adil Jahid <span class="text-red-400">Yt</span></h1>
-        <p class="text-xs text-slate-300 mt-1">YouTube Channel Vault • AJ YT</p>
+      <!-- Brand Header -->
+      <div class="text-center mb-4">
+        <img src="aj-logo-512.png" alt="Adil Jahid Yt" onerror="this.style.display='none'" class="w-16 h-16 mx-auto mb-2.5 rounded-2xl object-cover border border-white/20 shadow-lg bg-slate-900" />
+        <h1 class="text-xl font-bold tracking-tight">Adil Jahid <span class="text-red-400">Yt</span></h1>
+        <p class="text-xs text-slate-300 mt-0.5">YouTube Channel Manager • AJ YT</p>
       </div>
 
       <!-- Mode Switcher -->
-      <div id="authModeTabs" class="grid grid-cols-2 gap-1.5 bg-black/30 p-1 rounded-xl mb-4 text-xs font-semibold">
-        <button type="button" id="tabLoginBtn" onclick="switchAuthMode('login')" class="py-2 rounded-lg bg-red-600 text-white transition">Login</button>
-        <button type="button" id="tabSignupBtn" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-slate-300 hover:text-white transition">Create Account</button>
+      <div id="authTabs" class="grid grid-cols-2 gap-1.5 bg-black/30 p-1 rounded-xl mb-4 text-xs font-semibold">
+        <button type="button" id="tabLogin" onclick="setAuthTab('login')" class="py-2 rounded-lg bg-red-600 text-white transition">PIN লগইন</button>
+        <button type="button" id="tabSignup" onclick="setAuthTab('signup')" class="py-2 rounded-lg text-slate-300 hover:text-white transition">অ্যাকাউন্ট তৈরি</button>
       </div>
 
-      <!-- VIEW 1: LOGIN (PIN + PASSWORD) -->
-      <div id="loginView" class="space-y-3">
+      <!-- 4-DIGIT PIN LOGIN -->
+      <div id="loginBox" class="space-y-3">
         <div>
-          <label class="block text-[11px] text-slate-300 mb-1">Login PIN</label>
-          <input id="loginPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Enter 4-digit PIN" class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/15 text-white text-sm focus:outline-none focus:border-red-400" />
+          <label class="block text-xs text-slate-300 mb-1">৪ সংখ্যার Login PIN</label>
+          <div class="relative">
+            <input id="loginPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+              oninput="this.value = this.value.replace(/\D/g, '').slice(0, 4)"
+              onkeydown="if(event.key==='Enter') loginWithPin()"
+              class="w-full px-4 py-3 pr-11 rounded-xl bg-black/40 border border-white/15 text-white text-center tracking-[0.6em] text-lg font-bold focus:outline-none focus:border-red-400" />
+            <button type="button" onclick="toggleInputVisibility('loginPinInput', this)" aria-label="Show or hide PIN"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 hover:text-white text-xs px-1">
+              👁
+            </button>
+          </div>
         </div>
-        <div>
-          <label class="block text-[11px] text-slate-300 mb-1">Password</label>
-          <input id="loginPasswordInput" type="password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/15 text-white text-sm focus:outline-none focus:border-red-400" />
-        </div>
-        <p id="loginErrorMsg" class="text-xs text-red-300 min-h-[16px]"></p>
-        <button type="button" onclick="handleLoginSubmit()" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-[0.99] font-semibold text-sm transition shadow-lg">
-          Unlock Workspace
+
+        <p id="loginStatusMsg" class="text-xs text-red-300 min-h-[18px] text-center"></p>
+
+        <button type="button" onclick="loginWithPin()" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-[0.99] font-bold text-sm transition shadow-lg">
+          লগইন করুন
         </button>
 
-        <!-- Biometric / Fingerprint Option -->
-        <div id="biometricSection" class="pt-2 border-t border-white/10 text-center">
-          <button type="button" onclick="handleBiometricLogin()" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-emerald-300 transition">
-            Fingerprint / Biometric Login
+        <div class="pt-2 border-t border-white/10 space-y-2">
+          <button type="button" onclick="loginWithFingerprint()" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-emerald-300 transition">
+            Fingerprint দিয়ে লগইন
           </button>
-          <button type="button" onclick="setupFingerprintPrompt()" class="mt-2 text-[11px] text-slate-300 underline hover:text-white">
-            Setup / Link Fingerprint
-          </button>
+          <div class="flex items-center justify-between text-[11px] text-slate-300 px-1">
+            <button type="button" onclick="linkFingerprint()" class="underline hover:text-white">Fingerprint যুক্ত করুন</button>
+            <button type="button" onclick="recoverOrResetPin()" class="underline hover:text-white">PIN ভুলে গেলে</button>
+          </div>
         </div>
       </div>
 
-      <!-- VIEW 2: CREATE ACCOUNT -->
-      <div id="signupView" class="hidden space-y-2.5">
+      <!-- CREATE ACCOUNT (5 FIELDS + EYE TOGGLE + ADMIN CODE jahid20242318) -->
+      <div id="signupBox" class="hidden space-y-2.5">
         <div>
-          <label class="block text-[11px] text-slate-300 mb-1">1. Full Name</label>
-          <input id="signupName" type="text" placeholder="Your full name" class="w-full px-3 py-2 rounded-xl bg-black/35 border border-white/15 text-white text-sm focus:outline-none focus:border-red-400" />
+          <label class="block text-[11px] text-slate-300 mb-1">১. নাম (Full Name)</label>
+          <input id="regName" type="text" placeholder="আপনার নাম লিখুন" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-white text-sm focus:outline-none focus:border-red-400" />
         </div>
+
         <div>
-          <label class="block text-[11px] text-slate-300 mb-1">2. Mobile Number</label>
-          <input id="signupMobile" type="tel" placeholder="01XXXXXXXXX" class="w-full px-3 py-2 rounded-xl bg-black/35 border border-white/15 text-white text-sm focus:outline-none focus:border-red-400" />
+          <label class="block text-[11px] text-slate-300 mb-1">২. মোবাইল নাম্বার</label>
+          <input id="regMobile" type="tel" placeholder="01XXXXXXXXX" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-white text-sm focus:outline-none focus:border-red-400" />
         </div>
+
         <div>
-          <label class="block text-[11px] text-slate-300 mb-1">3. Password (min 6 chars)</label>
-          <input id="signupPassword" type="password" placeholder="Create password" class="w-full px-3 py-2 rounded-xl bg-black/35 border border-white/15 text-white text-sm focus:outline-none focus:border-red-400" />
+          <label class="block text-[11px] text-slate-300 mb-1">৩. পাসওয়ার্ড (Password)</label>
+          <div class="relative">
+            <input id="regPassword" type="password" placeholder="পাসওয়ার্ড দিন" class="w-full px-3 py-2 pr-10 rounded-xl bg-black/40 border border-white/15 text-white text-sm focus:outline-none focus:border-red-400" />
+            <button type="button" onclick="toggleInputVisibility('regPassword', this)" aria-label="Show or hide password"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-white text-xs px-1">
+              👁
+            </button>
+          </div>
         </div>
+
         <div>
-          <label class="block text-[11px] text-slate-300 mb-1">4. Login PIN (4 digits)</label>
-          <input id="signupPin" type="password" inputmode="numeric" maxlength="6" placeholder="e.g. 1234" class="w-full px-3 py-2 rounded-xl bg-black/35 border border-white/15 text-white text-sm focus:outline-none focus:border-red-400" />
+          <label class="block text-[11px] text-slate-300 mb-1">৪. লগইন পিন (৪ সংখ্যা)</label>
+          <div class="relative">
+            <input id="regPin" type="password" inputmode="numeric" maxlength="4" placeholder="যেমন: 1234"
+              oninput="this.value = this.value.replace(/\D/g, '').slice(0, 4)"
+              class="w-full px-3 py-2 pr-10 rounded-xl bg-black/40 border border-white/15 text-white text-sm tracking-widest focus:outline-none focus:border-red-400" />
+            <button type="button" onclick="toggleInputVisibility('regPin', this)" aria-label="Show or hide PIN"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-white text-xs px-1">
+              👁
+            </button>
+          </div>
         </div>
+
         <div>
-          <label class="block text-[11px] text-slate-300 mb-1">5. Admin Permission Code *</label>
-          <input id="signupAdminCode" type="password" placeholder="Enter admin code" class="w-full px-3 py-2 rounded-xl bg-black/35 border border-white/15 text-white text-sm focus:outline-none focus:border-red-400" />
+          <label class="block text-[11px] text-slate-300 mb-1">৫. অ্যাডমিন পারমিশন কোড *</label>
+          <div class="relative">
+            <input id="regAdminCode" type="password" placeholder="Permission code দিন" class="w-full px-3 py-2 pr-10 rounded-xl bg-black/40 border border-white/15 text-white text-sm focus:outline-none focus:border-red-400" />
+            <button type="button" onclick="toggleInputVisibility('regAdminCode', this)" aria-label="Show or hide admin code"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-white text-xs px-1">
+              👁
+            </button>
+          </div>
         </div>
-        <p id="signupErrorMsg" class="text-xs text-red-300 min-h-[16px]"></p>
-        <button type="button" onclick="handleCreateAccount()" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-[0.99] font-semibold text-sm transition shadow-lg">
+
+        <p id="signupStatusMsg" class="text-xs text-red-300 min-h-[18px]"></p>
+
+        <button type="button" onclick="createRestrictedAccount()" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-[0.99] font-bold text-sm transition shadow-lg">
           Create Account
         </button>
       </div>
 
-      <!-- VIEW 3: POST-SIGNUP FINGERPRINT SETUP MODAL -->
-      <div id="fingerprintSetupView" class="hidden text-center space-y-3 py-2">
-        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-bold text-lg">
+      <!-- POST-SIGNUP FINGERPRINT PROMPT -->
+      <div id="postSignupFpBox" class="hidden text-center space-y-3 py-2">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-bold">
           FP
         </div>
-        <h2 class="text-base font-bold">Account Created Successfully!</h2>
-        <p class="text-xs text-slate-300 leading-relaxed">
-          Do you want to enable Fingerprint / Biometric quick login for future sign-ins on this device?
-        </p>
+        <h2 class="text-base font-bold">অ্যাকাউন্ট তৈরি সম্পন্ন!</h2>
+        <p class="text-xs text-slate-300">এই ডিভাইসে দ্রুত ঢোকার জন্য কি Fingerprint যুক্ত করতে চান?</p>
         <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" onclick="enableFingerprintAfterSignup()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold transition">
-            Enable Fingerprint
-          </button>
-          <button type="button" onclick="skipFingerprintAndEnterApp()" class="py-2.5 rounded-xl bg-white/15 hover:bg-white/20 text-xs font-semibold transition">
-            Skip & Continue
-          </button>
+          <button type="button" onclick="enableFpAndEnter()" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">Fingerprint চালু</button>
+          <button type="button" onclick="enterWorkspace()" class="py-2 rounded-xl bg-white/15 hover:bg-white/20 text-xs font-bold">পরে করবো</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MAIN APP SHELL -->
-  <div id="mainApp" class="hidden min-h-screen flex flex-col">
+  <!-- MAIN WORKSPACE APP -->
+  <div id="workspaceShell" class="hidden min-h-screen flex flex-col">
+    <!-- Moving Status / Reminder Ticker -->
+    <div class="bg-red-600 text-white text-xs py-1.5 px-3 overflow-hidden">
+      <div id="movingTickerText" class="moving-ticker font-medium">
+        Adil Jahid Yt • চ্যানেল, শিডিউল, ভয়েস লাইব্রেরি, ডিল, অ্যাডসেন্স, রিকভারি, সাবস্ক্রিপশন ও নোট একসাথে •
+      </div>
+    </div>
+
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <img src="aj-logo-512.png" alt="AJ YT" onerror="this.style.display='none'" class="w-8 h-8 rounded-xl object-cover border border-slate-200 dark:border-slate-700" />
-        <div>
-          <h1 class="text-sm font-bold leading-tight">Adil Jahid <span class="text-red-600">Yt</span></h1>
-          <p id="activeUserSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Workspace Active</p>
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 py-2.5">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="aj-logo-512.png" alt="AJ YT" onerror="this.style.display='none'" class="w-9 h-9 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+          <div class="truncate">
+            <h1 class="text-sm font-bold truncate">Adil Jahid <span class="text-red-600">Yt</span></h1>
+            <p id="headerUserMeta" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Private Channel Vault</p>
+          </div>
+        </div>
+
+        <!-- Global Search -->
+        <div class="flex-1 max-w-xs hidden sm:block">
+          <input id="globalSearchInput" type="search" oninput="renderSearchResults()" placeholder="চ্যানেল, জিমেইল, নাম্বার, আইপি বা ক্রেতা খুঁজুন..."
+            class="w-full px-3 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-red-500" />
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="toggleSearchPanel()" class="sm:hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">খুঁজুন</button>
+          <button type="button" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">থিম</button>
+          <button type="button" onclick="lockWorkspace()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-300">লক</button>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="toggleDarkMode()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-          Theme
-        </button>
-        <button type="button" onclick="lockAppNow()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-300 hover:bg-red-100 transition">
-          Lock
-        </button>
+
+      <!-- Mobile Search Bar -->
+      <div id="mobileSearchWrap" class="hidden sm:hidden mt-2">
+        <input id="mobileSearchInput" type="search" oninput="renderSearchResults()" placeholder="চ্যানেল, জিমেইল, নাম্বার, আইপি বা ক্রেতা খুঁজুন..."
+          class="w-full px-3 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-red-500" />
       </div>
+
+      <!-- Global Search Results Dropdown / Panel -->
+      <div id="globalSearchResults" class="hidden max-w-6xl mx-auto mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 shadow-xl max-h-64 overflow-y-auto text-xs space-y-1.5"></div>
     </header>
 
-    <!-- Navigation Tabs -->
-    <nav class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar text-xs font-semibold">
-      <button type="button" data-tab="channels" onclick="switchTab('channels')" class="nav-tab px-3 py-1.5 rounded-lg bg-red-600 text-white whitespace-nowrap">Channels</button>
-      <button type="button" data-tab="schedule" onclick="switchTab('schedule')" class="nav-tab px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 whitespace-nowrap">Schedule</button>
-      <button type="button" data-tab="voice" onclick="switchTab('voice')" class="nav-tab px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 whitespace-nowrap">Voice Library</button>
-      <button type="button" data-tab="deals" onclick="switchTab('deals')" class="nav-tab px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 whitespace-nowrap">Deals</button>
-      <button type="button" data-tab="adsense" onclick="switchTab('adsense')" class="nav-tab px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 whitespace-nowrap">AdSense</button>
-      <button type="button" data-tab="recovery" onclick="switchTab('recovery')" class="nav-tab px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 whitespace-nowrap">Recovery</button>
-      <button type="button" data-tab="settings" onclick="switchTab('settings')" class="nav-tab px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 whitespace-nowrap">Settings</button>
+    <!-- Body Layout (Desktop Sidebar + Content) -->
+    <div class="flex-1 max-w-6xl w-full mx-auto flex flex-col md:flex-row">
+      <!-- Desktop Left Menu -->
+      <aside class="hidden md:flex md:w-56 shrink-0 flex-col gap-1 p-3 border-r border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40 text-xs font-semibold">
+        <button type="button" data-nav="dashboard" onclick="openSection('dashboard')" class="nav-btn text-left px-3 py-2.5 rounded-xl bg-red-600 text-white">১. ড্যাশবোর্ড (হোম)</button>
+        <button type="button" data-nav="channels" onclick="openSection('channels')" class="nav-btn text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">২. চ্যানেল</button>
+        <button type="button" data-nav="schedule" onclick="openSection('schedule')" class="nav-btn text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">৩. ভিডিও ও আপলোড শিডিউল</button>
+        <button type="button" data-nav="voice" onclick="openSection('voice')" class="nav-btn text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">৪. ভয়েস লাইব্রেরি</button>
+        <button type="button" data-nav="deals" onclick="openSection('deals')" class="nav-btn text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">৫. চ্যানেল বিক্রি ও ডিল</button>
+        <button type="button" data-nav="adsense" onclick="openSection('adsense')" class="nav-btn text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">৬. অ্যাডসেন্স</button>
+        <button type="button" data-nav="recovery" onclick="openSection('recovery')" class="nav-btn text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">৭. রিকভারি সেন্টার</button>
+        <button type="button" data-nav="subscriptions" onclick="openSection('subscriptions')" class="nav-btn text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">৮. সাবস্ক্রিপশন</button>
+        <button type="button" data-nav="notes" onclick="openSection('notes')" class="nav-btn text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">নোট (হোম/দ্রুত নোট)</button>
+        <button type="button" data-nav="settings" onclick="openSection('settings')" class="nav-btn text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">৯. সেটিংস ও ব্যাকআপ</button>
+      </aside>
+
+      <!-- Main Section Area -->
+      <main class="flex-1 p-3.5 pb-24 md:pb-6 space-y-4">
+
+        <!-- [১] ড্যাশবোর্ড (হোম) + নোট অপশন -->
+        <section id="sec-dashboard" class="app-section space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">ড্যাশবোর্ড (হোম)</h2>
+            <button type="button" onclick="openSection('notes')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">+ নোট যোগ করুন</button>
+          </div>
+
+          <!-- Stats Grid -->
+          <div id="dashboardStats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+          <!-- Today & This Week Reminders -->
+          <div class="grid md:grid-cols-2 gap-3">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
+              <h3 class="text-sm font-bold text-red-600 dark:text-red-400">আজকের কাজ ও আপলোড</h3>
+              <div id="todayTasksBox" class="space-y-1.5 text-xs"></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
+              <h3 class="text-sm font-bold text-amber-600 dark:text-amber-400">এই সপ্তাহের রিমাইন্ডার</h3>
+              <div id="weekRemindersBox" class="space-y-1.5 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- Home Quick Notes Preview -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">হোম নোট (Quick Notes)</h3>
+              <button type="button" onclick="addQuickNote()" class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-slate-700 text-white text-xs font-semibold">+ নতুন নোট</button>
+            </div>
+            <div id="homeNotesPreview" class="grid sm:grid-cols-2 gap-2 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- [২] চ্যানেল -->
+        <section id="sec-channels" class="app-section hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold">চ্যানেল প্রোফাইলসমূহ</h2>
+            <div class="flex items-center gap-2">
+              <input id="channelFilterInput" type="search" oninput="renderChannels()" placeholder="চ্যানেল সার্চ..." class="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+              <button type="button" onclick="addChannelModal()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">+ চ্যানেল যোগ</button>
+            </div>
+          </div>
+          <div id="channelsContainer" class="grid gap-3"></div>
+        </section>
+
+        <!-- [৩] ভিডিও ও আপলোড শিডিউল -->
+        <section id="sec-schedule" class="app-section hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold">ভিডিও ও আপলোড শিডিউল</h2>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleScheduleView()" id="scheduleViewBtn" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">ক্যালেন্ডার ভিউ</button>
+              <button type="button" onclick="addScheduleModal()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">+ শিডিউল যোগ</button>
+            </div>
+          </div>
+          <div id="scheduleContainer" class="grid gap-2.5"></div>
+        </section>
+
+        <!-- [৪] ভয়েস লাইব্রেরি -->
+        <section id="sec-voice" class="app-section hidden space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold">ভয়েস লাইব্রেরি</h2>
+            <button type="button" onclick="addVoiceEntry()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">+ ভয়েস যোগ</button>
+          </div>
+          <div id="voiceContainer" class="grid gap-2.5"></div>
+        </section>
+
+        <!-- [৫] চ্যানেল বিক্রি ও ডিল -->
+        <section id="sec-deals" class="app-section hidden space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold">চ্যানেল বিক্রি ও ডিল</h2>
+            <button type="button" onclick="addDealEntry()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">+ নতুন ডিল</button>
+          </div>
+          <div id="dealsContainer" class="grid gap-2.5"></div>
+        </section>
+
+        <!-- [৬] অ্যাডসেন্স -->
+        <section id="sec-adsense" class="app-section hidden space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold">অ্যাডসেন্স অ্যাকাউন্ট</h2>
+            <button type="button" onclick="addAdsenseEntry()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">+ অ্যাডসেন্স যোগ</button>
+          </div>
+          <div id="adsenseContainer" class="grid gap-2.5"></div>
+        </section>
+
+        <!-- [৭] রিকভারি সেন্টার -->
+        <section id="sec-recovery" class="app-section hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold">রিকভারি সেন্টার</h2>
+            <div class="flex items-center gap-2">
+              <input id="recoveryLookupInput" type="text" oninput="renderRecovery()" placeholder="নাম্বার বা জিমেইল দিয়ে খুঁজুন..." class="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+              <button type="button" onclick="addRecoveryEntry()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">+ রিকভারি যোগ</button>
+            </div>
+          </div>
+          <div id="recoveryContainer" class="grid gap-2.5"></div>
+        </section>
+
+        <!-- [৮] সাবস্ক্রিপশন -->
+        <section id="sec-subscriptions" class="app-section hidden space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold">সাবস্ক্রিপশন</h2>
+            <button type="button" onclick="addSubscriptionEntry()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold">+ সাবস্ক্রিপশন যোগ</button>
+          </div>
+          <div id="subscriptionsContainer" class="grid gap-2.5"></div>
+        </section>
+
+        <!-- [নোট] নোট সেকশন -->
+        <section id="sec-notes" class="app-section hidden space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold">নোট (Notes)</h2>
+            <button type="button" onclick="addQuickNote()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">+ নতুন নোট</button>
+          </div>
+          <div id="notesContainer" class="grid gap-2.5"></div>
+        </section>
+
+        <!-- [৯] সেটিংস ও ব্যাকআপ -->
+        <section id="sec-settings" class="app-section hidden space-y-4">
+          <h2 class="text-base font-bold">সেটিংস ও নিরাপত্তা</h2>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
+            <h3 class="text-sm font-bold">অ্যাকাউন্ট ও PIN শেয়ার</h3>
+            <div class="bg-slate-100 dark:bg-slate-800 p-3 rounded-xl space-y-1">
+              <div><span class="font-semibold">নাম:</span> <span id="cfgName">-</span></div>
+              <div><span class="font-semibold">মোবাইল:</span> <span id="cfgMobile">-</span></div>
+              <div><span class="font-semibold">৪ সংখ্যার PIN:</span> <span id="cfgPin" class="font-mono font-bold text-red-600 dark:text-red-400">-</span></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="copyPinInfo()" class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-semibold">PIN কপি করুন</button>
+              <button type="button" onclick="changeFourDigitPin()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-semibold">PIN বদলান</button>
+              <button type="button" onclick="linkFingerprint()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Fingerprint সেটআপ</button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
+            <h3 class="text-sm font-bold">অটো লক, রিমাইন্ডার ও রিঅ্যাপ্লাই নিয়ম</h3>
+            <div class="grid sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-slate-500 mb-1">অটো লক (মিনিট)</label>
+                <input id="cfgAutoLockMin" type="number" min="1" max="120" onchange="updatePreferences()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block text-slate-500 mb-1">রিঅ্যাপ্লাই অপেক্ষা (দিন)</label>
+                <input id="cfgReapplyDays" type="number" min="1" max="365" onchange="updatePreferences()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block text-slate-500 mb-1">রিমাইন্ডার আগে (দিন)</label>
+                <input id="cfgReminderLeadDays" type="number" min="1" max="30" onchange="updatePreferences()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
+            <h3 class="text-sm font-bold">ডাটা ব্যাকআপ ও রিস্টোর</h3>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="exportVaultJson()" class="px-3 py-2 rounded-xl bg-red-600 text-white font-semibold">ব্যাকআপ ডাউনলোড (.json)</button>
+              <label class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-semibold cursor-pointer">
+                ব্যাকআপ রিস্টোর
+                <input type="file" accept=".json" onchange="importVaultJson(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 flex items-center justify-around text-[10px] font-semibold">
+      <button type="button" data-nav="dashboard" onclick="openSection('dashboard')" class="mob-nav px-2 py-1 rounded-lg text-red-600">হোম</button>
+      <button type="button" data-nav="channels" onclick="openSection('channels')" class="mob-nav px-2 py-1 rounded-lg">চ্যানেল</button>
+      <button type="button" data-nav="schedule" onclick="openSection('schedule')" class="mob-nav px-2 py-1 rounded-lg">শিডিউল</button>
+      <button type="button" data-nav="voice" onclick="openSection('voice')" class="mob-nav px-2 py-1 rounded-lg">ভয়েস</button>
+      <button type="button" data-nav="notes" onclick="openSection('notes')" class="mob-nav px-2 py-1 rounded-lg">নোট</button>
+      <button type="button" data-nav="settings" onclick="openSection('settings')" class="mob-nav px-2 py-1 rounded-lg">সেটিংস</button>
     </nav>
-
-    <!-- Tab Content -->
-    <main class="flex-1 p-4 max-w-4xl w-full mx-auto space-y-4">
-      <!-- CHANNELS TAB -->
-      <section id="tab-channels" class="tab-panel space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold">Channels</h2>
-          <button type="button" onclick="addChannelItem()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-semibold">+ Add Channel</button>
-        </div>
-        <div id="channelsList" class="grid gap-2.5"></div>
-      </section>
-
-      <!-- SCHEDULE TAB -->
-      <section id="tab-schedule" class="tab-panel hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold">Schedule</h2>
-          <button type="button" onclick="addScheduleItem()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-semibold">+ Add Schedule</button>
-        </div>
-        <div id="scheduleList" class="grid gap-2.5"></div>
-      </section>
-
-      <!-- VOICE LIBRARY TAB -->
-      <section id="tab-voice" class="tab-panel hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold">Voice Library</h2>
-          <button type="button" onclick="addVoiceItem()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-semibold">+ Add Story / Script</button>
-        </div>
-        <div id="voiceList" class="grid gap-2.5"></div>
-      </section>
-
-      <!-- DEALS TAB -->
-      <section id="tab-deals" class="tab-panel hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold">Deals</h2>
-          <button type="button" onclick="addDealItem()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-semibold">+ Add Deal</button>
-        </div>
-        <div id="dealsList" class="grid gap-2.5"></div>
-      </section>
-
-      <!-- ADSENSE TAB -->
-      <section id="tab-adsense" class="tab-panel hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold">AdSense</h2>
-          <button type="button" onclick="addAdsenseItem()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-semibold">+ Add Account</button>
-        </div>
-        <div id="adsenseList" class="grid gap-2.5"></div>
-      </section>
-
-      <!-- RECOVERY TAB -->
-      <section id="tab-recovery" class="tab-panel hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold">Recovery</h2>
-          <button type="button" onclick="addRecoveryItem()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-semibold">+ Add Recovery Note</button>
-        </div>
-        <div id="recoveryList" class="grid gap-2.5"></div>
-      </section>
-
-      <!-- SETTINGS TAB -->
-      <section id="tab-settings" class="tab-panel hidden space-y-4">
-        <h2 class="text-base font-bold">Settings & Access</h2>
-
-        <!-- PIN & Friend Access Sharing -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
-          <h3 class="text-sm font-bold">Shared Workspace PIN & Credentials</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">
-            Share your Login PIN and Password with trusted collaborators so they can log in to the same workspace data.
-          </p>
-          <div class="text-xs bg-slate-100 dark:bg-slate-800 p-3 rounded-xl space-y-1">
-            <div><span class="font-semibold">Account Holder:</span> <span id="settingsUserName">-</span></div>
-            <div><span class="font-semibold">Mobile:</span> <span id="settingsUserMobile">-</span></div>
-            <div><span class="font-semibold">Login PIN:</span> <span id="settingsUserPin" class="font-mono font-bold text-red-600 dark:text-red-400">-</span></div>
-          </div>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button type="button" onclick="copyShareCredentials()" class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-semibold">
-              Copy PIN & Login Info
-            </button>
-            <button type="button" onclick="updateLoginPin()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">
-              Change PIN
-            </button>
-            <button type="button" onclick="setupFingerprintPrompt()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">
-              Fingerprint Setup
-            </button>
-          </div>
-        </div>
-
-        <!-- Backup & Restore -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
-          <h3 class="text-sm font-bold">Backup & Restore Data</h3>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="exportVaultBackup()" class="px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold">
-              Download Backup (.json)
-            </button>
-            <label class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold cursor-pointer">
-              Restore Backup
-              <input type="file" accept=".json" onchange="importVaultBackup(event)" class="hidden" />
-            </label>
-          </div>
-        </div>
-      </section>
-    </main>
   </div>
 
   <script>
-    const STORAGE_KEY = 'adil_jahid_yt_vault_v1';
-    const ADMIN_INVITE_CODE = 'jahid20242318';
+    const VAULT_KEY = 'adil_jahid_yt_vault_v1';
+    const ADMIN_CODE = 'jahid20242318';
 
-    function defaultVault() {
+    function createInitialVault() {
       return {
         auth: {
-          accountCreated: false,
-          user: null, // { name, mobile, password, pin, biometricEnabled, credentialId }
+          created: false,
+          user: null, // { name, mobile, password, pin, fpEnabled, fpId }
+          failedAttempts: 0,
+          lockUntil: 0,
         },
-        darkMode: false,
-        channels: [],
-        schedule: [],
-        voice: [],
-        deals: [],
-        adsense: [],
-        recovery: [],
+        prefs: {
+          dark: false,
+          autoLockMinutes: 10,
+          reapplyDays: 30,
+          reminderLeadDays: 3,
+          scheduleCalendarView: false,
+        },
+        channels: [],       // { id, name, url, niche, openedDate, subs, watchHours, status, monetDate, strikeCount, strikeType, strikeDate, strikeExpiry, gmail, pass, recEmail, recPhone, backupCodes, adsense, browser, antidetect, ip, notes }
+        schedule: [],       // { id, date, time, channelName, title, topic, status }
+        voice: [],          // { id, channelName, title, status, audioData, fileName, createdAt }
+        deals: [],          // { id, channelName, soldDate, buyerName, buyerFb, startDate, endDate, price, paid, due, status, handedAccount, notes }
+        adsense: [],        // { id, pubId, gmail, pass, connectedChannels, paymentStatus }
+        recovery: [],       // { id, type, value, connectedTo, notes }
+        subscriptions: [],  // { id, service, account, amount, startDate, endDate, benefits }
+        notes: [],          // { id, title, content, updatedAt }
       };
     }
 
-    function loadVault() {
+    function loadVaultData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultVault();
+        const raw = localStorage.getItem(VAULT_KEY);
+        if (!raw) return createInitialVault();
         const parsed = JSON.parse(raw);
+        const base = createInitialVault();
         return {
-          ...defaultVault(),
+          ...base,
           ...parsed,
-          auth: { ...defaultVault().auth, ...(parsed.auth || {}) },
+          auth: { ...base.auth, ...(parsed.auth || {}) },
+          prefs: { ...base.prefs, ...(parsed.prefs || {}) },
         };
       } catch (e) {
-        return defaultVault();
+        return createInitialVault();
       }
     }
 
-    let vault = loadVault();
+    let vault = loadVaultData();
+    let autoLockTimer = null;
 
-    function saveVault() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
+    function persistVault() {
+      localStorage.setItem(VAULT_KEY, JSON.stringify(vault));
     }
 
-    function applyTheme() {
-      if (vault.darkMode) {
-        document.documentElement.classList.add('dark');
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function toggleInputVisibility(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        if (btnEl) btnEl.textContent = '🙈';
       } else {
-        document.documentElement.classList.remove('dark');
+        inp.type = 'password';
+        if (btnEl) btnEl.textContent = '👁';
       }
     }
 
-    function toggleDarkMode() {
-      vault.darkMode = !vault.darkMode;
-      saveVault();
-      applyTheme();
-    }
+    function setAuthTab(tab) {
+      const loginBox = document.getElementById('loginBox');
+      const signupBox = document.getElementById('signupBox');
+      const fpBox = document.getElementById('postSignupFpBox');
+      const tLogin = document.getElementById('tabLogin');
+      const tSignup = document.getElementById('tabSignup');
 
-    function switchAuthMode(mode) {
-      const loginView = document.getElementById('loginView');
-      const signupView = document.getElementById('signupView');
-      const fpView = document.getElementById('fingerprintSetupView');
-      const tabLogin = document.getElementById('tabLoginBtn');
-      const tabSignup = document.getElementById('tabSignupBtn');
+      fpBox.classList.add('hidden');
+      document.getElementById('loginStatusMsg').textContent = '';
+      document.getElementById('signupStatusMsg').textContent = '';
 
-      fpView.classList.add('hidden');
-      document.getElementById('loginErrorMsg').textContent = '';
-      document.getElementById('signupErrorMsg').textContent = '';
-
-      if (mode === 'signup') {
-        loginView.classList.add('hidden');
-        signupView.classList.remove('hidden');
-        tabSignup.className = 'py-2 rounded-lg bg-red-600 text-white transition';
-        tabLogin.className = 'py-2 rounded-lg text-slate-300 hover:text-white transition';
+      if (tab === 'signup') {
+        loginBox.classList.add('hidden');
+        signupBox.classList.remove('hidden');
+        tSignup.className = 'py-2 rounded-lg bg-red-600 text-white transition';
+        tLogin.className = 'py-2 rounded-lg text-slate-300 hover:text-white transition';
       } else {
-        signupView.classList.add('hidden');
-        loginView.classList.remove('hidden');
-        tabLogin.className = 'py-2 rounded-lg bg-red-600 text-white transition';
-        tabSignup.className = 'py-2 rounded-lg text-slate-300 hover:text-white transition';
+        signupBox.classList.add('hidden');
+        loginBox.classList.remove('hidden');
+        tLogin.className = 'py-2 rounded-lg bg-red-600 text-white transition';
+        tSignup.className = 'py-2 rounded-lg text-slate-300 hover:text-white transition';
       }
     }
 
-    function handleCreateAccount() {
-      const name = document.getElementById('signupName').value.trim();
-      const mobile = document.getElementById('signupMobile').value.trim();
-      const password = document.getElementById('signupPassword').value.trim();
-      const pin = document.getElementById('signupPin').value.trim();
-      const adminCode = document.getElementById('signupAdminCode').value.trim();
-      const errEl = document.getElementById('signupErrorMsg');
+    function createRestrictedAccount() {
+      const name = document.getElementById('regName').value.trim();
+      const mobile = document.getElementById('regMobile').value.trim();
+      const password = document.getElementById('regPassword').value.trim();
+      const pin = document.getElementById('regPin').value.trim();
+      const adminCode = document.getElementById('regAdminCode').value.trim();
+      const msg = document.getElementById('signupStatusMsg');
 
       if (!name || !mobile || !password || !pin || !adminCode) {
-        errEl.textContent = 'Please fill in all 5 fields.';
+        msg.textContent = 'সব ৫টি ঘর পূরণ করুন।';
         return;
       }
-      if (password.length < 6) {
-        errEl.textContent = 'Password must be at least 6 characters.';
+      if (!/^\d{4}$/.test(pin)) {
+        msg.textContent = 'লগইন পিন ঠিক ৪ সংখ্যার হতে হবে।';
         return;
       }
-      if (!/^\d{4,6}$/.test(pin)) {
-        errEl.textContent = 'Login PIN must be 4 to 6 digits.';
-        return;
-      }
-      if (adminCode !== ADMIN_INVITE_CODE) {
-        errEl.textContent = 'Invalid Admin Permission Code.';
+      if (adminCode !== ADMIN_CODE) {
+        msg.textContent = 'ভুল অ্যাডমিন পারমিশন কোড! অনুমতি ছাড়া অ্যাকাউন্ট খোলা যাবে না।';
         return;
       }
 
-      vault.auth.accountCreated = true;
+      vault.auth.created = true;
       vault.auth.user = {
         name,
         mobile,
         password,
         pin,
-        biometricEnabled: false,
-        credentialId: null,
+        fpEnabled: false,
+        fpId: null,
       };
-      saveVault();
-      errEl.textContent = '';
+      vault.auth.failedAttempts = 0;
+      vault.auth.lockUntil = 0;
+      persistVault();
+      msg.textContent = '';
 
-      // Show Fingerprint setup step right after account creation
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('signupView').classList.add('hidden');
-      document.getElementById('fingerprintSetupView').classList.remove('hidden');
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('signupBox').classList.add('hidden');
+      document.getElementById('postSignupFpBox').classList.remove('hidden');
     }
 
-    async function enableFingerprintAfterSignup() {
-      await setupFingerprintPrompt();
-      skipFingerprintAndEnterApp();
-    }
+    function loginWithPin() {
+      const msg = document.getElementById('loginStatusMsg');
+      const now = Date.now();
 
-    function skipFingerprintAndEnterApp() {
-      document.getElementById('lockScreen').classList.add('hidden');
-      document.getElementById('mainApp').classList.remove('hidden');
-      renderAll();
-    }
-
-    function handleLoginSubmit() {
-      const pin = document.getElementById('loginPinInput').value.trim();
-      const password = document.getElementById('loginPasswordInput').value.trim();
-      const errEl = document.getElementById('loginErrorMsg');
-
-      if (!vault.auth.accountCreated || !vault.auth.user) {
-        errEl.textContent = 'No account found. Please create an account first.';
-        return;
-      }
-      if (!pin || !password) {
-        errEl.textContent = 'Enter both Login PIN and Password.';
-        return;
-      }
-      if (pin !== vault.auth.user.pin || password !== vault.auth.user.password) {
-        errEl.textContent = 'Incorrect PIN or Password.';
+      if (vault.auth.lockUntil && now < vault.auth.lockUntil) {
+        const secLeft = Math.ceil((vault.auth.lockUntil - now) / 1000);
+        msg.textContent = `ভুল চেষ্টার কারণে লক আছে। ${secLeft} সেকেন্ড পর আবার চেষ্টা করুন।`;
         return;
       }
 
-      errEl.textContent = '';
+      if (!vault.auth.created || !vault.auth.user) {
+        msg.textContent = 'কোনো অ্যাকাউন্ট পাওয়া যায়নি। আগে অ্যাকাউন্ট তৈরি করুন।';
+        return;
+      }
+
+      const enteredPin = document.getElementById('loginPinInput').value.trim();
+      if (!/^\d{4}$/.test(enteredPin)) {
+        msg.textContent = '৪ সংখ্যার সঠিক PIN দিন।';
+        return;
+      }
+
+      if (enteredPin !== vault.auth.user.pin) {
+        vault.auth.failedAttempts = (vault.auth.failedAttempts || 0) + 1;
+        if (vault.auth.failedAttempts >= 4) {
+          vault.auth.lockUntil = Date.now() + 30000;
+          vault.auth.failedAttempts = 0;
+          msg.textContent = '৪ বার ভুল PIN! ৩০ সেকেন্ডের জন্য লক করা হলো।';
+        } else {
+          msg.textContent = `ভুল PIN (${vault.auth.failedAttempts}/4)।`;
+        }
+        persistVault();
+        return;
+      }
+
+      vault.auth.failedAttempts = 0;
+      vault.auth.lockUntil = 0;
+      persistVault();
       document.getElementById('loginPinInput').value = '';
-      document.getElementById('loginPasswordInput').value = '';
-      skipFingerprintAndEnterApp();
+      msg.textContent = '';
+      enterWorkspace();
     }
 
-    async function setupFingerprintPrompt() {
+    async function linkFingerprint() {
       if (!window.PublicKeyCredential || !navigator.credentials) {
-        alert('Biometric / Fingerprint is not supported on this browser or connection.');
+        alert('এই ব্রাউজার বা ডিভাইসে Fingerprint সাপোর্ট করছে না।');
         return;
       }
       try {
@@ -450,7 +601,7 @@
             rp: { name: 'Adil Jahid Yt' },
             user: {
               id: userId,
-              name: vault.auth.user?.mobile || 'ajyt-user',
+              name: vault.auth.user?.mobile || 'aj-yt',
               displayName: vault.auth.user?.name || 'AJ YT User',
             },
             pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
@@ -460,34 +611,29 @@
         });
 
         if (cred && vault.auth.user) {
-          const bytes = new Uint8Array(cred.rawId);
-          vault.auth.user.credentialId = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
-          vault.auth.user.biometricEnabled = true;
-          saveVault();
-          alert('Fingerprint linked successfully.');
+          const arr = new Uint8Array(cred.rawId);
+          vault.auth.user.fpId = Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+          vault.auth.user.fpEnabled = true;
+          persistVault();
+          alert('Fingerprint সফলভাবে যুক্ত হয়েছে।');
         }
       } catch (e) {
-        alert('Fingerprint setup cancelled or unavailable.');
+        alert('Fingerprint সেটআপ বাতিল বা অনুপলব্ধ।');
       }
     }
 
-    async function handleBiometricLogin() {
-      const errEl = document.getElementById('loginErrorMsg');
-      if (!vault.auth.user || !vault.auth.user.biometricEnabled || !vault.auth.user.credentialId) {
-        errEl.textContent = 'Fingerprint not set up yet. Login with PIN & Password or tap Setup Fingerprint.';
-        return;
-      }
-      if (!window.PublicKeyCredential || !navigator.credentials) {
-        errEl.textContent = 'Biometric login not supported in this browser.';
+    async function loginWithFingerprint() {
+      const msg = document.getElementById('loginStatusMsg');
+      const u = vault.auth.user;
+      if (!u || !u.fpEnabled || !u.fpId) {
+        msg.textContent = 'আগে Fingerprint যুক্ত করুন অথবা ৪ সংখ্যার PIN দিয়ে লগইন করুন।';
         return;
       }
       try {
         const challenge = new Uint8Array(32);
         crypto.getRandomValues(challenge);
-        const hex = vault.auth.user.credentialId;
-        const rawId = new Uint8Array(hex.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
-
-        const assertion = await navigator.credentials.get({
+        const rawId = new Uint8Array(u.fpId.match(/.{1,2}/g).map(h => parseInt(h, 16)));
+        const res = await navigator.credentials.get({
           publicKey: {
             challenge,
             allowCredentials: [{ id: rawId, type: 'public-key' }],
@@ -495,158 +641,637 @@
             timeout: 60000,
           },
         });
-
-        if (assertion) {
-          errEl.textContent = '';
-          skipFingerprintAndEnterApp();
+        if (res) {
+          msg.textContent = '';
+          enterWorkspace();
         }
       } catch (e) {
-        errEl.textContent = 'Fingerprint verification failed. Use PIN & Password.';
+        msg.textContent = 'Fingerprint যাচাই ব্যর্থ হয়েছে। ৪ সংখ্যার PIN ব্যবহার করুন।';
       }
     }
 
-    function lockAppNow() {
-      document.getElementById('mainApp').classList.add('hidden');
-      document.getElementById('lockScreen').classList.remove('hidden');
-      switchAuthMode('login');
+    async function enableFpAndEnter() {
+      await linkFingerprint();
+      enterWorkspace();
     }
 
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
-      document.getElementById('tab-' + tabName).classList.remove('hidden');
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.className = 'nav-tab px-3 py-1.5 rounded-lg bg-red-600 text-white whitespace-nowrap';
-        } else {
-          btn.className = 'nav-tab px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 whitespace-nowrap';
-        }
-      });
-    }
-
-    function addSimpleEntry(sectionKey, promptLabel) {
-      const title = prompt(promptLabel);
-      if (!title || !title.trim()) return;
-      const note = prompt('Optional note / details:') || '';
-      vault[sectionKey].unshift({
-        id: Date.now(),
-        title: title.trim(),
-        note: note.trim(),
-        createdAt: new Date().toLocaleString(),
-      });
-      saveVault();
-      renderSection(sectionKey, sectionKey + 'List');
-    }
-
-    function deleteEntry(sectionKey, id) {
-      vault[sectionKey] = vault[sectionKey].filter(item => item.id !== id);
-      saveVault();
-      renderSection(sectionKey, sectionKey + 'List');
-    }
-
-    function addChannelItem() { addSimpleEntry('channels', 'Enter Channel Name:'); }
-    function addScheduleItem() { addSimpleEntry('schedule', 'Enter Schedule / Upload Plan:'); }
-    function addVoiceItem() { addSimpleEntry('voice', 'Enter Voice Library Title:'); }
-    function addDealItem() { addSimpleEntry('deals', 'Enter Deal / Sponsor Title:'); }
-    function addAdsenseItem() { addSimpleEntry('adsense', 'Enter AdSense Account Label:'); }
-    function addRecoveryItem() { addSimpleEntry('recovery', 'Enter Recovery Item / Note:'); }
-
-    function renderSection(sectionKey, containerId) {
-      const container = document.getElementById(containerId);
-      const items = vault[sectionKey] || [];
-      if (!items.length) {
-        container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">No items yet.</div>`;
+    function recoverOrResetPin() {
+      if (!vault.auth.user) {
+        alert('কোনো অ্যাকাউন্ট নেই।');
         return;
       }
-      container.innerHTML = items.map(item => `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
-          <div>
-            <div class="text-sm font-semibold">${escapeHtml(item.title)}</div>
-            ${item.note ? `<div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(item.note)}</div>` : ''}
-            <div class="text-[10px] text-slate-400 mt-1">${escapeHtml(item.createdAt || '')}</div>
+      const code = prompt('PIN রিসেট করতে Admin Permission Code লিখুন:');
+      if (code !== ADMIN_CODE) {
+        alert('ভুল অ্যাডমিন কোড।');
+        return;
+      }
+      const newPin = prompt('নতুন ৪ সংখ্যার PIN লিখুন:');
+      if (!/^\d{4}$/.test((newPin || '').trim())) {
+        alert('PIN অবশ্যই ৪ সংখ্যার হতে হবে।');
+        return;
+      }
+      vault.auth.user.pin = newPin.trim();
+      persistVault();
+      alert('নতুন ৪ সংখ্যার PIN সেট হয়েছে।');
+    }
+
+    function enterWorkspace() {
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('workspaceShell').classList.remove('hidden');
+      applyTheme();
+      resetAutoLockTimer();
+      renderAllSections();
+    }
+
+    function lockWorkspace() {
+      document.getElementById('workspaceShell').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+      setAuthTab('login');
+    }
+
+    function resetAutoLockTimer() {
+      if (autoLockTimer) clearTimeout(autoLockTimer);
+      const mins = Math.max(1, Number(vault.prefs.autoLockMinutes) || 10);
+      autoLockTimer = setTimeout(() => {
+        if (!document.getElementById('workspaceShell').classList.contains('hidden')) {
+          lockWorkspace();
+        }
+      }, mins * 60 * 1000);
+    }
+
+    ['click', 'keydown', 'touchstart'].forEach(ev => {
+      document.addEventListener(ev, resetAutoLockTimer, { passive: true });
+    });
+
+    function applyTheme() {
+      if (vault.prefs.dark) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      vault.prefs.dark = !vault.prefs.dark;
+      persistVault();
+      applyTheme();
+    }
+
+    function openSection(secName) {
+      document.querySelectorAll('.app-section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById('sec-' + secName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = btn.dataset.nav === secName
+          ? 'nav-btn text-left px-3 py-2.5 rounded-xl bg-red-600 text-white'
+          : 'nav-btn text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800';
+      });
+
+      document.querySelectorAll('.mob-nav').forEach(btn => {
+        btn.className = btn.dataset.nav === secName
+          ? 'mob-nav px-2 py-1 rounded-lg text-red-600 font-bold'
+          : 'mob-nav px-2 py-1 rounded-lg';
+      });
+
+      renderAllSections();
+    }
+
+    function toggleSearchPanel() {
+      document.getElementById('mobileSearchWrap').classList.toggle('hidden');
+    }
+
+    function renderSearchResults() {
+      const q = (
+        (document.getElementById('globalSearchInput')?.value || '') + ' ' +
+        (document.getElementById('mobileSearchInput')?.value || '')
+      ).trim().toLowerCase();
+
+      const box = document.getElementById('globalSearchResults');
+      if (!q) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      const hits = [];
+      vault.channels.forEach(c => {
+        if ([c.name, c.gmail, c.recPhone, c.ip, c.browser, c.antidetect, c.adsense].some(x => String(x || '').toLowerCase().includes(q))) {
+          hits.push(`চ্যানেল: <b>${esc(c.name)}</b> (${esc(c.status || '-')}) • IP: ${esc(c.ip || '-')}`);
+        }
+      });
+      vault.deals.forEach(d => {
+        if ([d.channelName, d.buyerName, d.status].some(x => String(x || '').toLowerCase().includes(q))) {
+          hits.push(`ডিল: <b>${esc(d.channelName)}</b> — ক্রেতা: ${esc(d.buyerName || '-')}`);
+        }
+      });
+      vault.recovery.forEach(r => {
+        if ([r.value, r.connectedTo, r.notes].some(x => String(x || '').toLowerCase().includes(q))) {
+          hits.push(`রিকভারি: <b>${esc(r.value)}</b> → ${esc(r.connectedTo || '-')}`);
+        }
+      });
+
+      box.classList.remove('hidden');
+      box.innerHTML = hits.length
+        ? hits.map(h => `<div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800">${h}</div>`).join('')
+        : `<div class="text-slate-500">কিছু পাওয়া যায়নি।</div>`;
+    }
+
+    function statusBadge(st) {
+      const s = st || 'নতুন';
+      if (s === 'মনিটাইজড') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">মনিটাইজড</span>';
+      if (s === 'ডিমনিটাইজড' || s === 'রিমুভড' || s === 'রিজেক্টেড') return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300">${esc(s)}</span>`;
+      if (s === 'রিভিউতে') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">রিভিউতে</span>';
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">${esc(s)}</span>`;
+    }
+
+    function renderDashboard() {
+      const total = vault.channels.length;
+      const mono = vault.channels.filter(c => c.status === 'মনিটাইজড').length;
+      const demono = vault.channels.filter(c => c.status === 'ডিমনিটাইজড').length;
+      const review = vault.channels.filter(c => c.status === 'রিভিউতে').length;
+      const removed = vault.channels.filter(c => c.status === 'রিমুভড').length;
+      const sold = vault.channels.filter(c => c.status === 'বিক্রি হয়েছে').length;
+      const activeDeals = vault.deals.filter(d => d.status === 'চলমান').length;
+      const totalStrikes = vault.channels.reduce((sum, c) => sum + (Number(c.strikeCount) || 0), 0);
+
+      const cards = [
+        ['মোট চ্যানেল', total, 'text-slate-800 dark:text-white'],
+        ['মনিটাইজড', mono, 'text-emerald-600'],
+        ['ডিমনিটাইজড', demono, 'text-red-600'],
+        ['রিভিউতে', review, 'text-amber-500'],
+        ['রিমুভড', removed, 'text-rose-600'],
+        ['মোট স্ট্রাইক', totalStrikes, 'text-orange-600'],
+        ['বিক্রি হয়েছে', sold, 'text-indigo-600'],
+        ['চলমান ডিল', activeDeals, 'text-sky-600'],
+      ];
+
+      document.getElementById('dashboardStats').innerHTML = cards.map(([label, val, cls]) => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">${label}</div>
+          <div class="text-xl font-bold mt-0.5 ${cls}">${val}</div>
+        </div>
+      `).join('');
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayItems = vault.schedule.filter(s => s.date === todayStr);
+      document.getElementById('todayTasksBox').innerHTML = todayItems.length
+        ? todayItems.map(s => `<div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800"><b>${esc(s.time || '--:--')}</b> — ${esc(s.channelName)}: ${esc(s.title)}</div>`).join('')
+        : `<div class="text-slate-500">আজকের কোনো শিডিউল নেই।</div>`;
+
+      const weekList = [];
+      vault.subscriptions.forEach(sub => {
+        if (sub.endDate) weekList.push(`সাবস্ক্রিপশন শেষ (${sub.endDate}): <b>${esc(sub.service)}</b>`);
+      });
+      vault.deals.forEach(dl => {
+        if (dl.endDate && dl.status === 'চলমান') weekList.push(`ডিল শেষ (${dl.endDate}): <b>${esc(dl.channelName)}</b> (বাকি: ${esc(dl.due || 0)})`);
+      });
+      document.getElementById('weekRemindersBox').innerHTML = weekList.length
+        ? weekList.map(w => `<div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800">${w}</div>`).join('')
+        : `<div class="text-slate-500">এই সপ্তাহের কোনো জরুরি রিমাইন্ডার নেই।</div>`;
+
+      const notesPreview = vault.notes.slice(0, 4);
+      document.getElementById('homeNotesPreview').innerHTML = notesPreview.length
+        ? notesPreview.map(n => `
+          <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40">
+            <div class="font-bold">${esc(n.title)}</div>
+            <div class="text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2">${esc(n.content)}</div>
           </div>
-          <button type="button" onclick="deleteEntry('${sectionKey}', ${item.id})" class="text-xs text-red-500 font-semibold px-2 py-1">Delete</button>
+        `).join('')
+        : `<div class="text-slate-500">কোনো নোট লেখা হয়নি।</div>`;
+
+      document.getElementById('movingTickerText').textContent =
+        `Adil Jahid Yt • মোট চ্যানেল: ${total} • মনিটাইজড: ${mono} • চলমান ডিল: ${activeDeals} • আজকের শিডিউল: ${todayItems.length} •`;
+    }
+
+    function addChannelModal() {
+      const name = prompt('চ্যানেলের নাম:');
+      if (!name || !name.trim()) return;
+      const niche = prompt('নিশ (Niche):') || '';
+      const status = prompt('স্ট্যাটাস (নতুন / গ্রোয়িং / মনিটাইজড / ডিমনিটাইজড / রিভিউতে / রিজেক্টেড / রিমুভড / বিক্রি হয়েছে):', 'নতুন') || 'নতুন';
+      const gmail = prompt('চ্যানেলের জিমেইল:') || '';
+      const recEmail = prompt('রিকভারি ইমেইল:') || '';
+      const recPhone = prompt('রিকভারি নাম্বার:') || '';
+      const adsense = prompt('কোন অ্যাডসেন্সে লিংক করা:') || '';
+      const browser = prompt('ব্রাউজার / অ্যান্টিডিটেক্ট প্রোফাইল:') || '';
+      const ip = prompt('আইপি বা প্রক্সি:') || '';
+      const notes = prompt('নোট:') || '';
+
+      vault.channels.unshift({
+        id: Date.now(),
+        name: name.trim(),
+        niche: niche.trim(),
+        status: status.trim(),
+        gmail: gmail.trim(),
+        recEmail: recEmail.trim(),
+        recPhone: recPhone.trim(),
+        adsense: adsense.trim(),
+        browser: browser.trim(),
+        ip: ip.trim(),
+        notes: notes.trim(),
+        strikeCount: 0,
+      });
+      persistVault();
+      renderChannels();
+      renderDashboard();
+    }
+
+    function renderChannels() {
+      const q = (document.getElementById('channelFilterInput')?.value || '').trim().toLowerCase();
+      const list = vault.channels.filter(c => !q || String(c.name || '').toLowerCase().includes(q) || String(c.gmail || '').toLowerCase().includes(q));
+      const box = document.getElementById('channelsContainer');
+
+      if (!list.length) {
+        box.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">কোনো চ্যানেল যোগ করা হয়নি।</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(c => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold">${esc(c.name)}</div>
+              <div class="text-[11px] text-slate-500">${esc(c.niche || 'General')}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              ${statusBadge(c.status)}
+              <button type="button" onclick="deleteItem('channels', ${c.id})" class="text-red-500 font-semibold">মুছুন</button>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-1.5 bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-xl">
+            <div><b>জিমেইল:</b> ${esc(c.gmail || '-')}</div>
+            <div><b>অ্যাডসেন্স:</b> ${esc(c.adsense || '-')}</div>
+            <div><b>রিকভারি:</b> ${esc(c.recPhone || '-')} / ${esc(c.recEmail || '-')}</div>
+            <div><b>ব্রাউজার ও IP:</b> ${esc(c.browser || '-')} • ${esc(c.ip || '-')}</div>
+          </div>
+          ${c.notes ? `<div class="text-slate-600 dark:text-slate-300"><b>নোট:</b> ${esc(c.notes)}</div>` : ''}
         </div>
       `).join('');
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    function addScheduleModal() {
+      const channelName = prompt('চ্যানেলের নাম:');
+      if (!channelName || !channelName.trim()) return;
+      const title = prompt('ভিডিওর টাইটেল:') || '';
+      const date = prompt('তারিখ (YYYY-MM-DD):', new Date().toISOString().slice(0, 10)) || '';
+      const time = prompt('সময় (যেমন 21:30):', '21:30') || '';
+      const status = prompt('স্ট্যাটাস (প্ল্যান / স্ক্রিপ্ট / ভয়েস রেডি / এডিটিং / আপলোড হয়েছে):', 'প্ল্যান') || 'প্ল্যান';
+
+      vault.schedule.unshift({
+        id: Date.now(),
+        channelName: channelName.trim(),
+        title: title.trim(),
+        date: date.trim(),
+        time: time.trim(),
+        status: status.trim(),
+      });
+      persistVault();
+      renderSchedule();
+      renderDashboard();
     }
 
-    function renderSettingsInfo() {
-      const u = vault.auth.user;
-      document.getElementById('activeUserSubtitle').textContent = u ? `${u.name} • AJ YT` : 'Workspace Active';
-      document.getElementById('settingsUserName').textContent = u?.name || '-';
-      document.getElementById('settingsUserMobile').textContent = u?.mobile || '-';
-      document.getElementById('settingsUserPin').textContent = u?.pin || '-';
+    function toggleScheduleView() {
+      vault.prefs.scheduleCalendarView = !vault.prefs.scheduleCalendarView;
+      persistVault();
+      renderSchedule();
     }
 
-    function copyShareCredentials() {
-      const u = vault.auth.user;
-      if (!u) return;
-      const text = `Adil Jahid Yt Login\nPIN: ${u.pin}\nPassword: ${u.password}`;
-      navigator.clipboard?.writeText(text).then(() => alert('PIN & Login info copied.')).catch(() => alert(text));
-    }
+    function renderSchedule() {
+      const btn = document.getElementById('scheduleViewBtn');
+      if (btn) btn.textContent = vault.prefs.scheduleCalendarView ? 'লিস্ট ভিউ' : 'ক্যালেন্ডার ভিউ';
+      const box = document.getElementById('scheduleContainer');
 
-    function updateLoginPin() {
-      if (!vault.auth.user) return;
-      const newPin = prompt('Enter new 4-6 digit Login PIN:');
-      if (!newPin || !/^\d{4,6}$/.test(newPin.trim())) {
-        alert('PIN must be 4 to 6 digits.');
+      if (!vault.schedule.length) {
+        box.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">কোনো শিডিউল নেই।</div>`;
         return;
       }
-      vault.auth.user.pin = newPin.trim();
-      saveVault();
-      renderSettingsInfo();
-      alert('Login PIN updated.');
+
+      if (vault.prefs.scheduleCalendarView) {
+        const grouped = {};
+        vault.schedule.forEach(s => {
+          const k = s.date || 'তারিখহীন';
+          if (!grouped[k]) grouped[k] = [];
+          grouped[k].push(s);
+        });
+        box.innerHTML = Object.entries(grouped).map(([day, items]) => `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
+            <div class="font-bold text-red-600">${esc(day)}</div>
+            ${items.map(it => `<div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800 flex justify-between"><span><b>${esc(it.time)}</b> • ${esc(it.channelName)} — ${esc(it.title)}</span><span>${esc(it.status)}</span></div>`).join('')}
+          </div>
+        `).join('');
+        return;
+      }
+
+      box.innerHTML = vault.schedule.map(s => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold">${esc(s.channelName)} — ${esc(s.title)}</div>
+            <div class="text-slate-500 mt-0.5">${esc(s.date)} ${esc(s.time)} • স্ট্যাটাস: <b>${esc(s.status)}</b></div>
+          </div>
+          <button type="button" onclick="deleteItem('schedule', ${s.id})" class="text-red-500 font-semibold">মুছুন</button>
+        </div>
+      `).join('');
     }
 
-    function exportVaultBackup() {
+    function addVoiceEntry() {
+      const channelName = prompt('কোন চ্যানেলের ভয়েস:');
+      if (!channelName || !channelName.trim()) return;
+      const title = prompt('ভয়েস / ভিডিও টাইটেল:') || 'Untitled Voice';
+      const status = prompt('স্ট্যাটাস (অব্যবহৃত / ব্যবহার হয়েছে):', 'অব্যবহৃত') || 'অব্যবহৃত';
+      vault.voice.unshift({
+        id: Date.now(),
+        channelName: channelName.trim(),
+        title: title.trim(),
+        status: status.trim(),
+        createdAt: new Date().toLocaleDateString(),
+      });
+      persistVault();
+      renderVoice();
+    }
+
+    function renderVoice() {
+      const box = document.getElementById('voiceContainer');
+      if (!vault.voice.length) {
+        box.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">ভয়েস লাইব্রেরি খালি।</div>`;
+        return;
+      }
+      box.innerHTML = vault.voice.map(v => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold">${esc(v.title)}</div>
+            <div class="text-slate-500 mt-0.5">চ্যানেল: ${esc(v.channelName)} • ${esc(v.status)} • ${esc(v.createdAt)}</div>
+          </div>
+          <button type="button" onclick="deleteItem('voice', ${v.id})" class="text-red-500 font-semibold">মুছুন</button>
+        </div>
+      `).join('');
+    }
+
+    function addDealEntry() {
+      const channelName = prompt('কোন চ্যানেলের ডিল:');
+      if (!channelName || !channelName.trim()) return;
+      const buyerName = prompt('ক্রেতার নাম:') || '';
+      const price = prompt('মোট দাম:') || '0';
+      const paid = prompt('কত টাকা পেয়েছি:') || '0';
+      const due = prompt('কত বাকি:') || '0';
+      const endDate = prompt('ডিল শেষের তারিখ (YYYY-MM-DD):') || '';
+      const status = prompt('স্ট্যাটাস (চলমান / সম্পন্ন / বাতিল):', 'চলমান') || 'চলমান';
+
+      vault.deals.unshift({
+        id: Date.now(),
+        channelName: channelName.trim(),
+        buyerName: buyerName.trim(),
+        price,
+        paid,
+        due,
+        endDate: endDate.trim(),
+        status: status.trim(),
+      });
+      persistVault();
+      renderDeals();
+      renderDashboard();
+    }
+
+    function renderDeals() {
+      const box = document.getElementById('dealsContainer');
+      if (!vault.deals.length) {
+        box.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">কোনো ডিল নেই।</div>`;
+        return;
+      }
+      box.innerHTML = vault.deals.map(d => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold">${esc(d.channelName)} — ক্রেতা: ${esc(d.buyerName || '-')} (${esc(d.status)})</div>
+            <div class="text-slate-500 mt-0.5">দাম: ${esc(d.price)} | পরিশোধ: ${esc(d.paid)} | বাকি: <b>${esc(d.due)}</b> | শেষ: ${esc(d.endDate || '-')}</div>
+          </div>
+          <button type="button" onclick="deleteItem('deals', ${d.id})" class="text-red-500 font-semibold">মুছুন</button>
+        </div>
+      `).join('');
+    }
+
+    function addAdsenseEntry() {
+      const pubId = prompt('অ্যাডসেন্স আইডি (pub-...):');
+      if (!pubId || !pubId.trim()) return;
+      const gmail = prompt('অ্যাডসেন্স জিমেইল:') || '';
+      const connectedChannels = prompt('কানেক্টেড চ্যানেলসমূহ:') || '';
+      const paymentStatus = prompt('পেমেন্ট / ভেরিফিকেশন স্ট্যাটাস:') || '';
+      vault.adsense.unshift({ id: Date.now(), pubId: pubId.trim(), gmail: gmail.trim(), connectedChannels: connectedChannels.trim(), paymentStatus: paymentStatus.trim() });
+      persistVault();
+      renderAdsense();
+    }
+
+    function renderAdsense() {
+      const box = document.getElementById('adsenseContainer');
+      if (!vault.adsense.length) {
+        box.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">কোনো অ্যাডসেন্স তথ্য নেই।</div>`;
+        return;
+      }
+      box.innerHTML = vault.adsense.map(a => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold">${esc(a.pubId)} (${esc(a.gmail || '-')})</div>
+            <div class="text-slate-500 mt-0.5">চ্যানেল: ${esc(a.connectedChannels || '-')} • স্ট্যাটাস: ${esc(a.paymentStatus || '-')}</div>
+          </div>
+          <button type="button" onclick="deleteItem('adsense', ${a.id})" class="text-red-500 font-semibold">মুছুন</button>
+        </div>
+      `).join('');
+    }
+
+    function addRecoveryEntry() {
+      const value = prompt('রিকভারি জিমেইল বা নাম্বার:');
+      if (!value || !value.trim()) return;
+      const connectedTo = prompt('কোন কোন চ্যানেল বা জিমেইলের সাথে যুক্ত:') || '';
+      const notes = prompt('নোট:') || '';
+      vault.recovery.unshift({ id: Date.now(), value: value.trim(), connectedTo: connectedTo.trim(), notes: notes.trim() });
+      persistVault();
+      renderRecovery();
+    }
+
+    function renderRecovery() {
+      const q = (document.getElementById('recoveryLookupInput')?.value || '').trim().toLowerCase();
+      const list = vault.recovery.filter(r => !q || String(r.value || '').toLowerCase().includes(q) || String(r.connectedTo || '').toLowerCase().includes(q));
+      const box = document.getElementById('recoveryContainer');
+      if (!list.length) {
+        box.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">কোনো রিকভারি তথ্য নেই।</div>`;
+        return;
+      }
+      box.innerHTML = list.map(r => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold">${esc(r.value)}</div>
+            <div class="text-slate-500 mt-0.5">যুক্ত আছে: ${esc(r.connectedTo || '-')} ${r.notes ? '• ' + esc(r.notes) : ''}</div>
+          </div>
+          <button type="button" onclick="deleteItem('recovery', ${r.id})" class="text-red-500 font-semibold">মুছুন</button>
+        </div>
+      `).join('');
+    }
+
+    function addSubscriptionEntry() {
+      const service = prompt('সার্ভিস বা ব্রাউজারের নাম:');
+      if (!service || !service.trim()) return;
+      const account = prompt('অ্যাকাউন্ট:') || '';
+      const amount = prompt('টাকার পরিমাণ:') || '';
+      const endDate = prompt('শেষের তারিখ (YYYY-MM-DD):') || '';
+      vault.subscriptions.unshift({ id: Date.now(), service: service.trim(), account: account.trim(), amount: amount.trim(), endDate: endDate.trim() });
+      persistVault();
+      renderSubscriptions();
+      renderDashboard();
+    }
+
+    function renderSubscriptions() {
+      const box = document.getElementById('subscriptionsContainer');
+      if (!vault.subscriptions.length) {
+        box.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">কোনো সাবস্ক্রিপশন নেই।</div>`;
+        return;
+      }
+      const nowMs = Date.now();
+      box.innerHTML = vault.subscriptions.map(s => {
+        const expMs = s.endDate ? new Date(s.endDate).getTime() : null;
+        const expiringSoon = expMs && ((expMs - nowMs) / 86400000) <= 3;
+        return `
+          <div class="rounded-2xl p-3.5 border flex items-center justify-between gap-2 text-xs ${expiringSoon ? 'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}">
+            <div>
+              <div class="font-bold ${expiringSoon ? 'text-red-600 dark:text-red-300' : ''}">${esc(s.service)} (${esc(s.amount || '-')})</div>
+              <div class="text-slate-500 mt-0.5">অ্যাকাউন্ট: ${esc(s.account || '-')} • শেষের তারিখ: <b>${esc(s.endDate || '-')}</b></div>
+            </div>
+            <button type="button" onclick="deleteItem('subscriptions', ${s.id})" class="text-red-500 font-semibold">মুছুন</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addQuickNote() {
+      const title = prompt('নোটের শিরোনাম:');
+      if (!title || !title.trim()) return;
+      const content = prompt('নোটের বিস্তারিত লিখুন:') || '';
+      vault.notes.unshift({
+        id: Date.now(),
+        title: title.trim(),
+        content: content.trim(),
+        updatedAt: new Date().toLocaleString(),
+      });
+      persistVault();
+      renderNotes();
+      renderDashboard();
+    }
+
+    function renderNotes() {
+      const box = document.getElementById('notesContainer');
+      if (!vault.notes.length) {
+        box.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">কোনো নোট নেই।</div>`;
+        return;
+      }
+      box.innerHTML = vault.notes.map(n => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3 text-xs">
+          <div>
+            <div class="text-sm font-bold">${esc(n.title)}</div>
+            <p class="text-slate-600 dark:text-slate-300 mt-1 whitespace-pre-line">${esc(n.content)}</p>
+            <div class="text-[10px] text-slate-400 mt-1.5">${esc(n.updatedAt || '')}</div>
+          </div>
+          <button type="button" onclick="deleteItem('notes', ${n.id})" class="text-red-500 font-semibold">মুছুন</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteItem(key, id) {
+      vault[key] = (vault[key] || []).filter(item => item.id !== id);
+      persistVault();
+      renderAllSections();
+    }
+
+    function renderSettings() {
+      const u = vault.auth.user;
+      document.getElementById('headerUserMeta').textContent = u ? `${u.name} • PIN: ****` : 'Private Channel Vault';
+      document.getElementById('cfgName').textContent = u?.name || '-';
+      document.getElementById('cfgMobile').textContent = u?.mobile || '-';
+      document.getElementById('cfgPin').textContent = u?.pin || '-';
+      document.getElementById('cfgAutoLockMin').value = vault.prefs.autoLockMinutes ?? 10;
+      document.getElementById('cfgReapplyDays').value = vault.prefs.reapplyDays ?? 30;
+      document.getElementById('cfgReminderLeadDays').value = vault.prefs.reminderLeadDays ?? 3;
+    }
+
+    function copyPinInfo() {
+      const u = vault.auth.user;
+      if (!u) return;
+      const txt = `Adil Jahid Yt Access\nName: ${u.name}\n4-Digit PIN: ${u.pin}`;
+      navigator.clipboard?.writeText(txt).then(() => alert('PIN কপি হয়েছে।')).catch(() => alert(txt));
+    }
+
+    function changeFourDigitPin() {
+      if (!vault.auth.user) return;
+      const np = prompt('নতুন ৪ সংখ্যার PIN লিখুন:');
+      if (!/^\d{4}$/.test((np || '').trim())) {
+        alert('PIN অবশ্যই ৪ সংখ্যার হতে হবে।');
+        return;
+      }
+      vault.auth.user.pin = np.trim();
+      persistVault();
+      renderSettings();
+      alert('৪ সংখ্যার PIN আপডেট হয়েছে।');
+    }
+
+    function updatePreferences() {
+      vault.prefs.autoLockMinutes = Math.max(1, Number(document.getElementById('cfgAutoLockMin').value) || 10);
+      vault.prefs.reapplyDays = Math.max(1, Number(document.getElementById('cfgReapplyDays').value) || 30);
+      vault.prefs.reminderLeadDays = Math.max(1, Number(document.getElementById('cfgReminderLeadDays').value) || 3);
+      persistVault();
+      resetAutoLockTimer();
+    }
+
+    function exportVaultJson() {
       const blob = new Blob([JSON.stringify(vault, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'adil-jahid-yt-backup.json';
+      a.download = 'adil-jahid-yt-vault-backup.json';
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    function importVaultBackup(event) {
-      const file = event.target.files?.[0];
+    function importVaultJson(ev) {
+      const file = ev.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const imported = JSON.parse(reader.result);
-          vault = { ...defaultVault(), ...imported, auth: { ...defaultVault().auth, ...(imported.auth || {}) } };
-          saveVault();
+          const imp = JSON.parse(reader.result);
+          const base = createInitialVault();
+          vault = {
+            ...base,
+            ...imp,
+            auth: { ...base.auth, ...(imp.auth || {}) },
+            prefs: { ...base.prefs, ...(imp.prefs || {}) },
+          };
+          persistVault();
           applyTheme();
-          renderAll();
-          alert('Backup restored successfully.');
+          renderAllSections();
+          alert('ব্যাকআপ রিস্টোর সফল হয়েছে।');
         } catch (e) {
-          alert('Invalid backup file.');
+          alert('সঠিক ব্যাকআপ ফাইল নয়।');
         }
       };
       reader.readAsText(file);
     }
 
-    function renderAll() {
-      renderSettingsInfo();
-      renderSection('channels', 'channelsList');
-      renderSection('schedule', 'scheduleList');
-      renderSection('voice', 'voiceList');
-      renderSection('deals', 'dealsList');
-      renderSection('adsense', 'adsenseList');
-      renderSection('recovery', 'recoveryList');
+    function renderAllSections() {
+      renderSettings();
+      renderDashboard();
+      renderChannels();
+      renderSchedule();
+      renderVoice();
+      renderDeals();
+      renderAdsense();
+      renderRecovery();
+      renderSubscriptions();
+      renderNotes();
     }
 
-    // Init
+    // Boot
     applyTheme();
-    if (!vault.auth.accountCreated) {
-      switchAuthMode('signup');
+    if (!vault.auth.created) {
+      setAuthTab('signup');
     } else {
-      switchAuthMode('login');
+      setAuthTab('login');
     }
   </script>
 </body>
-    </html>
+ </html>
