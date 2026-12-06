@@ -1488,3 +1488,189 @@ function chDecorate() {
   });
 }
 </script>
+<script>
+/* Channel update 2: ছোট কার্ড, রঙিন সেকশন, PIN দিয়ে Delete, মনিটাইজ স্ট্যাটাস তালিকা, ব্যাকআপ কোড বক্স, পাসওয়ার্ডে চোখ */
+const MON_OPTS = ['Monetized', 'Non-Monetized', 'In Review', 'Demonetized', 'Reused Content', 'Repetitious Content', 'Inauthentic / Mass-Produced Content', 'Deceptive Practices', 'Spam / Misleading Metadata', 'Community Guidelines Violation', 'Copyright Violation', 'Advertiser-Friendly Violation', 'Suspended (AdSense Related)', 'Channel Terminated'];
+const CHF2 = [
+  ['Channel Overview', [
+    ['name', 'Channel Name'], ['url', 'Channel Link'], ['category', 'Channel Category'], ['niche', 'Channel Niche'],
+    ['openedDate', 'Channel Opening Date', 'd'],
+    ['workStatus', 'Status', 's', ['Running Working', 'Not Working', 'Hold / Pause', 'Ready for Sale', 'Sold', 'Zero Views']],
+    ['strikeCount', 'Strike', 'k']]],
+  ['Login & Security', [
+    ['gmail', 'Channel Gmail'], ['pass', 'Gmail Password', 'p'], ['recPhone', 'Recovery Number'], ['recEmail', 'Recovery Gmail'],
+    ['tfa', '2-Step Verification (2FA)', 's', CH_OO], ['auth', 'Authenticator App', 's', CH_OO], ['passkey', 'Passkey', 's', CH_OO],
+    ['codes', 'Backup Codes (paste all 10, one per line)', 'c']]],
+  ['Browser & IP Setup', [
+    ['browser', 'Browser Name'], ['profileName', 'Profile Name / Number'],
+    ['ipType', 'IP Type', 's', ['IP', 'SOCKS5', 'HTTP', 'HTTPS']], ['ip', 'IP / Proxy (paste here)'],
+    ['ipBuy', 'IP Purchase Date', 'd'], ['ipExp', 'IP Expiry Date', 'd']]],
+  ['Monetization & AdSense', [
+    ['monetStatus', 'Monetization Status', 's', MON_OPTS], ['monetDate', 'Monetization Date', 'd'],
+    ['adsConnected', 'AdSense Connected', 's', CH_YN], ['adsDate', 'AdSense Connected Date', 'd'],
+    ['adsChange', 'AdSense Change', 's', CH_OO], ['adsNext', 'Next AdSense Change Date', 'd'],
+    ['adsense', 'AdSense Gmail'], ['adsPass', 'AdSense Password', 'p'], ['pinOk', 'PIN Verified', 's', CH_OO]]],
+  ['Channel Sale & Transfer', [
+    ['sale', 'Channel Sale', 's', CH_YN], ['saleStatus', 'Sale Status', 's', ['Selling in Progress', 'Sale Complete', 'Not Sold']],
+    ['saleStart', 'Sale Start (Date & Time)', 'dt'], ['saleEnd', 'Sale Complete (Date & Time)', 'dt'],
+    ['ownChange', 'Primary Owner Change (For Buyer)', 'dt'], ['ownChangeMe', 'Primary Owner Change (For Me)', 'dt'],
+    ['buyerMail', 'Buyer Ownership Gmail'], ['buyerFb', 'Buyer Facebook ID / Link'], ['buyerWa', 'Buyer WhatsApp Number'],
+    ['price', 'Sale Price']]],
+  ['Additional Notes', [['owner', 'Gmail / SIM Owner'], ['notes', 'Special Notes', 'a']]],
+];
+const CH_STY = {
+  'Channel Overview': ['📺', 'border-red-500/50 from-red-500/15', 'text-red-500'],
+  'Login & Security': ['🔒', 'border-teal-500/50 from-teal-500/15', 'text-teal-400'],
+  'Browser & IP Setup': ['🌐', 'border-orange-500/50 from-orange-500/15', 'text-orange-400'],
+  'Monetization & AdSense': ['💰', 'border-purple-500/50 from-purple-500/15', 'text-purple-400'],
+  'Channel Sale & Transfer': ['🔁', 'border-green-500/50 from-green-500/15', 'text-green-400'],
+  'Additional Notes': ['📝', 'border-slate-500/50 from-slate-500/15', 'text-slate-400'],
+};
+const chOpen = new Set();
+
+const _rc1 = renderChannels;
+renderChannels = function () { _rc0(); chDecorate2(); };
+addChannelModal = function () { openChForm2(); };
+
+function chToggle(id) { chOpen.has(id) ? chOpen.delete(id) : chOpen.add(id); renderChannels(); }
+function chToggleEye(id, btn) { const e = document.getElementById(id); e.type = e.type === 'password' ? 'text' : 'password'; btn.textContent = e.type === 'password' ? '👁' : '🙈'; }
+function chDelete(id) {
+  const p = prompt('Enter your 4-digit PIN to delete this channel:');
+  if (p === null) return;
+  if (p.trim() !== (vault.auth.user && vault.auth.user.pin)) { alert('Wrong PIN. Channel not deleted.'); return; }
+  deleteItem('channels', id);
+}
+function chCopy2(btn, id, k, i) {
+  const c = vault.channels.find(x => x.id === id); if (!c) return;
+  navigator.clipboard?.writeText((i === undefined ? c[k] : c.codes[i]) || '');
+  const t = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = t; }, 1500);
+}
+function chStatusFromMon(m, prev) {
+  if (!m) return prev || 'নতুন';
+  if (m === 'Monetized') return 'মনিটাইজড';
+  if (m === 'In Review') return 'রিভিউতে';
+  if (m === 'Non-Monetized') return 'নতুন';
+  if (m === 'Channel Terminated') return 'রিমুভড';
+  return 'ডিমনিটাইজড';
+}
+function chBadgeLabel(c) {
+  if (c.monetStatus) return c.monetStatus;
+  const m = { 'মনিটাইজড': 'Monetized', 'ডিমনিটাইজড': 'Demonetized', 'রিভিউতে': 'In Review', 'রিমুভড': 'Removed', 'রিজেক্টেড': 'Rejected', 'নতুন': 'New', 'গ্রোয়িং': 'Growing', 'বিক্রি হয়েছে': 'Sold' };
+  return m[c.status] || c.status || 'New';
+}
+
+/* ফর্ম */
+function chInput2(c, f) {
+  if (f[2] === 'p') {
+    const id = 'cf_' + f[0];
+    return `<div class="relative"><input type="password" id="${id}" value="${esc(c[f[0]] ?? '')}" class="${CH_IC} pr-10"><button type="button" onclick="chToggleEye('${id}', this)" class="absolute right-2 top-1/2 -translate-y-1/2 text-base">👁</button></div>`;
+  }
+  return chInput(c, f);
+}
+function openChForm2(id) {
+  chEditing = vault.channels.find(x => x.id === id) || {};
+  closeChForm();
+  const w = document.createElement('div');
+  w.id = 'chFormWrap';
+  w.className = 'fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center';
+  w.innerHTML = `<div class="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-4 text-xs space-y-1">
+    <div class="text-base font-bold mb-1">${id ? 'Edit Channel' : 'New Channel'}</div>
+    ${CHF2.map(s => `<div class="font-bold pt-3 ${CH_STY[s[0]][2]}">${CH_STY[s[0]][0]} ${s[0]}</div>` + s[1].map(f => `<label class="block text-slate-500 mt-1.5 mb-0.5">${f[1]}</label>${chInput2(chEditing, f)}`).join('')).join('')}
+    <div class="flex gap-2 pt-4">
+      <button type="button" onclick="saveChForm2(${id || 0})" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold">Save</button>
+      <button type="button" onclick="closeChForm()" class="flex-1 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Cancel</button>
+    </div></div>`;
+  document.body.appendChild(w);
+  chStrikeRows();
+}
+function saveChForm2(id) {
+  const old = vault.channels.find(x => x.id === id);
+  const o = old || { id: Date.now(), strikeCount: 0 };
+  const g = k => { const e = document.getElementById('cf_' + k); return e ? e.value.trim() : ''; };
+  if (!g('name')) { alert('Enter a channel name'); return; }
+  CHF2.forEach(s => s[1].forEach(f => { if (f[2] !== 'k' && f[2] !== 'c') o[f[0]] = g(f[0]); }));
+  o.codes = document.getElementById('cf_codes').value.split(/[\s,]+/).filter(Boolean).slice(0, 10);
+  const n = Number(document.getElementById('cf_strikeCount').value) || 0;
+  const today = new Date().toISOString().slice(0, 10), days = [], set = [];
+  for (let i = 0; i < n; i++) {
+    const v = document.getElementById('cf_sd' + i).value.trim();
+    const pl = old ? chLeft(old, i) : null;
+    if (v !== '' && String(Math.max(0, pl ?? -1)) !== v) { days[i] = v; set[i] = today; }
+    else { days[i] = ((old && old.strikeDays) || [])[i] ?? ''; set[i] = ((old && old.strikeSet) || [])[i] || ''; }
+  }
+  o.strikeCount = n; o.strikeDays = days; o.strikeSet = set;
+  o.status = o.workStatus === 'Sold' ? 'বিক্রি হয়েছে' : chStatusFromMon(o.monetStatus, old && old.status);
+  if (!old) vault.channels.unshift(o);
+  persistVault(); closeChForm(); renderChannels(); renderDashboard();
+}
+
+/* কার্ডের ভেতরের লাইন */
+function chRow2(c, f) {
+  const k = f[0], t = f[2], v = c[k];
+  const R = (l, val) => `<div class="flex items-start justify-between gap-3 py-1 border-t border-slate-500/20"><span class="text-slate-500 dark:text-slate-400">${l}</span><span class="font-semibold text-right break-all">${val}</span></div>`;
+  if (t === 'k') {
+    const n = Number(c.strikeCount) || 0;
+    if (!n) return R('Strike', 'No Strike');
+    return R('Strike', n + ' Strike' + (n > 1 ? 's' : '')) + Array.from({ length: n }, (_, i) => {
+      const l = chLeft(c, i);
+      const txt = l === null ? '-' : (l <= 0 ? 'Lifted' : l + ' days left');
+      const cls = l === null ? '' : (l <= 0 ? 'text-emerald-500' : (l <= 7 ? 'text-amber-500' : 'text-red-500'));
+      return R('Strike ' + (i + 1), `<span class="${cls}">${txt}</span>`);
+    }).join('');
+  }
+  if (t === 'c') {
+    const codes = c.codes || []; if (!codes.length) return '';
+    return `<div class="pt-1.5 text-slate-500 dark:text-slate-400">Backup Codes</div><div class="grid grid-cols-2 gap-1.5 pb-1">${codes.map((x, i) =>
+      `<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-slate-100"><span><span class="text-slate-500 mr-1">${i + 1}</span>${esc(x)}</span><button type="button" onclick="chCopy2(this, ${c.id}, 'codes', ${i})" class="px-2 py-0.5 rounded-md bg-slate-700 text-[11px] font-sans">Copy</button></div>`).join('')}</div>`;
+  }
+  if (!v) return '';
+  if (t === 'p') return R(f[1], `<span id="ch_${c.id}_${k}">●●●●●●</span><button type="button" onclick="chEye(${c.id}, '${k}')" class="ml-2 px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700">👁</button><button type="button" onclick="chCopy2(this, ${c.id}, '${k}')" class="ml-1 px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700">Copy</button>`);
+  return R(f[1], esc(t === 'dt' ? String(v).replace('T', ' ') : v));
+}
+
+/* ছোট কার্ড: লোগো একপাশে, ট্যাপ করলে বিস্তারিত */
+function chDecorate2() {
+  const box = document.getElementById('channelsContainer'); if (!box) return;
+  const SKIP = ['name', 'niche', 'gmail', 'adsense', 'recPhone', 'recEmail', 'browser', 'ip', 'notes'];
+  Array.from(box.children).forEach(card => {
+    const m = card.innerHTML.match(/deleteItem\('channels',\s*(\d+)\)/); if (!m) return;
+    const id = Number(m[1]), c = vault.channels.find(x => x.id === id); if (!c) return;
+    const open = chOpen.has(id);
+
+    const header = card.children[0];
+    const rest = Array.from(card.children).slice(1);
+    const badge = header.querySelector('span.rounded-full'); if (badge) badge.textContent = chBadgeLabel(c);
+    const del = header.querySelector('button.text-red-500'); if (del) { del.textContent = 'Delete'; del.setAttribute('onclick', 'chDelete(' + id + ')'); }
+    header.classList.add('flex-1', 'min-w-0');
+    if (header.children[1]) header.children[1].className = 'flex flex-col items-end gap-1';
+    if (header.children[0]) header.children[0].insertAdjacentHTML('beforeend', `<div class="text-[10px] text-slate-400 mt-0.5">${open ? '▴ Hide details' : '▾ Tap for details'}</div>`);
+
+    const top = document.createElement('div');
+    top.className = 'flex items-center gap-3 cursor-pointer';
+    top.innerHTML = c.logo
+      ? `<img src="${c.logo}" alt="logo" class="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
+      : `<div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg shrink-0">📺</div>`;
+    card.insertBefore(top, header);
+    top.appendChild(header);
+    top.addEventListener('click', e => { if (e.target.closest('button')) return; chToggle(id); });
+
+    const body = document.createElement('div');
+    body.className = 'space-y-2' + (open ? '' : ' hidden');
+    body.innerHTML = `<div class="flex items-center gap-2 text-[11px]">
+        <label class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 font-semibold cursor-pointer">Upload Logo
+          <input type="file" accept="image/*" class="hidden" onchange="chUploadLogo(${id}, this)" /></label>
+        ${c.logo ? `<button type="button" onclick="chSetLogo(${id}, '')" class="text-red-500 font-semibold">Remove</button>` : ''}
+      </div>`;
+    rest.forEach(n => body.appendChild(n));
+    const det = document.createElement('div');
+    det.className = 'space-y-2';
+    det.innerHTML = CHF2.map(s => {
+      const rows = s[1].filter(f => !SKIP.includes(f[0])).map(f => chRow2(c, f)).filter(Boolean).join('');
+      const st = CH_STY[s[0]];
+      return rows ? `<div class="rounded-2xl border ${st[1]} bg-gradient-to-br to-transparent p-2.5"><div class="font-bold ${st[2]} flex items-center gap-1.5 pb-1"><span>${st[0]}</span>${s[0]}</div>${rows}</div>` : '';
+    }).join('') + `<button type="button" onclick="openChForm2(${id})" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-semibold">✏️ Edit Details</button>`;
+    body.appendChild(det);
+    card.appendChild(body);
+  });
+}
+  </script>
