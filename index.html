@@ -1308,3 +1308,183 @@
   </script>
 </body>
  </html>
+<script>
+/* Channel extension: শুধু চ্যানেলের ভেতরে নতুন অপশন। বাকি অ্যাপ অপরিবর্তিত। */
+const CH_OO = ['On', 'Off'], CH_YN = ['Yes', 'No'];
+const CHF = [
+  ['Channel Overview', [
+    ['name', 'Channel Name'], ['url', 'Channel Link'], ['category', 'Channel Category'], ['niche', 'Channel Niche'],
+    ['openedDate', 'Channel Opening Date', 'd'],
+    ['workStatus', 'Status', 's', ['Running Working', 'Not Working', 'Hold / Pause', 'Ready for Sale', 'Sold', 'Zero Views']],
+    ['strikeCount', 'Strike', 'k']]],
+  ['Login & Security', [
+    ['gmail', 'Channel Gmail'], ['pass', 'Gmail Password', 'p'], ['recPhone', 'Recovery Number'], ['recEmail', 'Recovery Gmail'],
+    ['tfa', '2-Step Verification (2FA)', 's', CH_OO], ['auth', 'Authenticator App', 's', CH_OO], ['passkey', 'Passkey', 's', CH_OO],
+    ['codes', 'Backup Codes (paste all 10, one per line)', 'c']]],
+  ['Browser & IP Setup', [
+    ['browser', 'Browser Name'], ['profileName', 'Profile Name / Number'],
+    ['ipType', 'IP Type', 's', ['IP', 'SOCKS5', 'HTTP', 'HTTPS']], ['ip', 'IP / Proxy (paste here)'],
+    ['ipBuy', 'IP Purchase Date', 'd'], ['ipExp', 'IP Expiry Date', 'd']]],
+  ['Monetization & AdSense', [
+    ['monetized', 'Monetization', 's', CH_OO], ['monetDate', 'Monetization Date', 'd'],
+    ['adsConnected', 'AdSense Connected', 's', CH_YN], ['adsDate', 'AdSense Connected Date', 'd'],
+    ['adsChange', 'AdSense Change', 's', CH_OO], ['adsNext', 'Next AdSense Change Date', 'd'],
+    ['adsense', 'AdSense Gmail'], ['adsPass', 'AdSense Password', 'p'], ['pinOk', 'PIN Verified', 's', CH_OO]]],
+  ['Channel Sale & Transfer', [
+    ['sale', 'Channel Sale', 's', CH_YN], ['saleStatus', 'Sale Status', 's', ['Selling in Progress', 'Sale Complete', 'Not Sold']],
+    ['saleStart', 'Sale Start (Date & Time)', 'dt'], ['saleEnd', 'Sale Complete (Date & Time)', 'dt'],
+    ['ownChange', 'Primary Owner Change (Date & Time)', 'dt'],
+    ['buyerMail', 'Buyer Ownership Gmail'], ['buyerFb', 'Buyer Facebook ID / Link'], ['buyerWa', 'Buyer WhatsApp Number'],
+    ['price', 'Sale Price']]],
+  ['Additional Notes', [['owner', 'Gmail / SIM Owner'], ['notes', 'Special Notes', 'a']]],
+];
+const CH_IC = 'w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs';
+let chEditing = {};
+
+const _rc0 = renderChannels;
+renderChannels = function () { _rc0(); chDecorate(); };
+addChannelModal = function () { openChForm(); };
+
+function chLeft(c, i) {
+  const d = (c.strikeDays || [])[i];
+  if (d === undefined || d === '' || d === null) return null;
+  const s = (c.strikeSet || [])[i];
+  const passed = s ? Math.floor((Date.now() - new Date(s + 'T00:00:00').getTime()) / 86400000) : 0;
+  return Number(d) - passed;
+}
+
+function chInput(c, f) {
+  const k = f[0], t = f[2], v = c[k] ?? '', id = 'cf_' + k;
+  if (t === 's') return `<select id="${id}" class="${CH_IC}"><option value="">— Select —</option>${f[3].map(o => `<option ${v === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+  if (t === 'd') return `<input type="date" id="${id}" value="${esc(v)}" class="${CH_IC}">`;
+  if (t === 'dt') return `<input type="datetime-local" id="${id}" value="${esc(v)}" class="${CH_IC}">`;
+  if (t === 'a') return `<textarea id="${id}" rows="3" class="${CH_IC}">${esc(v)}</textarea>`;
+  if (t === 'c') return `<textarea id="${id}" rows="5" placeholder="Paste all 10 codes, one per line" class="${CH_IC}">${esc((c.codes || []).join('\n'))}</textarea>`;
+  if (t === 'p') return `<input type="password" id="${id}" value="${esc(v)}" class="${CH_IC}">`;
+  if (t === 'k') {
+    const n = Number(c.strikeCount) || 0;
+    return `<select id="${id}" onchange="chStrikeRows()" class="${CH_IC}">${['No Strike', '1 Strike', '2 Strikes', '3 Strikes'].map((o, i) => `<option value="${i}" ${n === i ? 'selected' : ''}>${o}</option>`).join('')}</select><div id="cf_strikeRows" class="space-y-1.5 mt-1.5"></div>`;
+  }
+  return `<input id="${id}" value="${esc(v)}" class="${CH_IC}">`;
+}
+
+function chStrikeRows() {
+  const n = Number(document.getElementById('cf_strikeCount').value) || 0;
+  document.getElementById('cf_strikeRows').innerHTML = Array.from({ length: n }, (_, i) => {
+    const left = chLeft(chEditing, i);
+    return `<div class="flex items-center gap-2"><span>Strike ${i + 1} lifts in</span>
+      <input type="number" min="0" id="cf_sd${i}" value="${left === null ? '' : Math.max(0, left)}" class="w-20 px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><span>days</span></div>`;
+  }).join('');
+}
+
+function openChForm(id) {
+  chEditing = vault.channels.find(x => x.id === id) || {};
+  closeChForm();
+  const w = document.createElement('div');
+  w.id = 'chFormWrap';
+  w.className = 'fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center';
+  w.innerHTML = `<div class="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-4 text-xs space-y-1">
+    <div class="text-base font-bold mb-1">${id ? 'Edit Channel' : 'New Channel'}</div>
+    ${CHF.map(s => `<div class="font-bold text-red-600 pt-3">${s[0]}</div>` + s[1].map(f => `<label class="block text-slate-500 mt-1.5 mb-0.5">${f[1]}</label>${chInput(chEditing, f)}`).join('')).join('')}
+    <div class="flex gap-2 pt-4">
+      <button type="button" onclick="saveChForm(${id || 0})" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold">Save</button>
+      <button type="button" onclick="closeChForm()" class="flex-1 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Cancel</button>
+    </div></div>`;
+  document.body.appendChild(w);
+  chStrikeRows();
+}
+function closeChForm() { const w = document.getElementById('chFormWrap'); if (w) w.remove(); }
+
+function saveChForm(id) {
+  const old = vault.channels.find(x => x.id === id);
+  const o = old || { id: Date.now(), strikeCount: 0 };
+  const g = k => { const e = document.getElementById('cf_' + k); return e ? e.value.trim() : ''; };
+  if (!g('name')) { alert('Enter a channel name'); return; }
+  CHF.forEach(s => s[1].forEach(f => { if (f[2] !== 'k' && f[2] !== 'c') o[f[0]] = g(f[0]); }));
+  o.codes = document.getElementById('cf_codes').value.split(/[\s,]+/).filter(Boolean).slice(0, 10);
+  const n = Number(document.getElementById('cf_strikeCount').value) || 0;
+  const today = new Date().toISOString().slice(0, 10), days = [], set = [];
+  for (let i = 0; i < n; i++) {
+    const v = document.getElementById('cf_sd' + i).value.trim();
+    const prevLeft = old ? chLeft(old, i) : null;
+    if (v !== '' && String(Math.max(0, prevLeft ?? -1)) !== v) { days[i] = v; set[i] = today; }
+    else { days[i] = ((old && old.strikeDays) || [])[i] ?? ''; set[i] = ((old && old.strikeSet) || [])[i] || ''; }
+  }
+  o.strikeCount = n; o.strikeDays = days; o.strikeSet = set;
+  o.status = o.workStatus === 'Sold' ? 'বিক্রি হয়েছে' : o.monetized === 'On' ? 'মনিটাইজড' : (old && old.status) || 'নতুন';
+  if (!old) vault.channels.unshift(o);
+  persistVault(); closeChForm(); renderChannels(); renderDashboard();
+}
+
+/* লোগো */
+function chSetLogo(id, val) { const c = vault.channels.find(x => x.id === id); if (!c) return; c.logo = val; persistVault(); renderChannels(); }
+function chUploadLogo(id, input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const s = 128, cv = document.createElement('canvas'); cv.width = cv.height = s;
+      const m = Math.min(img.width, img.height);
+      cv.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s);
+      chSetLogo(id, cv.toDataURL('image/jpeg', 0.85));
+    };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+
+/* পাসওয়ার্ড ও ব্যাকআপ কোড */
+function chEye(id, k) { const e = document.getElementById(`ch_${id}_${k}`), c = vault.channels.find(x => x.id === id); e.textContent = e.textContent.includes('●') ? c[k] : '●●●●●●'; }
+function chCopy(id, k, i) { const c = vault.channels.find(x => x.id === id); navigator.clipboard?.writeText((i === undefined ? c[k] : c.codes[i]) || ''); }
+
+function chRow(c, f) {
+  const k = f[0], t = f[2], v = c[k];
+  if (t === 'k') {
+    const n = Number(c.strikeCount) || 0;
+    if (!n) return `<div><b>Strike:</b> No Strike</div>`;
+    return `<div><b>Strike:</b> ${n} Strike${n > 1 ? 's' : ''}</div>` + Array.from({ length: n }, (_, i) => {
+      const l = chLeft(c, i);
+      if (l === null) return `<div class="pl-3">Strike ${i + 1}: -</div>`;
+      return l <= 0 ? `<div class="pl-3 text-emerald-600">Strike ${i + 1}: Lifted</div>`
+        : `<div class="pl-3 ${l <= 7 ? 'text-amber-600' : 'text-red-600'}">Strike ${i + 1}: ${l} days left</div>`;
+    }).join('');
+  }
+  if (t === 'c') {
+    const codes = c.codes || []; if (!codes.length) return '';
+    return `<div><b>Backup Codes:</b></div>` + codes.map((x, i) => `<div class="pl-3">${i + 1}. <b>${esc(x)}</b><button type="button" onclick="chCopy(${c.id}, 'codes', ${i})" class="ml-2 px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700">📋</button></div>`).join('');
+  }
+  if (!v) return '';
+  if (t === 'p') return `<div><b>${f[1]}:</b> <span id="ch_${c.id}_${k}">●●●●●●</span><button type="button" onclick="chEye(${c.id}, '${k}')" class="ml-2 px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700">👁</button><button type="button" onclick="chCopy(${c.id}, '${k}')" class="ml-1 px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700">📋</button></div>`;
+  return `<div><b>${f[1]}:</b> ${esc(t === 'dt' ? String(v).replace('T', ' ') : v)}</div>`;
+}
+
+function chDecorate() {
+  const box = document.getElementById('channelsContainer'); if (!box) return;
+  const SKIP = ['name', 'niche', 'gmail', 'adsense', 'recPhone', 'recEmail', 'browser', 'ip', 'notes'];
+  Array.from(box.children).forEach(card => {
+    const m = card.innerHTML.match(/deleteItem\('channels',\s*(\d+)\)/); if (!m) return;
+    const c = vault.channels.find(x => x.id === Number(m[1])); if (!c) return;
+
+    const logo = document.createElement('div');
+    logo.className = 'flex items-center gap-3';
+    logo.innerHTML = `${c.logo
+      ? `<img src="${c.logo}" alt="logo" class="w-14 h-14 rounded-2xl object-cover border border-slate-200 dark:border-slate-700" />`
+      : `<div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[10px] text-slate-400 text-center">No Logo</div>`}
+      <div class="flex items-center gap-2 text-[11px]">
+        <label class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 font-semibold cursor-pointer">Upload Logo
+          <input type="file" accept="image/*" class="hidden" onchange="chUploadLogo(${c.id}, this)" /></label>
+        ${c.logo ? `<button type="button" onclick="chSetLogo(${c.id}, '')" class="text-red-500 font-semibold">Remove</button>` : ''}
+      </div>`;
+    card.insertBefore(logo, card.firstChild);
+
+    const det = document.createElement('div');
+    det.className = 'space-y-2';
+    det.innerHTML = CHF.map(s => {
+      const rows = s[1].filter(f => !SKIP.includes(f[0])).map(f => chRow(c, f)).filter(Boolean).join('');
+      return rows ? `<div class="bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-xl space-y-1"><div class="font-bold text-red-600">${s[0]}</div>${rows}</div>` : '';
+    }).join('') + `<button type="button" onclick="openChForm(${c.id})" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-semibold">✏️ Edit Details</button>`;
+    card.appendChild(det);
+  });
+}
+</script>
