@@ -2005,3 +2005,7 @@ function chCodeBoxes() {
 const _ocf5 = openChForm3;
 openChForm3 = function (id) { _ocf5(id); chCodeBoxes(); };
             </script>
+<script>
+/* Channel update 7: মাস নামের বদলে সংখ্যা (1-12) */
+CH_MON.forEach((m, i) => { CH_MON[i] = String(i + 1); });
+</script>
