@@ -1951,3 +1951,57 @@ function chExtra4() {
 const _rc4 = renderChannels;
 renderChannels = function () { _rc4(); chExtra4(); chTick(); };
   </script>
+<script>
+/* Channel update 5: Niche ও Sale Complete বাদ, ব্যাকআপ কোড অটো-ভাগ + প্রতি বক্সে কপি, সেকেন্ডসহ কাউন্টডাউন */
+CHF2.forEach(s => { s[1] = s[1].filter(f => f[0] !== 'niche' && f[0] !== 'saleEnd'); });
+
+/* সেকেন্ডসহ কাউন্টডাউন */
+chFmt = function (ms) {
+  const left = ms - Date.now();
+  if (isNaN(left)) return '-';
+  if (left <= 0) return 'Time reached ✅';
+  const s = Math.floor(left / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return d + ' days ' + h + ' hrs ' + m + ' min ' + x + ' sec';
+};
+setInterval(chTick, 1000);
+
+/* ব্যাকআপ কোড ভাগ করা */
+function chParseCodes2(t) {
+  t = String(t || '').trim();
+  const lines = t.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const dig = s => s.replace(/\D/g, ''), fmt = x => x.slice(0, 4) + ' ' + x.slice(4);
+  if (lines.length > 1 && lines.every(l => dig(l).length === 8)) return lines.map(l => fmt(dig(l)));
+  const tok = t.split(/[\s,;]+/).filter(Boolean);
+  if (tok.length > 1 && tok.every(x => /^\d{8}$/.test(x))) return tok.map(fmt);
+  if (tok.length > 1 && tok.length % 2 === 0 && tok.every(x => /^\d{4}$/.test(x))) { const a = []; for (let i = 0; i < tok.length; i += 2) a.push(tok[i] + ' ' + tok[i + 1]); return a; }
+  const all = dig(t);
+  if (all.length >= 16 && all.length % 8 === 0) return all.match(/\d{8}/g).map(fmt);
+  return lines.length > 1 ? lines : [t];
+}
+function chCodeSplit(start, text) {
+  const arr = chParseCodes2(text);
+  if (arr.length < 2) return false;
+  arr.slice(0, 10 - start).forEach((v, j) => { const el = document.getElementById('cf_code' + (start + j)); if (el) el.value = v; });
+  return true;
+}
+
+/* ফর্মের প্রতিটা কোড বক্সে কপি বাটন + পেস্ট/ইনপুটে অটো-ভাগ */
+function chCodeBoxes() {
+  for (let i = 0; i < 10; i++) {
+    const el = document.getElementById('cf_code' + i); if (!el || el.dataset.cb) continue;
+    el.dataset.cb = '1';
+    const host = document.createElement('div'); host.className = 'relative';
+    el.parentNode.insertBefore(host, el); host.appendChild(el);
+    el.classList.add('pr-12');
+    host.insertAdjacentHTML('beforeend', `<button type="button" onclick="chFormCopy('cf_code${i}', this)" class="absolute right-2 top-1/2 -translate-y-1/2 text-base">📋</button>`);
+    el.removeAttribute('onpaste');
+    el.addEventListener('paste', e => {
+      const txt = (e.clipboardData || window.clipboardData).getData('text');
+      if (chCodeSplit(i, txt)) e.preventDefault();
+    });
+    el.addEventListener('input', () => { if (el.value.length > 12) chCodeSplit(i, el.value); });
+  }
+}
+const _ocf5 = openChForm3;
+openChForm3 = function (id) { _ocf5(id); chCodeBoxes(); };
+            </script>
