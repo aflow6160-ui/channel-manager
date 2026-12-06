@@ -1832,3 +1832,122 @@ function chDecorate3() {
   });
 }
   </script>
+<script>
+/* Channel update 4: ব্যাক বাটন, কপি আইকন, কাউন্টডাউন, সময় বাছাই, স্ট্যাটাস সেক্টর */
+const CH4_COPY = ['gmail', 'pass', 'recPhone', 'recEmail', 'adsense', 'adsPass', 'buyerMail', 'buyerFb', 'buyerWa'];
+let chFilter = '';
+
+/* ফর্মের ঘরের তালিকা বদল */
+const _f4 = k => CHF2.flatMap(s => s[1]).find(f => f[0] === k);
+(function () {
+  const sec = CHF2.find(s => s[0] === 'Monetization & AdSense')[1];
+  _f4('adsDate')[2] = 'dt';
+  _f4('adsDate')[1] = 'AdSense Connected (Date & Time)';
+  sec.splice(sec.indexOf(_f4('adsDate')) + 1, 0, ['adsDays', 'AdSense Change After (days)', 'n']);
+  sec.splice(sec.indexOf(_f4('adsNext')), 1);
+  _f4('ownChange')[1] = '🕒 Primary Owner Change (For Buyer)';
+  _f4('ownChangeMe')[1] = '🕒 Primary Owner Change (For Me)';
+})();
+
+/* কপি */
+function chCopyText(txt, btn) {
+  const t = btn.textContent;
+  const ok = () => { btn.textContent = '✓'; setTimeout(() => { btn.textContent = t; }, 1200); };
+  const fb = () => { const a = document.createElement('textarea'); a.value = txt; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); ok(); } catch (e) { alert(txt); } a.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb();
+}
+function chFormCopy(id, btn) { chCopyText(document.getElementById(id).value, btn); }
+function chCopyKey(id, k, btn) { const c = vault.channels.find(x => x.id === id); chCopyText((c && c[k]) || '', btn); }
+
+/* তারিখ + সময় আলাদা ঘর */
+function chDtSync(k) {
+  const d = document.getElementById('cf_' + k + '_d').value, t = document.getElementById('cf_' + k + '_t').value;
+  document.getElementById('cf_' + k).value = d ? d + 'T' + (t || '00:00') : '';
+}
+
+/* কাউন্টডাউন */
+function chMs(iso) { if (!iso) return NaN; iso = String(iso); return new Date(iso.length === 10 ? iso + 'T00:00' : iso).getTime(); }
+function chFmt(ms) {
+  const left = ms - Date.now();
+  if (isNaN(left)) return '-';
+  if (left <= 0) return 'Time reached ✅';
+  const m = Math.floor(left / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
+  return d + 'd ' + h + 'h ' + (m % 60) + 'm left';
+}
+function chCdRow(label, ms) {
+  if (isNaN(ms)) return '';
+  return `<div class="flex items-start justify-between gap-2 py-1 border-t border-white/10"><span class="text-[10px] text-slate-400">⏳ ${label}</span><span class="chcd text-[11px] font-semibold text-right text-amber-400" data-t="${ms}">${chFmt(ms)}</span></div>`;
+}
+function chTick() { document.querySelectorAll('.chcd').forEach(e => { e.textContent = chFmt(Number(e.dataset.t)); }); }
+setInterval(chTick, 10000);
+
+const _chRow3 = chRow3;
+chRow3 = function (c, f) {
+  const k = f[0];
+  if (k === 'adsDays') return '';
+  let out = _chRow3(c, f);
+  if (k === 'adsDate' && c.adsDate) out += chCdRow('AdSense change in', chMs(c.adsDate) + (Number(c.adsDays) || 31) * 86400000);
+  if (k === 'ownChange' && c.ownChange) out += chCdRow('Ownership transfer (Buyer) in', chMs(c.ownChange));
+  if (k === 'ownChangeMe' && c.ownChangeMe) out += chCdRow('Ownership change (Me) in', chMs(c.ownChangeMe));
+  return out;
+};
+
+/* ফর্মে ব্যাক, কপি আইকন, সময় ঘর */
+function chFormExtras() {
+  const wrap = document.getElementById('chFormWrap'); if (!wrap) return;
+  const title = wrap.querySelector('.text-base');
+  if (title) title.insertAdjacentHTML('afterbegin', '<button type="button" onclick="closeChForm()" class="mr-2 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-semibold">← Back</button>');
+  CHF3.forEach(s => s[1].forEach(f => {
+    const k = f[0], el = document.getElementById('cf_' + k); if (!el) return;
+    if (f[2] === 'dt') {
+      let v = String((chEditing && chEditing[k]) || ''); if (v.length === 10) v += 'T00:00';
+      const p = v.split('T');
+      el.style.display = 'none'; el.value = v;
+      const box = document.createElement('div'); box.className = 'flex gap-2';
+      box.innerHTML = `<input type="date" id="cf_${k}_d" value="${p[0] || ''}" oninput="chDtSync('${k}')" class="${CH_IC}"><input type="time" id="cf_${k}_t" value="${p[1] || ''}" oninput="chDtSync('${k}')" class="${CH_IC}">`;
+      el.parentNode.insertBefore(box, el);
+    }
+    if (f[2] === 'n') { el.type = 'number'; el.min = '0'; el.placeholder = '31'; }
+    if (CH4_COPY.includes(k)) {
+      let host = el.parentNode;
+      if (!host.classList.contains('relative')) { host = document.createElement('div'); host.className = 'relative'; el.parentNode.insertBefore(host, el); host.appendChild(el); }
+      const pw = f[2] === 'p';
+      el.classList.add(pw ? 'pr-20' : 'pr-12');
+      host.insertAdjacentHTML('beforeend', `<button type="button" onclick="chFormCopy('cf_${k}', this)" class="absolute ${pw ? 'right-9' : 'right-2'} top-1/2 -translate-y-1/2 text-base">📋</button>`);
+    }
+  }));
+}
+const _ocf3 = openChForm3;
+openChForm3 = function (id) { _ocf3(id); chFormExtras(); };
+
+/* চ্যানেল পেজ: ব্যাক বাটন, স্ট্যাটাস সেক্টর, কার্ডে কপি */
+function chSetFilter(v) { chFilter = (chFilter === v) ? '' : v; renderChannels(); }
+function chExtra4() {
+  const sec = document.getElementById('sec-channels'), box = document.getElementById('channelsContainer'); if (!sec || !box) return;
+  if (!document.getElementById('chBack')) sec.insertAdjacentHTML('afterbegin', '<button type="button" id="chBack" onclick="openSection(\'dashboard\')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">← Home</button>');
+
+  const cnt = {}; vault.channels.forEach(c => { const l = chBadgeLabel(c); cnt[l] = (cnt[l] || 0) + 1; });
+  const labels = Object.keys(cnt).sort((a, b) => (a === 'Monetized' ? -1 : b === 'Monetized' ? 1 : 0));
+  const chip = (v, txt, n, good) => `<button type="button" onclick="chSetFilter('${v}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border ${chFilter === v ? (good ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-red-600 border-red-600 text-white') : (good ? 'border-emerald-500/60 text-emerald-500' : 'border-red-500/50 text-red-400')}">${txt} <span class="ml-1 px-1.5 rounded-md bg-black/20">${n}</span></button>`;
+  let row = document.getElementById('chChips');
+  if (!row) { row = document.createElement('div'); row.id = 'chChips'; row.className = 'flex gap-2 overflow-x-auto no-scrollbar pb-1'; box.parentNode.insertBefore(row, box); }
+  row.innerHTML = chip('', 'All', vault.channels.length, true) + labels.map(l => chip(l, l, cnt[l], l === 'Monetized')).join('');
+
+  Array.from(box.children).forEach(card => {
+    const m = card.innerHTML.match(/chDelete\((\d+)\)/); if (!m) return;
+    const c = vault.channels.find(x => x.id === Number(m[1])); if (!c) return;
+    card.style.display = (chFilter && chBadgeLabel(c) !== chFilter) ? 'none' : '';
+    const grid = card.querySelector('div[class*="sm:grid-cols-2"]');
+    if (grid && grid.children.length >= 3 && !grid.dataset.cp) {
+      grid.dataset.cp = '1';
+      const add = (el, k, label) => el.insertAdjacentHTML('beforeend', `<button type="button" onclick="chCopyKey(${c.id},'${k}',this)" class="ml-1.5 px-1.5 py-0.5 rounded-md bg-slate-700 text-white text-[10px]">${label}</button>`);
+      if (c.gmail) add(grid.children[0], 'gmail', '📋');
+      if (c.adsense) add(grid.children[1], 'adsense', '📋');
+      if (c.recPhone) add(grid.children[2], 'recPhone', '📋 No.');
+      if (c.recEmail) add(grid.children[2], 'recEmail', '📋 Mail');
+    }
+  });
+}
+const _rc4 = renderChannels;
+renderChannels = function () { _rc4(); chExtra4(); chTick(); };
+  </script>
