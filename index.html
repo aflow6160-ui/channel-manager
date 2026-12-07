@@ -2009,3 +2009,66 @@ openChForm3 = function (id) { _ocf5(id); chCodeBoxes(); };
 /* Channel update 7: মাস নামের বদলে সংখ্যা (1-12) */
 CH_MON.forEach((m, i) => { CH_MON[i] = String(i + 1); });
 </script>
+<script>
+/* Channel update 8: Sale Status ও AdSense Days ঘর বাদ, AdSense ৩২ দিন অটো, ডিজিটাল স্টাইল ফর্ম */
+CHF2.forEach(s => { s[1] = s[1].filter(f => f[0] !== 'saleStatus' && f[0] !== 'adsDays'); });
+
+/* AdSense = অটো ৩২ দিন + পরিবর্তনের তারিখ দেখানো */
+function chDate8(ms) {
+  const d = new Date(ms); let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return d.getDate() + ' / ' + (d.getMonth() + 1) + ' / ' + d.getFullYear() + ', ' + h + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + ap;
+}
+const _chRow8 = chRow3;
+chRow3 = function (c, f) {
+  c.adsDays = 32;
+  let out = _chRow8(c, f);
+  if (f[0] === 'adsDate' && c.adsDate) {
+    const ms = chMs(c.adsDate) + 32 * 86400000;
+    if (!isNaN(ms)) out += `<div class="flex items-start justify-between gap-2 py-1 border-t border-white/10"><span class="text-[10px] text-slate-400">📅 AdSense change date (32 days)</span><span class="text-[11px] font-semibold text-right text-emerald-400">${chDate8(ms)}</span></div>`;
+  }
+  return out;
+};
+
+/* ডিজিটাল স্টাইল */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `
+  #chFormWrap>div{background:linear-gradient(180deg,#0a0f1f,#101a36)!important;color:#e5ecff;border:1px solid rgba(129,140,248,.45);box-shadow:0 0 40px rgba(99,102,241,.3);color-scheme:dark}
+  #chFormWrap .text-base{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#fff}
+  #chFormWrap label{color:#8ea0d6!important;font-size:10px;letter-spacing:.07em;text-transform:uppercase}
+  #chFormWrap input,#chFormWrap select,#chFormWrap textarea{background:rgba(255,255,255,.06)!important;color:#e5ecff!important;border:1px solid rgba(129,140,248,.35)!important;border-radius:14px!important;transition:.15s}
+  #chFormWrap input:focus,#chFormWrap select:focus,#chFormWrap textarea:focus{outline:0;border-color:#22d3ee!important;box-shadow:0 0 0 3px rgba(34,211,238,.25),0 0 16px rgba(34,211,238,.35)}
+  #chFormWrap input[id^=cf_code]{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#67e8f9!important}
+  .ch8-sec{margin-top:16px!important;padding:7px 12px!important;border-radius:12px;background:linear-gradient(90deg,rgba(99,102,241,.4),rgba(34,211,238,.05));border-left:3px solid #22d3ee;text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+  .ch8-seg{display:flex;gap:8px}
+  .ch8-seg button{flex:1;padding:10px 0;border-radius:14px;border:1px solid rgba(129,140,248,.35);background:rgba(255,255,255,.05);color:#9fb0e0;font-weight:700;letter-spacing:.06em}
+  .ch8-seg button.on{background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;border-color:#22c55e;box-shadow:0 0 16px rgba(34,197,94,.65)}
+  .ch8-seg button.off{background:linear-gradient(90deg,#b91c1c,#ef4444);color:#fff;border-color:#ef4444;box-shadow:0 0 16px rgba(239,68,68,.6)}
+  .ch8-hint{margin-top:6px;padding:7px 10px;border-radius:10px;border:1px dashed rgba(34,211,238,.5);color:#67e8f9;font-size:11px;font-family:ui-monospace,Menlo,monospace}
+  .chcd{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em;text-shadow:0 0 10px currentColor}`;
+  document.head.appendChild(st);
+})();
+
+function chStyle8() {
+  const w = document.getElementById('chFormWrap'); if (!w) return;
+  w.querySelectorAll('div.font-bold.pt-3').forEach(d => d.classList.add('ch8-sec'));
+  w.querySelectorAll('select').forEach(sel => {
+    const vals = Array.from(sel.options).map(o => o.value).filter(Boolean);
+    const pair = vals.join() === 'On,Off' || vals.join() === 'Yes,No';
+    if (!pair || sel.dataset.seg) return;
+    sel.dataset.seg = '1'; sel.style.display = 'none';
+    const box = document.createElement('div'); box.className = 'ch8-seg';
+    const paint = () => box.querySelectorAll('button').forEach(b => { b.className = sel.value === b.dataset.v ? (b.dataset.v === 'On' || b.dataset.v === 'Yes' ? 'on' : 'off') : ''; });
+    vals.forEach(v => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = v; b.dataset.v = v;
+      b.addEventListener('click', () => { sel.value = sel.value === v ? '' : v; paint(); });
+      box.appendChild(b);
+    });
+    sel.parentNode.insertBefore(box, sel.nextSibling); paint();
+  });
+  const h = document.getElementById('cf_adsDate');
+  if (h && !document.getElementById('ch8hint')) h.parentNode.insertAdjacentHTML('beforeend', '<div id="ch8hint" class="ch8-hint">⏱ AdSense changes automatically after 32 days from this date &amp; time</div>');
+}
+const _ocf8 = openChForm3;
+openChForm3 = function (id) { _ocf8(id); chStyle8(); };
+</script>
