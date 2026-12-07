@@ -2072,3 +2072,21 @@ function chStyle8() {
 const _ocf8 = openChForm3;
 openChForm3 = function (id) { _ocf8(id); chStyle8(); };
 </script>
+<script>
+/* Channel update 9: Owner Transfer (Buyer) ও Owner Change (Me): দেওয়া সময় থেকে অটো ৭ দিনের কাউন্টডাউন */
+const _cd9 = chCdRow;
+function chEnd9(ms) {
+  const d = new Date(ms); let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return d.getDate() + ' / ' + (d.getMonth() + 1) + ' / ' + d.getFullYear() + ', ' + h + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + ap;
+}
+chCdRow = function (label, ms) {
+  if (/^Ownership (transfer \(Buyer\)|change \(Me\))/.test(label)) {
+    if (isNaN(ms)) return '';
+    const end = ms + 7 * 86400000;
+    const name = label.indexOf('Buyer') > -1 ? 'Owner Transfer to Buyer' : 'Owner Change (Me)';
+    return _cd9(name + ' (7 days)', end) +
+      `<div class="flex items-start justify-between gap-2 py-1 border-t border-white/10"><span class="text-[10px] text-slate-400">📅 7 days end at</span><span class="text-[11px] font-semibold text-right text-emerald-400">${chEnd9(end)}</span></div>`;
+  }
+  return _cd9(label, ms);
+};
+</script>
