@@ -2090,3 +2090,153 @@ chCdRow = function (label, ms) {
   return _cd9(label, ms);
 };
 </script>
+<script>
+/* Channel update 10: শুধু View Details এর নতুন ডিজাইন (একটার নিচে একটা কার্ড, সফট কালার, Show more) */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '.chcd{text-shadow:none!important;letter-spacing:0!important;font-family:ui-monospace,Menlo,monospace}';
+  document.head.appendChild(st);
+})();
+
+/* ছোট কাউন্টডাউন লেখা */
+chFmt = function (ms) {
+  const left = ms - Date.now();
+  if (isNaN(left)) return '-';
+  if (left <= 0) return 'Time reached ✅';
+  const s = Math.floor(left / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  const p = n => String(n).padStart(2, '0');
+  return d + 'd ' + p(h) + 'h ' + p(m) + 'm ' + p(x) + 's';
+};
+
+function chDfmt(v) {
+  v = String(v || ''); if (!/^\d{4}-\d{2}-\d{2}/.test(v)) return esc(v);
+  const p = v.slice(0, 10).split('-'); let s = (+p[2]) + ' / ' + (+p[1]) + ' / ' + p[0];
+  if (v.length >= 16) { let h = +v.slice(11, 13); const m = v.slice(14, 16), ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; s += ', ' + h + ':' + m + ' ' + ap; }
+  return s;
+}
+function chDms(ms) {
+  const d = new Date(ms); let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return d.getDate() + ' / ' + (d.getMonth() + 1) + ' / ' + d.getFullYear() + ', ' + h + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + ap;
+}
+function chMaskN(v) { v = String(v || ''); const i = v.indexOf('@'); return i > 0 ? v[0] + '•••••' + v.slice(i) : '••••••'; }
+function chEyeN(id, k) {
+  const c = vault.channels.find(x => x.id === id), e = document.getElementById('chv_' + id + '_' + k); if (!c || !e) return;
+  const hid = e.dataset.m === '1'; e.dataset.m = hid ? '0' : '1'; e.textContent = hid ? (c[k] || '') : chMaskN(c[k]);
+}
+function chMoreN(b) {
+  const x = b.previousElementSibling, hid = x.classList.toggle('hidden');
+  b.textContent = hid ? 'Show more (' + b.dataset.n + ') ▾' : 'Show less ▴';
+}
+
+/* সেকশন তালিকা: [key, নাম, 0=প্রথমেই দেখাবে / 1=Show more এর ভেতরে, টাইপ] */
+const SECN = [
+  ['Channel Overview', '📺', 'rose', [['url', 'Channel Link', 0], ['workStatus', 'Status', 0, 'st'], ['strikeCount', 'Strike', 0, 'k'], ['category', 'Category', 1], ['niche', 'Niche', 1], ['openedDate', 'Opening Date', 1, 'd']]],
+  ['Login & Security', '🔒', 'teal', [['gmail', 'Channel Gmail', 0, 's'], ['pass', 'Gmail Password', 0, 's'], ['tfa', '2-Step Verification', 0, 'oo'], ['recPhone', 'Recovery Number', 1, 's'], ['recEmail', 'Recovery Gmail', 1, 's'], ['auth', 'Authenticator App', 1, 'oo'], ['passkey', 'Passkey', 1, 'oo'], ['codes', 'Backup Codes', 1, 'c']]],
+  ['Monetization & AdSense', '💰', 'violet', [['monetStatus', 'Monetization Status', 0, 'ms'], ['adsConnected', 'AdSense Connected', 0, 'oo'], ['adsDate', '', 0, 'adst'], ['monetDate', 'Monetization Date', 1, 'd'], ['adsDate', 'AdSense Connected (Date & Time)', 1, 'dt'], ['adsChange', 'AdSense Change', 1, 'oo'], ['adsense', 'AdSense Gmail', 1, 's'], ['adsPass', 'AdSense Password', 1, 's'], ['pinOk', 'PIN Verified', 1, 'oo']]],
+  ['Channel Sale & Transfer', '🔁', 'emerald', [['sale', 'Channel Sale', 0, 'oo'], ['ownChange', '', 0, 'ownb'], ['ownChangeMe', '', 0, 'ownm'], ['price', 'Sale Price', 0], ['saleStart', 'Sale Start', 1, 'dt'], ['ownChange', 'Owner Transfer to Buyer (start)', 1, 'dt'], ['ownChangeMe', 'Primary Owner Change - For Me (start)', 1, 'dt'], ['buyerMail', 'Buyer Ownership Gmail', 1, 's'], ['buyerFb', 'Buyer Facebook ID / Link', 1, 's'], ['buyerWa', 'Buyer WhatsApp Number', 1, 's']]],
+  ['Browser & IP Setup', '🌐', 'amber', [['browser', 'Browser Name', 0], ['profileName', 'Profile Name / Number', 0], ['ipType', 'IP Type', 0], ['ip', 'IP / Proxy', 0, 's'], ['ipBuy', 'IP Purchase Date', 1, 'd'], ['ipExp', 'IP Expiry Date', 1, 'd']]],
+  ['Additional Notes', '📝', 'slate', [['owner', 'Gmail / SIM Owner', 0], ['notes', 'Special Notes', 0]]],
+];
+const CN = {
+  rose: ['border-rose-200 dark:border-rose-500/30', 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300'],
+  teal: ['border-teal-200 dark:border-teal-500/30', 'bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300'],
+  violet: ['border-violet-200 dark:border-violet-500/30', 'bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300'],
+  emerald: ['border-emerald-200 dark:border-emerald-500/30', 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'],
+  amber: ['border-amber-200 dark:border-amber-500/30', 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'],
+  slate: ['border-slate-200 dark:border-slate-700', 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'],
+};
+
+function chViewN(c) {
+  const id = c.id;
+  const R = (l, v) => `<div class="flex items-start justify-between gap-3 py-1.5 border-b border-slate-100 dark:border-slate-800 last:border-0"><span class="text-[11px] text-slate-500 dark:text-slate-400 shrink-0 max-w-[46%]">${l}</span><span class="text-[12px] font-semibold text-slate-800 dark:text-slate-100 text-right min-w-0 break-all">${v}</span></div>`;
+  const bt = (on, t) => `<button type="button" onclick="${on}" class="ml-1 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-[11px] align-middle">${t}</button>`;
+  const chip = v => `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${v === 'On' || v === 'Yes' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}">${esc(v)}</span>`;
+  const tm = ms => `<span class="chcd inline-block px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 text-[11px] font-semibold" data-t="${ms}">${chFmt(ms)}</span>`;
+  const WS = { 'Running Working': 'emerald', 'Not Working': 'red', 'Hold / Pause': 'amber', 'Ready for Sale': 'sky', 'Sold': 'violet', 'Zero Views': 'slate' };
+  const bd = (txt, col) => `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-${col}-100 text-${col}-700 dark:bg-${col}-500/20 dark:text-${col}-300">${esc(txt)}</span>`;
+
+  const row = f => {
+    const k = f[0], t = f[3], v = c[k];
+    if (t === 'k') {
+      const n = Number(c.strikeCount) || 0;
+      if (!n) return R(f[1], 'No Strike');
+      return R(f[1], n + ' Strike' + (n > 1 ? 's' : '')) + Array.from({ length: n }, (_, i) => {
+        const l = chLeft(c, i);
+        const txt = l === null ? '-' : (l <= 0 ? 'Lifted' : l + ' days left');
+        const cls = l === null ? '' : (l <= 0 ? 'text-emerald-500' : (l <= 7 ? 'text-amber-500' : 'text-red-500'));
+        return R('<span class="pl-3">↳ Strike ' + (i + 1) + '</span>', `<span class="${cls}">${txt}</span>`);
+      }).join('');
+    }
+    if (t === 'c') {
+      const codes = c.codes || []; if (!codes.length) return '';
+      return `<div class="py-1.5"><div class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">Backup Codes</div><div class="grid grid-cols-2 gap-1.5">${codes.map((x, i) => `<div class="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[11px]"><span><span class="text-slate-400 mr-1">${i + 1}</span>${esc(x)}</span><button type="button" onclick="chCopy3(this, ${id}, 'codes', ${i})" class="px-1.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-[10px]">Copy</button></div>`).join('')}</div></div>`;
+    }
+    if (t === 'adst') {
+      const ms = chMs(c.adsDate) + 32 * 86400000; if (!c.adsDate || isNaN(ms)) return '';
+      return R('⏳ AdSense change in', tm(ms)) + R('📅 Change date (32 days)', chDms(ms));
+    }
+    if (t === 'ownb' || t === 'ownm') {
+      const ms = chMs(v) + 7 * 86400000; if (!v || isNaN(ms)) return '';
+      return R(t === 'ownb' ? '⏳ Owner transfer to buyer (7 days)' : '⏳ Owner change - me (7 days)', tm(ms)) + R('📅 7 days end at', chDms(ms));
+    }
+    if (!v) return '';
+    if (t === 's') return R(f[1], `<span id="chv_${id}_${k}" data-m="1">${esc(chMaskN(v))}</span>${bt(`chEyeN(${id},'${k}')`, '👁')}${bt(`chCopyKey(${id},'${k}',this)`, '📋')}`);
+    if (t === 'oo') return R(f[1], chip(v));
+    if (t === 'st') return R(f[1], bd(v, WS[v] || 'slate'));
+    if (t === 'ms') return R(f[1], bd(v, v === 'Monetized' ? 'emerald' : v === 'In Review' ? 'amber' : v === 'Non-Monetized' ? 'slate' : 'red'));
+    if (t === 'd' || t === 'dt') return R(f[1], chDfmt(v));
+    return R(f[1], esc(v));
+  };
+
+  return SECN.map(s => {
+    const pr = s[3].filter(f => !f[2]).map(row).join(''), ex = s[3].filter(f => f[2]).map(row).join('');
+    if (!pr && !ex) return '';
+    const n = s[3].filter(f => f[2] && row(f)).length, col = CN[s[2]];
+    return `<div class="rounded-2xl overflow-hidden border ${col[0]} bg-white dark:bg-slate-900 shadow-sm">
+      <div class="flex items-center gap-2 px-3 py-2 font-bold text-[12px] ${col[1]}"><span>${s[1]}</span>${s[0]}</div>
+      <div class="px-3 pb-2">${pr}${ex ? `<div class="hidden">${ex}</div><button type="button" data-n="${n}" onclick="chMoreN(this)" class="w-full mt-1 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-300">Show more (${n}) ▾</button>` : ''}</div></div>`;
+  }).join('');
+}
+
+/* কার্ডের ভেতর: শুধু View Details বদলেছে */
+chDecorate3 = function () {
+  const box = document.getElementById('channelsContainer'); if (!box) return;
+  Array.from(box.children).forEach(card => {
+    const m = card.innerHTML.match(/deleteItem\('channels',\s*(\d+)\)/); if (!m) return;
+    const id = Number(m[1]), c = vault.channels.find(x => x.id === id); if (!c) return;
+    const open = chOpen.has(id);
+
+    const header = card.children[0];
+    const rest = Array.from(card.children).slice(1);
+    const badge = header.querySelector('span.rounded-full'); if (badge) badge.textContent = chBadgeLabel(c);
+    const del = header.querySelector('button.text-red-500'); if (del) { del.textContent = 'Delete'; del.setAttribute('onclick', 'chDelete(' + id + ')'); }
+    header.classList.add('flex-1', 'min-w-0');
+    if (header.children[1]) header.children[1].className = 'flex flex-col items-end gap-1';
+    if (header.children[0]) header.children[0].insertAdjacentHTML('beforeend', `<div class="text-[10px] text-slate-400 mt-0.5">${open ? '▴ Hide details' : '▾ Tap for details'}</div>`);
+
+    const top = document.createElement('div');
+    top.className = 'flex items-center gap-3 cursor-pointer';
+    top.innerHTML = c.logo
+      ? `<img src="${c.logo}" alt="logo" class="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />`
+      : `<div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg shrink-0">📺</div>`;
+    card.insertBefore(top, header);
+    top.appendChild(header);
+    top.addEventListener('click', e => { if (e.target.closest('button')) return; chToggle(id); });
+
+    const body = document.createElement('div');
+    body.className = 'space-y-2' + (open ? '' : ' hidden');
+    body.innerHTML = `<div class="flex items-center gap-2 text-[11px]">
+        <label class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 font-semibold cursor-pointer">Upload Logo
+          <input type="file" accept="image/*" class="hidden" onchange="chUploadLogo(${id}, this)" /></label>
+        ${c.logo ? `<button type="button" onclick="chSetLogo(${id}, '')" class="text-red-500 font-semibold">Remove</button>` : ''}
+      </div>`;
+    rest.forEach(n => { n.style.display = 'none'; body.appendChild(n); });
+    const det = document.createElement('div');
+    det.className = 'space-y-3';
+    det.innerHTML = chViewN(c);
+    body.appendChild(det);
+    body.insertAdjacentHTML('beforeend', `<button type="button" onclick="openChForm3(${id})" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-semibold">✏️ Edit Details</button>`);
+    card.appendChild(body);
+  });
+};
+                                        </script>
