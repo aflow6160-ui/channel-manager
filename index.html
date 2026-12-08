@@ -2729,3 +2729,57 @@ renderDashboard = function () { _rd12(); ch12Stats(); ch12Tick(); };
 ch12Mount();
 setInterval(ch12Tick, 30000);
   </script>
+<script>
+/* ===== AdSense Overview (Home) ===== */
+function adsOvCounts() {
+  const norm = v => String(v || '').trim().toLowerCase();
+  const map = {};
+  (vault.channels || []).forEach(c => {
+    const k = norm(c.adsense);
+    if (!k) return;
+    map[k] = (map[k] || 0) + 1;
+  });
+  let multi = 0, single = 0;
+  Object.keys(map).forEach(k => { if (map[k] >= 2) multi++; else single++; });
+  return { multi: multi, single: single, personal: 0 };
+}
+
+function adsOvRender() {
+  try {
+    if (typeof vault === 'undefined' || !vault || !vault.channels) return;
+    const stats = document.getElementById('dashboardStats');
+    if (!stats) return;
+
+    let sec = document.getElementById('adsOverviewSec');
+    if (!sec) {
+      sec = document.createElement('div');
+      sec.id = 'adsOverviewSec';
+      sec.className = 'space-y-2.5';
+      stats.insertAdjacentElement('afterend', sec);
+    }
+
+    const n = adsOvCounts();
+    const cards = [
+      ['🌐', 'Multi-Channel AdSense', n.multi, '#6366f1', '#22d3ee'],
+      ['📺', 'Single-Channel AdSense', n.single, '#10b981', '#84cc16'],
+      ['💳', 'Personal Payout AdSense', n.personal, '#f59e0b', '#ef4444']
+    ];
+
+    sec.innerHTML =
+      '<h3 class="text-sm font-bold">AdSense Overview</h3>' +
+      '<div class="grid grid-cols-3 gap-2.5">' +
+      cards.map(function (c) {
+        return '<div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center gap-1.5" style="box-shadow:0 6px 18px ' + c[3] + '22">' +
+          '<div style="width:42px;height:42px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(135deg,' + c[3] + ',' + c[4] + ');box-shadow:0 4px 12px ' + c[3] + '66">' + c[0] + '</div>' +
+          '<div class="text-[10px] leading-tight font-semibold text-slate-500 dark:text-slate-400" style="min-height:24px">' + c[1] + '</div>' +
+          '<div class="text-2xl font-extrabold" style="color:' + c[3] + '">' + c[2] + '</div>' +
+          '</div>';
+      }).join('') +
+      '</div>';
+  } catch (e) { console.error('AdSense Overview error:', e); }
+}
+
+const _rdAdsOv = renderDashboard;
+renderDashboard = function () { _rdAdsOv(); adsOvRender(); };
+adsOvRender();
+</script>
