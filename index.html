@@ -2240,3 +2240,206 @@ chDecorate3 = function () {
   });
 };
                                         </script>
+
+<script>
+/* Channel Details: Separate Screen View
+   UI only — no database or existing channel logic changes.
+*/
+(function () {
+  let chSelectedDetailId = null;
+  let chSavedListScrollY = 0;
+
+  const chOriginalRenderChannels = renderChannels;
+
+  function chGetListElements() {
+    const sec = document.getElementById('sec-channels');
+    const box = document.getElementById('channelsContainer');
+
+    if (!sec || !box) return null;
+
+    return {
+      sec,
+      header: sec.querySelector(':scope > div.flex'),
+      chips: document.getElementById('chChips'),
+      box
+    };
+  }
+
+  function chShowListElements(show) {
+    const els = chGetListElements();
+    if (!els) return;
+
+    [els.header, els.chips, els.box].forEach(el => {
+      if (el) el.classList.toggle('hidden', !show);
+    });
+  }
+
+  function chEnsureDetailView() {
+    let view = document.getElementById('chDedicatedDetailView');
+
+    if (!view) {
+      view = document.createElement('div');
+      view.id = 'chDedicatedDetailView';
+      view.className = 'hidden w-full space-y-4';
+      const els = chGetListElements();
+      if (els) els.sec.appendChild(view);
+    }
+
+    return view;
+  }
+
+  function chRenderDedicatedDetail() {
+    const view = chEnsureDetailView();
+    const c = vault.channels.find(
+      x => x.id === chSelectedDetailId
+    );
+
+    if (!c) {
+      chBackToChannelList();
+      return;
+    }
+
+    chShowListElements(false);
+    view.classList.remove('hidden');
+
+    const logo = c.logo
+      ? `<img src="${c.logo}" alt="Channel logo"
+           class="w-16 h-16 rounded-2xl object-cover border border-slate-200 dark:border-slate-700">`
+      : `<div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800
+           flex items-center justify-center text-2xl">📺</div>`;
+
+    view.innerHTML = `
+      <div class="flex items-center gap-3">
+        <button type="button"
+          onclick="chBackToChannelList()"
+          class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-900
+                 dark:bg-slate-700 text-white text-sm font-bold
+                 shadow-sm active:scale-95 transition">
+          ← Back
+        </button>
+        <div class="min-w-0">
+          <div class="text-xs text-slate-500 dark:text-slate-400">
+            Channel Details
+          </div>
+          <div class="text-sm font-bold truncate">
+            ${esc(c.name || 'Unnamed Channel')}
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl
+                  border border-slate-200 dark:border-slate-800
+                  shadow-sm p-4 space-y-4">
+
+        <div class="flex items-center gap-3 min-w-0">
+          ${logo}
+          <div class="flex-1 min-w-0">
+            <div class="text-base font-bold break-words">
+              ${esc(c.name || 'Unnamed Channel')}
+            </div>
+            <div class="text-xs text-slate-500 mt-1">
+              ${esc(c.niche || 'General')}
+            </div>
+            <div class="mt-2">
+              <span class="inline-block px-3 py-1 rounded-full
+                bg-emerald-100 text-emerald-700
+                dark:bg-emerald-500/20 dark:text-emerald-300
+                text-xs font-bold">
+                ${esc(chBadgeLabel(c))}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-3 py-2 rounded-xl bg-slate-100
+                        dark:bg-slate-800 text-xs font-semibold
+                        cursor-pointer">
+            🖼️ Upload Logo
+            <input type="file" accept="image/*"
+              class="hidden"
+              onchange="chUploadLogo(${c.id}, this)">
+          </label>
+
+          ${c.logo ? `
+            <button type="button"
+              onclick="chSetLogo(${c.id}, '')"
+              class="px-3 py-2 rounded-xl bg-red-50
+                     dark:bg-red-500/10 text-red-600
+                     dark:text-red-400 text-xs font-semibold">
+              Remove Logo
+            </button>` : ''}
+        </div>
+
+        <div class="space-y-3">
+          ${chViewN(c)}
+        </div>
+
+        <div class="pt-2 border-t border-slate-200
+                    dark:border-slate-700">
+          <button type="button"
+            onclick="openChForm3(${c.id})"
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl
+                   bg-slate-900 dark:bg-slate-700
+                   text-white text-sm font-bold
+                   active:scale-95 transition">
+            ✏️ Edit Details
+          </button>
+        </div>
+      </div>
+
+      <button type="button"
+        onclick="chBackToChannelList()"
+        class="w-full py-3 rounded-xl border
+               border-slate-200 dark:border-slate-700
+               bg-white dark:bg-slate-900
+               text-sm font-semibold">
+        ← Back to Channel List
+      </button>
+    `;
+
+    if (typeof chTick === 'function') chTick();
+  }
+
+  /* Existing card click now opens a separate Details Screen */
+  chToggle = function (id) {
+    chSavedListScrollY = window.scrollY || 0;
+    chSelectedDetailId = id;
+    renderChannels();
+  };
+
+  /* Keep the existing list renderer unchanged */
+  renderChannels = function () {
+    if (chSelectedDetailId !== null) {
+      chRenderDedicatedDetail();
+      return;
+    }
+
+    const view = document.getElementById('chDedicatedDetailView');
+    if (view) view.classList.add('hidden');
+
+    chShowListElements(true);
+    chOriginalRenderChannels();
+  };
+
+  /* Back without rebuilding the list:
+     preserves search, filters, card state and scroll position. */
+  window.chBackToChannelList = function () {
+    chSelectedDetailId = null;
+
+    const view = document.getElementById('chDedicatedDetailView');
+    if (view) view.classList.add('hidden');
+
+    chShowListElements(true);
+
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: chSavedListScrollY,
+        behavior: 'instant'
+      });
+    });
+  };
+
+})();
+</script>
+
