@@ -2848,3 +2848,76 @@ ch12Stats = function () {
 };
 try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   </script>
+<script>
+/* ===== Channel Page: Compact Summary Cards ===== */
+(function () {
+  function ico(g1, g2, inner, badge) {
+    return '<div style="position:relative;width:34px;height:34px;border-radius:9999px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,' + g1 + ',' + g2 + ');box-shadow:0 3px 10px ' + g1 + '66;color:#fff;font-weight:800;font-size:16px;line-height:1">' + inner +
+      (badge ? '<span style="position:absolute;right:-3px;top:-3px;width:15px;height:15px;border-radius:9999px;background:' + badge[0] + ';border:2px solid #0f172a;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:900;color:#fff">' + badge[1] + '</span>' : '') +
+      '</div>';
+  }
+
+  function chSumCounts() {
+    const L = vault.channels || [];
+    const lab = L.map(chBadgeLabel);
+    const cnt = n => lab.filter(x => x === n).length;
+    const pad = n => String(n).padStart(2, '0');
+    return {
+      total: pad(L.length),
+      mon: pad(cnt('Monetized')),
+      demon: pad(cnt('Demonetized')),
+      reused: pad(cnt('Reused Content'))
+    };
+  }
+
+  function chSumRender() {
+    try {
+      if (typeof vault === 'undefined' || !vault || !vault.channels) return;
+      const sec = document.getElementById('sec-channels');
+      if (!sec) return;
+
+      let box = document.getElementById('chSummaryCards');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'chSummaryCards';
+        box.className = 'grid grid-cols-4 gap-1.5';
+        const header = sec.querySelector(':scope > div.flex');
+        const list = document.getElementById('channelsContainer');
+        if (header) header.insertAdjacentElement('afterend', box);
+        else if (list) list.parentNode.insertBefore(box, list);
+        else return;
+      }
+
+      const n = chSumCounts();
+      const cards = [
+        ['Total Channels', n.total, '#6366f1', ico('#6366f1', '#22d3ee', '📺', null)],
+        ['Monetized', n.mon, '#10b981', ico('#10b981', '#84cc16', '$', ['#22c55e', '✓'])],
+        ['Demonetized', n.demon, '#ef4444', ico('#ef4444', '#f97316', '$', ['#dc2626', '✕'])],
+        ['Reused Content', n.reused, '#f59e0b', ico('#f59e0b', '#ef4444', '♻️', null)]
+      ];
+
+      box.innerHTML = cards.map(function (c) {
+        return '<div class="bg-white dark:bg-slate-900 rounded-2xl px-1.5 py-2 border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center gap-1" style="box-shadow:0 4px 12px ' + c[2] + '22">' +
+          c[3] +
+          '<div class="text-[9.5px] leading-tight font-semibold text-slate-500 dark:text-slate-400" style="min-height:22px;display:flex;align-items:center">' + c[0] + '</div>' +
+          '<div class="text-lg font-extrabold leading-none" style="color:' + c[2] + '">' + c[1] + '</div>' +
+          '</div>';
+      }).join('');
+
+      const view = document.getElementById('chDedicatedDetailView');
+      const inDetail = view && !view.classList.contains('hidden');
+      box.classList.toggle('hidden', !!inDetail);
+    } catch (e) { console.error('Channel summary error:', e); }
+  }
+
+  const _rcSum = renderChannels;
+  renderChannels = function () { _rcSum(); chSumRender(); };
+
+  if (typeof window.chBackToChannelList === 'function') {
+    const _backSum = window.chBackToChannelList;
+    window.chBackToChannelList = function () { _backSum.apply(this, arguments); chSumRender(); };
+  }
+
+  chSumRender();
+})();
+</script>
