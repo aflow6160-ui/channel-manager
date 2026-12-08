@@ -2442,3 +2442,104 @@ chDecorate3 = function () {
 
 })();
 </script>
+<script>
+/* Channel update 11: শুধু ৬টি UI পরিবর্তন (Header, Search, Pills, Card ছবি/নাম/ক্যাটাগরি, Badge, ⋮ মেনু + Delete নিশ্চিতকরণ) */
+(function () {
+  const st = document.createElement('style');
+  const mag = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E\")";
+  st.textContent = `
+  /* 1. Header: ছোট ও সুন্দর */
+  header.sticky{padding:6px 10px!important;background:linear-gradient(90deg,#ffffff,#eef2ff)!important;border-bottom:1px solid #e0e7ff!important;box-shadow:0 2px 12px rgba(99,102,241,.10)}
+  html.dark header.sticky{background:linear-gradient(90deg,#0b1220,#111c36)!important;border-bottom:1px solid rgba(99,102,241,.35)!important}
+  header.sticky img{width:34px!important;height:34px!important;border-radius:12px!important}
+  header.sticky h1{font-size:14px!important;line-height:1.15}
+  header.sticky p#headerUserMeta{font-size:10px!important}
+  header.sticky button{padding:5px 11px!important;border-radius:9999px!important;font-size:11px!important;font-weight:700!important}
+  /* 2. Search bar */
+  #channelFilterInput{flex:1 1 auto;min-width:0;width:100%;padding:10px 14px 10px 40px!important;border-radius:9999px!important;border:1px solid #e2e8f0!important;background:#fff ${mag} no-repeat 14px center/16px!important;font-size:13px!important;box-shadow:0 1px 4px rgba(15,23,42,.06);transition:.15s}
+  #channelFilterInput:focus{outline:0;border-color:#ef4444!important;box-shadow:0 0 0 3px rgba(239,68,68,.18)}
+  html.dark #channelFilterInput{background-color:#0f172a!important;border-color:#334155!important;color:#e2e8f0}
+  /* 3. Filter pills */
+  #chChips{gap:8px!important;padding:2px 2px 6px}
+  #chChips button{border-radius:9999px!important;padding:8px 14px!important;font-size:12px!important;font-weight:700!important;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;box-shadow:0 1px 3px rgba(15,23,42,.10)}
+  #chChips button:not(.bg-emerald-600):not(.bg-red-600){background:#fff}
+  html.dark #chChips button:not(.bg-emerald-600):not(.bg-red-600){background:rgba(255,255,255,.04)}
+  #chChips button span{min-width:20px;text-align:center;border-radius:9999px!important;padding:1px 7px!important;font-size:11px;background:rgba(15,23,42,.12)!important}
+  /* 4. Card: ছবি বড়, নাম ও ক্যাটাগরি */
+  #channelsContainer>div>.cursor-pointer>:first-child{width:64px!important;height:64px!important;border-radius:18px!important;font-size:28px}
+  #channelsContainer>div>.cursor-pointer>.flex-1>div:first-child>div:first-child{font-size:16px!important;font-weight:700!important;line-height:1.25;word-break:break-word}
+  #channelsContainer>div>.cursor-pointer>.flex-1>div:first-child>div:nth-child(2){margin-top:4px}
+  .ch11-cat{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:9999px;background:#f1f5f9;color:#475569;font-size:11px;font-weight:600}
+  html.dark .ch11-cat{background:rgba(255,255,255,.08);color:#cbd5e1}
+  /* 5. Status badge */
+  .ch11-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:9999px;font-size:11px;font-weight:700;border:1px solid transparent;text-align:right;max-width:150px}
+  .ch11-badge i{font-style:normal}
+  .ch11-ok{background:#dcfce7;color:#15803d;border-color:#86efac}
+  .ch11-bad{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+  .ch11-wait{background:#fef3c7;color:#b45309;border-color:#fcd34d}
+  .ch11-neutral{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+  html.dark .ch11-ok{background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.45)}
+  html.dark .ch11-bad{background:rgba(239,68,68,.15);color:#f87171;border-color:rgba(239,68,68,.45)}
+  html.dark .ch11-wait{background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.45)}
+  html.dark .ch11-neutral{background:rgba(148,163,184,.15);color:#cbd5e1;border-color:rgba(148,163,184,.35)}
+  /* 6. তিন-ডট বাটন */
+  .ch11-dots{width:32px;height:32px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;background:#f1f5f9;color:#475569;border:0}
+  html.dark .ch11-dots{background:rgba(255,255,255,.08);color:#cbd5e1}`;
+  document.head.appendChild(st);
+})();
+
+/* কার্ডের ছোট সাজসজ্জা: ক্যাটাগরি, Badge, ⋮ বাটন */
+function chUi11() {
+  const sp = document.getElementById('channelFilterInput');
+  if (sp && sp.parentElement) sp.parentElement.style.width = '100%';
+  const box = document.getElementById('channelsContainer'); if (!box) return;
+  Array.from(box.children).forEach(card => {
+    const top = card.children[0]; if (!top || top.dataset.u11) return;
+    const del = top.querySelector('button[onclick^="chDelete("]'); if (!del) return;
+    const id = Number((del.getAttribute('onclick').match(/\d+/) || [])[0]);
+    const c = vault.channels.find(x => x.id === id); if (!c) return;
+    top.dataset.u11 = '1';
+    const hd = top.children[1], info = hd && hd.children[0], right = hd && hd.children[1];
+    if (info && info.children[1]) info.children[1].innerHTML = '<span class="ch11-cat">📁 ' + esc(c.category || c.niche || 'General') + '</span>';
+    const badge = right && right.querySelector('span.rounded-full');
+    if (badge) {
+      const t = badge.textContent.trim();
+      const k = t === 'Monetized' ? ['ok', '✔'] : t === 'In Review' ? ['wait', '⏳'] : (t === 'Non-Monetized' || t === 'New' || t === 'Growing' || t === 'Sold') ? ['neutral', '●'] : ['bad', '⚠'];
+      badge.className = 'ch11-badge ch11-' + k[0];
+      badge.innerHTML = '<i>' + k[1] + '</i>' + esc(t);
+    }
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ch11-dots'; b.setAttribute('aria-label', 'More'); b.textContent = '⋮';
+    b.setAttribute('onclick', 'ch11Menu(event,' + id + ')');
+    del.replaceWith(b);
+  });
+}
+const _rc11 = renderChannels;
+renderChannels = function () { _rc11(); chUi11(); };
+
+/* ⋮ মেনু + Delete নিশ্চিতকরণ (এরপর আগের মতোই PIN চাইবে) */
+function ch11Close() { const m = document.getElementById('ch11menu'); if (m) m.remove(); }
+function ch11Menu(e, id) {
+  e.stopPropagation(); ch11Close();
+  const r = e.currentTarget.getBoundingClientRect();
+  const m = document.createElement('div'); m.id = 'ch11menu';
+  m.style.cssText = 'position:fixed;z-index:70;top:' + Math.min(r.bottom + 4, innerHeight - 60) + 'px;right:' + Math.max(8, innerWidth - r.right) + 'px';
+  m.innerHTML = `<button type="button" onclick="ch11Ask(${id})" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 shadow-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-red-600">🗑 Delete</button>`;
+  document.body.appendChild(m);
+  setTimeout(() => document.addEventListener('click', ch11Close, { once: true }), 0);
+}
+function ch11AskClose() { const w = document.getElementById('ch11ask'); if (w) w.remove(); }
+function ch11Ask(id) {
+  ch11Close(); ch11AskClose();
+  const c = vault.channels.find(x => x.id === id); if (!c) return;
+  const w = document.createElement('div'); w.id = 'ch11ask';
+  w.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+  w.innerHTML = `<div class="w-full max-w-xs bg-white dark:bg-slate-900 rounded-2xl p-4 text-center space-y-3">
+    <div class="text-2xl">🗑</div><div class="font-bold">Delete this channel?</div>
+    <div class="text-xs text-slate-500 dark:text-slate-400 break-words">“${esc(c.name)}” will be permanently removed.</div>
+    <div class="flex gap-2"><button type="button" onclick="ch11AskClose()" class="flex-1 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-semibold text-sm">Cancel</button>
+    <button type="button" onclick="ch11Do(${id})" class="flex-1 py-2 rounded-xl bg-red-600 text-white font-semibold text-sm">Delete</button></div></div>`;
+  document.body.appendChild(w);
+}
+function ch11Do(id) { ch11AskClose(); chDelete(id); }
+</script>
