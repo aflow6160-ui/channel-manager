@@ -2543,3 +2543,189 @@ function ch11Ask(id) {
 }
 function ch11Do(id) { ch11AskClose(); chDelete(id); }
 </script>
+  <script>
+/* Channel update 12: (১) Add/Edit ফর্মের ৫টি UI পরিবর্তন (২) হোম Statistics ৬টি (৩) Notification Bell + তালিকা */
+
+/* ===== (১) ফর্ম UI ===== */
+(function () {
+  const chev = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")";
+  const st = document.createElement('style');
+  st.textContent = `
+  /* 1. ঘর কম্প্যাক্ট */
+  #chFormWrap input:not([type=checkbox]),#chFormWrap select{height:40px!important;padding-top:0!important;padding-bottom:0!important;padding-left:12px!important;font-size:13px!important;border-radius:12px!important}
+  #chFormWrap textarea{padding:8px 12px!important;font-size:13px!important;border-radius:12px!important}
+  /* 2. লেবেল পরিষ্কার */
+  #chFormWrap label{letter-spacing:.02em!important;font-size:10.5px!important;font-weight:600;margin-bottom:3px!important}
+  /* 5. তালিকা, তারিখ, সময়, On/Off একই ধাঁচ */
+  #chFormWrap select{-webkit-appearance:none;appearance:none;padding-right:30px!important;background-image:${chev}!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:14px!important}
+  #chFormWrap input[type=time],#chFormWrap input[type=date]{min-width:0}
+  .ch8-seg button{height:40px!important;padding:0!important;border-radius:12px!important;font-size:13px!important}
+  /* 3. Save / Cancel */
+  #chFormWrap .pt-4{position:sticky;bottom:-16px;margin:0 -16px -16px;padding:14px 16px 16px!important;background:linear-gradient(180deg,rgba(16,26,54,0),#101a36 38%);display:grid!important;grid-template-columns:1.4fr 1fr;gap:10px}
+  #chFormWrap .pt-4 button{height:44px;border-radius:14px;font-weight:700;font-size:14px;letter-spacing:.02em}
+  #chFormWrap .pt-4 button[onclick^="saveChForm3"]{background:linear-gradient(90deg,#dc2626,#f43f5e)!important;color:#fff;box-shadow:0 6px 18px rgba(244,63,94,.35)}
+  #chFormWrap .pt-4 button[onclick="closeChForm()"]{background:transparent!important;border:1px solid rgba(148,163,184,.45);color:#cbd5e1}
+  #ch12codeEye{margin:2px 0 6px;padding:5px 12px;border-radius:9999px;border:1px solid rgba(129,140,248,.45);background:rgba(255,255,255,.06);color:#c7d2fe;font-size:11px;font-weight:700}`;
+  document.head.appendChild(st);
+})();
+
+/* 4. Backup Codes ডিফল্ট Hidden (এক বাটনে সব দেখা/ঢাকা), Copy বাটন আগের মতো */
+function ch12CodeEye(btn) {
+  const first = document.getElementById('cf_code0'); if (!first) return;
+  const hide = first.type === 'text';
+  for (let i = 0; i < 10; i++) { const e = document.getElementById('cf_code' + i); if (e) e.type = hide ? 'password' : 'text'; }
+  btn.textContent = hide ? '👁 Show codes' : '🙈 Hide codes';
+}
+function ch12Form() {
+  const first = document.getElementById('cf_code0'); if (!first) return;
+  for (let i = 0; i < 10; i++) { const e = document.getElementById('cf_code' + i); if (e) { e.type = 'password'; e.setAttribute('autocomplete', 'off'); } }
+  if (document.getElementById('ch12codeEye')) return;
+  const grid = first.closest('.grid'); if (!grid) return;
+  grid.insertAdjacentHTML('beforebegin', '<button type="button" id="ch12codeEye" onclick="ch12CodeEye(this)">👁 Show codes</button>');
+}
+const _ocf12 = openChForm3;
+openChForm3 = function (id) { _ocf12(id); ch12Form(); };
+
+/* ===== (২) হোম Statistics: ২ কলামে ৬টি ===== */
+function ch12Stats() {
+  const box = document.getElementById('dashboardStats'); if (!box) return;
+  const L = vault.channels, lab = L.map(chBadgeLabel), cnt = n => lab.filter(x => x === n).length;
+  const strikes = L.reduce((s, c) => s + (Number(c.strikeCount) || 0), 0);
+  const cards = [
+    ['Total Channels', L.length, 'text-slate-800 dark:text-white'],
+    ['Monetized', cnt('Monetized'), 'text-emerald-500'],
+    ['Demonetized', cnt('Demonetized'), 'text-red-500'],
+    ['Repetitious Content', cnt('Repetitious Content'), 'text-amber-500'],
+    ['Reused Content', cnt('Reused Content'), 'text-orange-500'],
+    ['Total Copyright Strike', strikes, 'text-rose-500'],
+  ];
+  box.className = 'grid grid-cols-2 gap-2.5';
+  box.innerHTML = cards.map(([l, v, c]) => `<div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800"><div class="text-[11px] text-slate-500 dark:text-slate-400">${l}</div><div class="text-xl font-bold mt-0.5 ${c}">${v}</div></div>`).join('');
+}
+
+/* ===== (৩) Notification ===== */
+const DAY12 = 86400000, HR12 = 3600000;
+let ch12F = 'all';
+
+function ch12Dt(ms) {
+  const o = { timeZone: 'Asia/Dhaka' }, d = new Date(ms);
+  return d.toLocaleDateString('en-GB', { ...o, day: 'numeric', month: 'numeric', year: 'numeric' }).replace(/\//g, ' / ') + ', ' + d.toLocaleTimeString('en-US', { ...o, hour: 'numeric', minute: '2-digit' });
+}
+
+/* চ্যানেলের ডাটা থেকে রিমাইন্ডারের সময়সূচি */
+function ch12Events(c) {
+  const out = [], dl = x => x + (x > 1 ? ' days' : ' day') + ' left';
+  const ads = chMs(c.adsDate) + 32 * DAY12;
+  if (c.adsDate && !isNaN(ads)) out.push({ type: 'ads', ev: ads, title: 'AdSense change reminder',
+    slots: [5, 4, 3, 2, 1].map(d => [d * DAY12, dl(d)]).concat([[0, 'due now']]),
+    msg: l => 'AdSense change on ' + ch12Dt(ads) + ' — ' + l + '.' });
+  [['ownChange', 'ownb', 'Owner transfer to Buyer'], ['ownChangeMe', 'ownm', 'Primary owner change (For Me)']].forEach(([k, t, n]) => {
+    const ms = chMs(c[k]) + 7 * DAY12;
+    if (c[k] && !isNaN(ms)) out.push({ type: t, ev: ms, title: 'Owner transfer reminder',
+      slots: [[DAY12, '24 hours left'], [3 * HR12, '3 hours left'], [2 * HR12, '2 hours left'], [HR12, '1 hour left']],
+      msg: l => n + ' on ' + ch12Dt(ms) + ' — ' + l + '.' });
+  });
+  const n = Number(c.strikeCount) || 0;
+  for (let i = 0; i < n; i++) {
+    const d = (c.strikeDays || [])[i], s = (c.strikeSet || [])[i];
+    if (d === undefined || d === '' || !s) continue;
+    const ms = chMs(s) + Number(d) * DAY12; if (isNaN(ms)) continue;
+    out.push({ type: 'strike' + i, ev: ms, title: 'Copyright strike reminder',
+      slots: [3, 2, 1].map(x => [x * DAY12, dl(x)]),
+      msg: l => 'Strike ' + (i + 1) + ' will be lifted on ' + ch12Dt(ms) + ' — ' + l + '.' });
+  }
+  return out;
+}
+
+/* নতুন নোটিফিকেশন তৈরি, পুরোনো তারিখের গুলো বাতিল, ১ মাসের পুরোনো মুছে ফেলা */
+function ch12Scan() {
+  if (!vault.notifs) vault.notifs = [];
+  const now = Date.now(), valid = new Set(); let chg = false;
+  vault.channels.forEach(c => ch12Events(c).forEach(e => {
+    valid.add(e.type + '|' + c.id + '|' + e.ev);
+    e.slots.forEach(([off, l]) => {
+      const trig = e.ev - off, id = e.type + '|' + c.id + '|' + e.ev + '|' + off;
+      if (now >= trig && now < e.ev + (off === 0 ? DAY12 : 0) && now - trig < 30 * DAY12 && !vault.notifs.some(n => n.id === id)) {
+        vault.notifs.push({ id, chId: c.id, chName: c.name, type: e.type, title: e.title, msg: e.msg(l), at: trig, read: false });
+        chg = true;
+      }
+    });
+  }));
+  const len = vault.notifs.length;
+  vault.notifs = vault.notifs.filter(n => {
+    if (now - n.at > 30 * DAY12) return false;
+    const c = vault.channels.find(x => x.id === n.chId);
+    if (!c) return true;
+    const p = n.id.split('|');
+    return valid.has(p[0] + '|' + p[1] + '|' + p[2]);
+  });
+  if (vault.notifs.length !== len) chg = true;
+  vault.notifs.forEach(n => { const c = vault.channels.find(x => x.id === n.chId); if (c && n.chName !== c.name) { n.chName = c.name; chg = true; } });
+  return chg;
+}
+
+function ch12Cat(n, now) { const a = now - n.at; return a < DAY12 ? 'today' : a < 7 * DAY12 ? 'week' : 'month'; }
+function ch12Counts() {
+  const now = Date.now(), L = vault.notifs || [];
+  return { all: L.length, today: L.filter(n => ch12Cat(n, now) === 'today').length, week: L.filter(n => ch12Cat(n, now) === 'week').length, month: L.filter(n => ch12Cat(n, now) === 'month').length, unread: L.filter(n => !n.read).length, read: L.filter(n => n.read).length };
+}
+function ch12Badge() {
+  const n = (vault.notifs || []).filter(x => !x.read).length;
+  document.querySelectorAll('.ch12b').forEach(b => { b.textContent = n > 99 ? '99+' : n; b.style.display = n ? 'flex' : 'none'; });
+}
+
+/* হোম পেজে শুধু Bell (শিরোনামের পাশে) */
+function ch12Mount() {
+  if (document.getElementById('ch12bell')) return;
+  const h2 = document.querySelector('#sec-dashboard h2'); if (!h2) return;
+  const wrap = document.createElement('div'); wrap.className = 'flex items-center gap-2';
+  h2.parentNode.insertBefore(wrap, h2); wrap.appendChild(h2);
+  wrap.insertAdjacentHTML('beforeend', '<button id="ch12bell" type="button" onclick="ch12Open()" aria-label="Notifications" class="relative w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg">🔔<span class="ch12b" style="display:none;position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9999px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center"></span></button>');
+}
+
+/* Notification তালিকা */
+function ch12Open() {
+  ch12Close(); if (ch12Scan()) persistVault();
+  const w = document.createElement('div'); w.id = 'ch12wrap';
+  w.className = 'fixed inset-0 z-[65] bg-slate-50 dark:bg-slate-950 flex flex-col';
+  document.body.appendChild(w); ch12Draw(); ch12Badge();
+}
+function ch12Close() { const w = document.getElementById('ch12wrap'); if (w) w.remove(); }
+function ch12Set(f) { ch12F = f; ch12Draw(); }
+function ch12Draw() {
+  const w = document.getElementById('ch12wrap'); if (!w) return;
+  const now = Date.now(), cn = ch12Counts(), L = (vault.notifs || []).slice().sort((a, b) => b.at - a.at);
+  const pass = n => ch12F === 'all' || ch12F === ch12Cat(n, now) || (ch12F === 'unread' && !n.read) || (ch12F === 'read' && n.read);
+  const tabs = [['all', 'All Notifications'], ['today', 'Today'], ['week', 'This Week'], ['month', 'This Month'], ['unread', 'Unread'], ['read', 'Read']];
+  const pills = tabs.map(t => `<button type="button" onclick="ch12Set('${t[0]}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border ${ch12F === t[0] ? 'bg-red-600 border-red-600 text-white' : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'}">${t[1]} (${cn[t[0]]})</button>`).join('');
+  const items = L.filter(pass).map(n => {
+    const c = vault.channels.find(x => x.id === n.chId), name = c ? c.name : (n.chName || 'Deleted channel');
+    const logo = c && c.logo ? `<img src="${c.logo}" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0">` : '<div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg shrink-0">📺</div>';
+    return `<button type="button" onclick="ch12Read('${n.id}')" class="w-full text-left flex gap-3 p-3 rounded-2xl border ${n.read ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900' : 'border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-red-500/10'}">${logo}
+      <div class="min-w-0 flex-1"><div class="flex items-center justify-between gap-2"><b class="text-sm truncate">${esc(name)}</b>${n.read ? '' : '<span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>'}</div>
+      <div class="text-xs font-semibold text-red-600 dark:text-red-300">${esc(n.title)}</div>
+      <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">${esc(n.msg)}</div>
+      <div class="text-[10px] text-slate-400 mt-1">${ch12Dt(n.at)} • ${n.read ? 'Read' : 'Unread'}</div></div></button>`;
+  }).join('') || '<div class="text-center py-16 text-slate-400"><div class="text-4xl mb-2">🔔</div><div class="text-sm font-semibold">No notifications</div></div>';
+  w.innerHTML = `<div class="px-3 pt-3 pb-2 border-b border-slate-200 dark:border-slate-800 space-y-2">
+      <div class="flex items-center gap-2"><button type="button" onclick="ch12Close()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">← Back</button><div class="text-base font-bold">Notifications</div></div>
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${pills}</div></div>
+    <div class="flex-1 overflow-y-auto p-3 space-y-2">${items}</div>`;
+}
+function ch12Read(id) {
+  const n = (vault.notifs || []).find(x => x.id === id); if (!n) return;
+  n.read = true; persistVault(); ch12Badge(); ch12Close();
+  if (vault.channels.some(c => c.id === n.chId)) { chOpen.add(n.chId); openSection('channels'); }
+}
+
+function ch12Tick() {
+  if (!vault.auth || !vault.auth.created) return;
+  if (ch12Scan()) persistVault();
+  ch12Badge();
+  if (document.getElementById('ch12wrap')) ch12Draw();
+}
+const _rd12 = renderDashboard;
+renderDashboard = function () { _rd12(); ch12Stats(); ch12Tick(); };
+ch12Mount();
+setInterval(ch12Tick, 30000);
+  </script>
