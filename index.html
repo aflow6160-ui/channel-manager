@@ -2921,3 +2921,68 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   chSumRender();
 })();
 </script>
+<script>
+/* ===== Refresh বাটন (Home + Channel) ও Pull-to-Refresh বন্ধ ===== */
+(function () {
+  /* স্ক্রিন টেনে নামালে ব্রাউজার রিলোড (ও লগ আউট) বন্ধ */
+  const st = document.createElement('style');
+  st.id = 'appRefreshStyle';
+  st.textContent =
+    'html,body{overscroll-behavior-y:none}' +
+    '@keyframes appRefSpin{to{transform:rotate(360deg)}}' +
+    '.app-ref-spin{display:inline-block;animation:appRefSpin .6s linear}';
+  document.head.appendChild(st);
+
+  /* রিলোড ছাড়া নরম রিফ্রেশ: শুধু ডেটা নতুন করে আঁকা হবে */
+  window.appSoftRefresh = function (btn) {
+    try {
+      const ic = btn && btn.firstElementChild;
+      if (ic) {
+        ic.classList.remove('app-ref-spin');
+        void ic.offsetWidth;
+        ic.classList.add('app-ref-spin');
+      }
+      renderAllSections();
+    } catch (e) { console.error('Refresh error:', e); }
+  };
+
+  function btnHtml(id, extra) {
+    return '<button id="' + id + '" type="button" onclick="appSoftRefresh(this)" aria-label="Refresh" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg active:scale-95 transition" style="' + (extra || '') + '"><span>🔄</span></button>';
+  }
+
+  /* Home: 🔔-এর পাশে */
+  function mountHome() {
+    if (document.getElementById('homeRefreshBtn')) return;
+    const bell = document.getElementById('ch12bell');
+    const h2 = document.querySelector('#sec-dashboard h2');
+    const host = bell ? bell.parentNode : (h2 ? h2.parentNode : null);
+    if (!host) return;
+    host.insertAdjacentHTML('beforeend', btnHtml('homeRefreshBtn'));
+  }
+
+  /* Channel: ওপরের ডান কোণে */
+  function mountChannel() {
+    const sec = document.getElementById('sec-channels');
+    if (!sec) return;
+    if (!document.getElementById('chRefreshBtn')) {
+      if (getComputedStyle(sec).position === 'static') sec.style.position = 'relative';
+      sec.insertAdjacentHTML('beforeend', btnHtml('chRefreshBtn', 'position:absolute;top:0;right:0;margin:0 !important;z-index:5'));
+    }
+    const view = document.getElementById('chDedicatedDetailView');
+    const inDetail = view && !view.classList.contains('hidden');
+    const b = document.getElementById('chRefreshBtn');
+    if (b) b.classList.toggle('hidden', !!inDetail);
+  }
+
+  const _rcRef = renderChannels;
+  renderChannels = function () { _rcRef(); mountChannel(); };
+
+  if (typeof window.chBackToChannelList === 'function') {
+    const _backRef = window.chBackToChannelList;
+    window.chBackToChannelList = function () { _backRef.apply(this, arguments); mountChannel(); };
+  }
+
+  mountHome();
+  mountChannel();
+})();
+</script>
