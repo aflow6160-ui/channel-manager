@@ -2442,4 +2442,237 @@ chDecorate3 = function () {
 
 })();
 </script>
+<script>
+/* Requested 6 UI refinements only (Header, Search Bar, Pill Filters, Card Image/Name/Category, Status Badges, Three-dot Delete + Confirmation) */
+(function () {
+  const style = document.createElement('style');
+  style.id = 'ajyt-6-refinements-style';
+  style.textContent = `
+    header.sticky {
+      padding-top: 0.45rem !important;
+      padding-bottom: 0.45rem !important;
+    }
+    #sec-channels #channelFilterInput {
+      border-radius: 9999px !important;
+      padding-top: 0.45rem !important;
+      padding-bottom: 0.45rem !important;
+      padding-left: 0.9rem !important;
+      padding-right: 0.9rem !important;
+    }
+    #chChips button {
+      border-radius: 9999px !important;
+      padding-left: 0.85rem !important;
+      padding-right: 0.85rem !important;
+      padding-top: 0.35rem !important;
+      padding-bottom: 0.35rem !important;
+    }
+    .ajyt-ch-thumb {
+      width: 3.5rem !important;
+      height: 3.5rem !important;
+      border-radius: 0.9rem !important;
+      object-fit: cover !important;
+      flex-shrink: 0 !important;
+    }
+    .ajyt-ch-meta {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.15rem !important;
+      min-width: 0 !important;
+    }
+    .ajyt-ch-title {
+      font-size: 0.92rem !important;
+      font-weight: 700 !important;
+      line-height: 1.25 !important;
+    }
+    .ajyt-ch-cat {
+      font-size: 0.7rem !important;
+      line-height: 1.2 !important;
+      opacity: 0.8 !important;
+    }
+    .ajyt-status-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 0.25rem !important;
+      border-radius: 9999px !important;
+      padding: 0.22rem 0.65rem !important;
+      font-size: 0.68rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.01em !important;
+    }
+    .ajyt-pill-monetized {
+      background: rgba(16, 185, 129, 0.16) !important;
+      color: #10b981 !important;
+      border: 1px solid rgba(16, 185, 129, 0.4) !important;
+    }
+    .ajyt-pill-repetitious {
+      background: rgba(245, 158, 11, 0.16) !important;
+      color: #f59e0b !important;
+      border: 1px solid rgba(245, 158, 11, 0.45) !important;
+    }
+    .ajyt-pill-reused {
+      background: rgba(239, 68, 68, 0.16) !important;
+      color: #ef4444 !important;
+      border: 1px solid rgba(239, 68, 68, 0.45) !important;
+    }
+    .ajyt-dots-wrap {
+      position: relative !important;
+      display: inline-block !important;
+    }
+    .ajyt-dots-btn {
+      width: 1.85rem !important;
+      height: 1.85rem !important;
+      border-radius: 9999px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 1rem !important;
+      line-height: 1 !important;
+    }
+    .ajyt-dots-menu {
+      position: absolute !important;
+      right: 0 !important;
+      top: 100% !important;
+      margin-top: 0.25rem !important;
+      min-width: 7.5rem !important;
+      z-index: 40 !important;
+      border-radius: 0.75rem !important;
+      padding: 0.25rem !important;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28) !important;
+    }
+  `;
+  document.head.appendChild(style);
 
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.ajyt-dots-wrap')) {
+      document.querySelectorAll('.ajyt-dots-menu').forEach(m => m.classList.add('hidden'));
+    }
+  });
+
+  window.ajytToggleDotsMenu = function (id, btn) {
+    const menu = document.getElementById('ajytDotsMenu_' + id);
+    if (!menu) return;
+    const isHidden = menu.classList.contains('hidden');
+    document.querySelectorAll('.ajyt-dots-menu').forEach(m => m.classList.add('hidden'));
+    if (isHidden) menu.classList.remove('hidden');
+    if (btn) btn.blur();
+  };
+
+  window.ajytConfirmAndDeleteChannel = function (id) {
+    const c = (window.vault && Array.isArray(vault.channels))
+      ? vault.channels.find(x => x.id === id)
+      : null;
+    const label = c && c.name ? `"${c.name}"` : 'এই চ্যানেলটি';
+    const ok = confirm(`${label} ডিলিট করতে চান?`);
+    if (!ok) return;
+
+    if (typeof window.chDelete === 'function') {
+      const origPrompt = window.prompt;
+      const expectedPin = vault && vault.auth && vault.auth.user ? vault.auth.user.pin : '';
+      window.prompt = function () { return expectedPin; };
+      try {
+        window.chDelete(id);
+      } finally {
+        window.prompt = origPrompt;
+      }
+      return;
+    }
+    if (typeof window.deleteItem === 'function') {
+      window.deleteItem('channels', id);
+    }
+  };
+
+  function applyStatusBadgeStyle(badgeEl, labelText) {
+    if (!badgeEl) return;
+    const clean = String(labelText || '').trim();
+    badgeEl.classList.add('ajyt-status-pill');
+    badgeEl.classList.remove('ajyt-pill-monetized', 'ajyt-pill-repetitious', 'ajyt-pill-reused');
+
+    if (clean === 'Monetized') {
+      badgeEl.classList.add('ajyt-pill-monetized');
+      if (!badgeEl.textContent.includes('✓')) badgeEl.textContent = '✓ Monetized';
+    } else if (clean === 'Repetitious Content') {
+      badgeEl.classList.add('ajyt-pill-repetitious');
+      if (!badgeEl.textContent.includes('!')) badgeEl.textContent = '! Repetitious Content';
+    } else if (clean === 'Reused Content') {
+      badgeEl.classList.add('ajyt-pill-reused');
+      if (!badgeEl.textContent.includes('!')) badgeEl.textContent = '! Reused Content';
+    }
+  }
+
+  function refineChannelsListUI() {
+    const box = document.getElementById('channelsContainer');
+    if (!box || !window.vault || !Array.isArray(vault.channels)) return;
+
+    Array.from(box.children).forEach(card => {
+      const m = card.innerHTML.match(/(?:chDelete|deleteItem\('channels',)\s*\(?(\d+)/);
+      if (!m) return;
+      const id = Number(m[1]);
+      const c = vault.channels.find(x => x.id === id);
+      if (!c) return;
+
+      const thumb = card.querySelector('img, div.w-12.h-12');
+      if (thumb) thumb.classList.add('ajyt-ch-thumb');
+
+      const header = card.querySelector(':scope > div.flex');
+      if (header) {
+        const leftCol = header.children[0];
+        if (leftCol) {
+          leftCol.classList.add('ajyt-ch-meta');
+          const nameEl = leftCol.children[0];
+          const catEl = leftCol.children[1];
+          if (nameEl) nameEl.classList.add('ajyt-ch-title');
+          if (catEl) {
+            catEl.classList.add('ajyt-ch-cat');
+            const catVal = (c.category && String(c.category).trim())
+              || (c.niche && String(c.niche).trim())
+              || 'General';
+            catEl.textContent = catVal;
+          }
+        }
+
+        const rightCol = header.children[1];
+        if (rightCol) {
+          const badge = rightCol.querySelector('span.rounded-full');
+          const statusLabel = typeof window.chBadgeLabel === 'function'
+            ? window.chBadgeLabel(c)
+            : (badge ? badge.textContent : '');
+          applyStatusBadgeStyle(badge, statusLabel);
+
+          const delBtn = Array.from(rightCol.querySelectorAll('button')).find(
+            b => /delete|মুছুন/i.test(b.textContent || '')
+          );
+          if (delBtn) delBtn.remove();
+
+          if (!rightCol.querySelector('.ajyt-dots-wrap')) {
+            const dotsHtml = `
+              <div class="ajyt-dots-wrap" onclick="event.stopPropagation()">
+                <button type="button"
+                  onclick="ajytToggleDotsMenu(${id}, this)"
+                  aria-label="More options"
+                  class="ajyt-dots-btn bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold">
+                  ⋮
+                </button>
+                <div id="ajytDotsMenu_${id}" class="ajyt-dots-menu hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <button type="button"
+                    onclick="ajytConfirmAndDeleteChannel(${id})"
+                    class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50">
+                    Delete Channel
+                  </button>
+                </div>
+              </div>`;
+            rightCol.insertAdjacentHTML('beforeend', dotsHtml);
+          }
+        }
+      }
+    });
+  }
+
+  if (typeof window.renderChannels === 'function') {
+    const prevRenderChannels = window.renderChannels;
+    window.renderChannels = function () {
+      prevRenderChannels.apply(this, arguments);
+      refineChannelsListUI();
+    };
+  }
+})();
+    </script>
