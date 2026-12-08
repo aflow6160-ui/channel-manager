@@ -2783,3 +2783,22 @@ const _rdAdsOv = renderDashboard;
 renderDashboard = function () { _rdAdsOv(); adsOvRender(); };
 adsOvRender();
 </script>
+<script>
+/* ===== Home: আজকের কাজ, সাপ্তাহিক রিমাইন্ডার ও Quick Notes লুকানো ===== */
+(function () {
+  function hideHomeExtras() {
+    var targets = [];
+    var t = document.getElementById('todayTasksBox');
+    if (t) { var g = t.closest('.grid'); if (g) targets.push(g); }
+    var w = document.getElementById('weekRemindersBox');
+    if (w) { var g2 = w.closest('.grid'); if (g2) targets.push(g2); }
+    var n = document.getElementById('homeNotesPreview');
+    if (n && n.parentElement) targets.push(n.parentElement);
+    targets.forEach(function (el) { el.style.setProperty('display', 'none', 'important'); });
+  }
+  hideHomeExtras();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hideHomeExtras);
+  }
+})();
+</script>
