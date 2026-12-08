@@ -2802,3 +2802,21 @@ adsOvRender();
   }
 })();
 </script>
+<script>
+/* ===== Home Statistics: শুধু Monetized ও Demonetized ===== */
+ch12Stats = function () {
+  const box = document.getElementById('dashboardStats'); if (!box) return;
+  const L = vault.channels || [];
+  const lab = L.map(chBadgeLabel);
+  const cnt = n => lab.filter(x => x === n).length;
+  const cards = [
+    ['Monetized', cnt('Monetized'), 'text-emerald-500'],
+    ['Demonetized', cnt('Demonetized'), 'text-red-500']
+  ];
+  box.className = 'grid grid-cols-2 gap-2.5';
+  box.innerHTML = cards.map(([l, v, c]) =>
+    `<div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800"><div class="text-[11px] text-slate-500 dark:text-slate-400">${l}</div><div class="text-xl font-bold mt-0.5 ${c}">${v}</div></div>`
+  ).join('');
+};
+try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
+</script>
