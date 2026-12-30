@@ -4194,3 +4194,219 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   setTimeout(runUpdates, 800);
 })();
 </script>
+<script>
+/* ===== Master Global BN ↔ EN Translator (Entire App: Home, Channels, AdSense, Gmail, Account, YT Fund, YT Grow, Settings & All Modals) ===== */
+(function () {
+  const LANG_KEY = 'aj_yt_lang_mode_v1';
+
+  /* [English, বাংলা] — পুরো অ্যাপের সব পেজ ও খুঁটিনাটি লেখা */
+  const DICT = [
+    // নেভিগেশন ও সাধারণ বাটন
+    ['Dashboard (Home)', 'ড্যাশবোর্ড (হোম)'],
+    ['1. Dashboard (Home)', '১. ড্যাশবোর্ড (হোম)'],
+    ['2. Settings & Backup', '২. সেটিংস ও ব্যাকআপ'],
+    ['← Back to Home', '← হোমে ফিরুন'],
+    ['← Back', '← ব্যাক'],
+    ['← Home', '← হোম'],
+    ['Back', 'ব্যাক'],
+    ['Close', 'বন্ধ করুন'],
+    ['Save', 'সেভ করুন'],
+    ['Update', 'আপডেট করুন'],
+    ['Cancel', 'বাতিল করুন'],
+    ['Delete', 'মুছুন'],
+    ['Edit', 'এডিট করুন'],
+    ['View', 'দেখুন'],
+    ['Copy', 'কপি করুন'],
+    ['Search', 'খুঁজুন'],
+    ['Add', 'যোগ করুন'],
+    ['Open', 'ওপেন করুন'],
+    ['Yes', 'হ্যাঁ'],
+    ['No', 'না'],
+    ['All', 'সব'],
+    ['Select', 'নির্বাচন করুন'],
+    ['— Select —', '— নির্বাচন করুন —'],
+
+    // হোম পেজ কার্ড ও শর্টকাট
+    ['Channel', 'চ্যানেল'],
+    ['Channels', 'চ্যানেলসমূহ'],
+    ['Gmail', 'জিমেইল'],
+    ['AdSense', 'অ্যাডসেন্স'],
+    ['All Work', 'সব কাজ'],
+    ['My Note', 'আমার নোট'],
+    ['Notes', 'নোট'],
+    ['Subscriptions', 'সাবস্ক্রিপশন'],
+    ['YT Grow', 'ওয়াইটি গ্রো'],
+    ['Account (হিসাব)', 'হিসাব (Account)'],
+    ['Account', 'হিসাব'],
+    ['YT Fund (সাহায্য)', 'ওয়াইটি ফান্ড (সাহায্য)'],
+    ['YT Fund', 'ওয়াইটি ফান্ড'],
+    ['Tap to deposit or help', 'ট্যাপ করে জমা বা সাহায্য করুন'],
+
+    // অ্যাডসেন্স (AdSense) সংক্রান্ত সব লেখা
+    ['AdSense Accounts', 'অ্যাডসেন্স অ্যাকাউন্ট'],
+    ['+ Add AdSense', '+ অ্যাডসেন্স যোগ'],
+    ['New AdSense', 'নতুন অ্যাডসেন্স'],
+    ['Total AdSense', 'মোট অ্যাডসেন্স'],
+    ['Multi-Channel AdSense', 'মাল্টি-চ্যানেল অ্যাডসেন্স'],
+    ['Single-Channel AdSense', 'সিঙ্গেল-চ্যানেল অ্যাডসেন্স'],
+    ['Personal Payout AdSense', 'পার্সোনাল পেআউট অ্যাডসেন্স'],
+    ['AdSense Overview', 'অ্যাডসেন্স ওভারভিউ'],
+    ['AdSense Name', 'অ্যাডসেন্স নাম'],
+    ['AdSense Email', 'অ্যাডসেন্স জিমেইল'],
+    ['AdSense ID', 'অ্যাডসেন্স আইডি'],
+    ['Publisher ID', 'পাবলিশার আইডি'],
+    ['PIN Verified', 'পিন ভেরিফায়েড'],
+    ['PIN Pending', 'পিন পেন্ডিং'],
+    ['Address Verified', 'ঠিকানা ভেরিফায়েড'],
+    ['Identity Verified', 'আইডেন্টিটি ভেরিফায়েড'],
+    ['Tax Info', 'ট্যাক্স তথ্য'],
+    ['Bank Account', 'ব্যাংক অ্যাকাউন্ট'],
+    ['Payment Method', 'পেমেন্ট পদ্ধতি'],
+    ['Payment Threshold', 'পেমেন্ট থ্রেশহোল্ড'],
+    ['Payout Date', 'পেআউট তারিখ'],
+    ['Linked Channels', 'যুক্ত চ্যানেলসমূহ'],
+    ['Duplicate Account', 'ডুপ্লিকেট অ্যাকাউন্ট'],
+    ['Approved', 'অনুমোদিত'],
+    ['Disabled', 'বন্ধ/ডিসেবলড'],
+    ['No AdSense info yet.', 'কোনো অ্যাডসেন্স তথ্য নেই।'],
+
+    // চ্যানেল পেজ ও ফর্ম
+    ['Channel Profiles', 'চ্যানেল প্রোফাইলসমূহ'],
+    ['+ Add Channel', '+ চ্যানেল যোগ'],
+    ['New Channel', 'নতুন চ্যানেল'],
+    ['CHANNEL OVERVIEW', 'চ্যানেল ওভারভিউ'],
+    ['CHANNEL NAME', 'চ্যানেলের নাম'],
+    ['CHANNEL LINK', 'চ্যানেলের লিংক'],
+    ['CHANNEL CATEGORY', 'চ্যানেলের ক্যাটাগরি'],
+    ['CHANNEL OPENING DATE', 'চ্যানেল খোলার তারিখ'],
+    ['STATUS', 'স্ট্যাটাস'],
+    ['STRIKE', 'স্ট্রাইক'],
+    ['No Strike', 'কোনো স্ট্রাইক নেই'],
+    ['WARNING আসার তারিখ', 'ওয়ার্নিং আসার তারিখ'],
+    ['WARNING DATE', 'ওয়ার্নিং আসার তারিখ'],
+    ['COMMUNITY GUIDELINES STRIKE 1', 'কমিউনিটি গাইডলাইন স্ট্রাইক ১'],
+    ['COMMUNITY GUIDELINES STRIKE 2', 'কমিউনিটি গাইডলাইন স্ট্রাইক ২'],
+    ['COMMUNITY GUIDELINES STRIKE 3', 'কমিউনিটি গাইডলাইন স্ট্রাইক ৩'],
+    ['Reused Content', 'রিইউজড কনটেন্ট'],
+    ['Total Channels', 'মোট চ্যানেল'],
+    ['Monetized', 'মনিটাইজড'],
+    ['Demonetized', 'ডিমনিটাইজড'],
+    ['Active', 'সক্রিয়'],
+    ['Hold', 'হোল্ড'],
+    ['Pending', 'পেন্ডিং'],
+    ['Suspended', 'সাসপেন্ডেড'],
+    ['No channels added yet.', 'কোনো চ্যানেল যোগ করা হয়নি।'],
+
+    // সাবস্ক্রিপশন, অ্যাকাউন্ট ও অন্যান্য
+    ['+ Add Subscription', '+ সাবস্ক্রিপশন যোগ'],
+    ['New Subscription', 'নতুন সাবস্ক্রিপশন'],
+    ['Plan Name', 'প্ল্যানের নাম'],
+    ['Expiry Date', 'মেয়াদ শেষের তারিখ'],
+    ['Price', 'মূল্য'],
+    ['No subscriptions yet.', 'কোনো সাবস্ক্রিপশন নেই।'],
+    ['No notes yet.', 'কোনো নোট নেই।'],
+    ['Video & Upload Schedule', 'ভিডিও ও আপলোড শিডিউল'],
+    ['Voice Library', 'ভয়েস লাইব্রেরি'],
+    ['Channel Sales & Deals', 'চ্যানেল বিক্রি ও ডিল'],
+    ['Recovery Center', 'রিকভারি সেন্টার'],
+    ['Settings & Security', 'সেটিংস ও নিরাপত্তা'],
+    ['Data Backup & Restore', 'ডাটা ব্যাকআপ ও রিস্টোর'],
+    ['Download Backup (.json)', 'ব্যাকআপ ডাউনলোড (.json)'],
+    ['Restore Backup', 'ব্যাকআপ রিস্টোর'],
+
+    // লগইন স্ক্রিন
+    ['Mobile Number', 'মোবাইল নাম্বার'],
+    ['4-Digit Login PIN', '৪ সংখ্যার Login PIN'],
+    ['Login', 'লগইন করুন'],
+    ['PIN Login', 'PIN লগইন'],
+    ['Create Account', 'অ্যাকাউন্ট তৈরি'],
+    ['Forgot PIN?', 'PIN ভুলে গেলে']
+  ];
+
+  /* বড় শব্দগুলো আগে অনুবাদ হবে যাতে ছোট শব্দের সাথে ভুল করে না মেলে */
+  const SORTED = DICT.slice().sort((a, b) => Math.max(b[0].length, b[1].length) - Math.max(a[0].length, a[1].length));
+
+  function translateTextNode(node, lang) {
+    const p = node.parentElement;
+    if (!p || ['SCRIPT', 'STYLE', 'TEXTAREA'].includes(p.tagName)) return;
+    if (p.closest('#ajControlBar') || p.id === 'movingTickerText') return;
+
+    const raw = node.nodeValue;
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+
+    const toEn = lang === 'en';
+    for (let i = 0; i < SORTED.length; i++) {
+      const [en, bn] = SORTED[i];
+      if (!toEn && trimmed === en) { node.nodeValue = raw.replace(en, bn); return; }
+      if (toEn && trimmed === bn) { node.nodeValue = raw.replace(bn, en); return; }
+    }
+  }
+
+  function translateAll(lang) {
+    localStorage.setItem(LANG_KEY, lang);
+    const toEn = lang === 'en';
+
+    // ১. পুরো পেজের সব টেক্সট নোড
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) {
+      translateTextNode(n, lang);
+    }
+
+    // ২. সব ড্রপডাউন <option>
+    document.querySelectorAll('option').forEach(opt => {
+      const t = (opt.textContent || '').trim();
+      for (let i = 0; i < SORTED.length; i++) {
+        const [en, bn] = SORTED[i];
+        if (!toEn && t === en) { opt.textContent = bn; break; }
+        if (toEn && t === bn) { opt.textContent = en; break; }
+      }
+    });
+
+    // ৩. সব ইনপুট প্লেসহোল্ডার
+    document.querySelectorAll('input[placeholder]').forEach(inp => {
+      const ph = (inp.placeholder || '').trim();
+      if (!toEn && ph.toLowerCase().includes('search')) inp.placeholder = 'খুঁজুন...';
+      if (toEn && ph.includes('খুঁজুন')) inp.placeholder = 'Search...';
+    });
+
+    // ৪. বাংলা / English বাটন অ্যাক্টিভ স্টেট
+    document.querySelectorAll('.aj-lang-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.lang === lang);
+    });
+
+    // ৫. উপরের লাল টিকার
+    const ticker = document.getElementById('movingTickerText');
+    if (ticker) {
+      const chList = (typeof vault !== 'undefined' && Array.isArray(vault.channels)) ? vault.channels : [];
+      const totalCh = chList.length;
+      const totalGm = new Set(chList.map(c => (c.gmail || c.email || '').trim()).filter(Boolean)).size;
+      const totalAds = (typeof vault !== 'undefined' && Array.isArray(vault.adsense)) ? vault.adsense.length : 0;
+      const monCount = chList.filter(c => String(c.monetized || c.status || '').toLowerCase().includes('monetiz') && !String(c.monetized || c.status || '').toLowerCase().includes('de')).length;
+      const demonCount = chList.filter(c => String(c.monetized || c.status || '').toLowerCase().includes('demonetiz')).length;
+
+      ticker.textContent = toEn
+        ? `Adil Jahid Yt • Channels: ${totalCh} • Gmail: ${totalGm} • AdSense: ${totalAds} • Monetized: ${monCount} • Demonetized: ${demonCount} •`
+        : `Adil Jahid Yt • মোট চ্যানেল: ${totalCh} • মোট জিমেইল: ${totalGm} • অ্যাডসেন্স: ${totalAds} • মনিটাইজড: ${monCount} • ডিমনিটাইজড: ${demonCount} •`;
+    }
+  }
+
+  /* স্ক্রিনে নতুন কোনো পেজ, অ্যাডসেন্স ফর্ম বা পপআপ খুললেই অটো-অনুবাদ হবে */
+  let rafId = null;
+  const observer = new MutationObserver(() => {
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = null;
+      translateAll(localStorage.getItem(LANG_KEY) || 'bn');
+    });
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  window._ajSetLang = function (lang) {
+    translateAll(lang);
+  };
+
+  setTimeout(() => translateAll(localStorage.getItem(LANG_KEY) || 'bn'), 250);
+})();
+</script>
