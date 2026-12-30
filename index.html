@@ -3932,3 +3932,117 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   setTimeout(applyEverything, 800);
 })();
 </script>
+<script>
+/* ===== Final Clean UI: Light/Dark/Night Only, Mobile-Friendly Header, Sidebar 1 & 2, Sub Fix, Back & Refresh ===== */
+(function () {
+  /* ১. Ocean, Emerald, Amethyst থিম বাটন কেটে শুধু Light, Dark, Night রাখা + মোবাইলে এক লাইনে আনা */
+  function fixThemeBar() {
+    const bar = document.getElementById('ajControlBar');
+    if (!bar) return;
+
+    bar.style.cssText = 'display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:6px; padding:6px 10px; width:100%; border-bottom:1px solid rgba(255,255,255,0.08); overflow-x:auto;';
+
+    bar.querySelectorAll('.aj-theme-btn').forEach(btn => {
+      const th = btn.dataset.theme;
+      if (th === 'ocean' || th === 'emerald' || th === 'amethyst') {
+        btn.style.setProperty('display', 'none', 'important');
+      } else {
+        btn.style.padding = '4px 9px';
+        btn.style.fontSize = '11px';
+        btn.style.whiteSpace = 'nowrap';
+      }
+    });
+
+    // রিফ্রেশ বাটন (🔄) থিম বারের পাশে যুক্ত করা
+    if (!document.getElementById('ajHeaderRefreshBtn')) {
+      const refBtn = document.createElement('button');
+      refBtn.id = 'ajHeaderRefreshBtn';
+      refBtn.type = 'button';
+      refBtn.innerHTML = '🔄';
+      refBtn.title = 'রিফ্রেশ করুন';
+      refBtn.style.cssText = 'background:#1e293b; color:#fff; border:1px solid #334155; border-radius:9999px; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; cursor:pointer; flex-shrink:0;';
+      refBtn.onclick = function () {
+        if (typeof renderAllSections === 'function') renderAllSections();
+        window.location.reload();
+      };
+      bar.appendChild(refBtn);
+    }
+  }
+
+  /* ২. সাইডবার: ৮. সাবস্ক্রিপশন কেটে ২. সেটিংস ও ব্যাকআপ করা */
+  function fixSidebarOrder() {
+    document.querySelectorAll('aside .nav-btn, aside button, aside a').forEach(btn => {
+      const txt = (btn.textContent || '').trim();
+      if (txt.includes('সাবস্ক্রিপশন') || txt.includes('Subscription')) {
+        btn.style.setProperty('display', 'none', 'important');
+      } else if (txt.includes('সেটিংস') || txt.includes('Settings')) {
+        btn.style.setProperty('display', 'flex', 'important');
+        btn.innerHTML = btn.innerHTML.replace('৯.', '২.').replace('9.', '2.');
+      } else if (txt.includes('ড্যাশবোর্ড') || txt.includes('Dashboard')) {
+        btn.style.setProperty('display', 'flex', 'important');
+      } else if (txt.length > 0) {
+        btn.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+
+  /* ৩. হোম পেজের 'সাবস্ক্রিপশন' বাটনে ট্যাপ করলে সরাসরি ওপেন হওয়া নিশ্চিত করা */
+  function fixHomeSubButton() {
+    const subBtn = document.getElementById('ajGridSubBtn');
+    if (subBtn) {
+      subBtn.onclick = function () {
+        if (typeof showSection === 'function') {
+          showSection('subscriptions');
+        } else {
+          const sec = document.getElementById('sec-subscriptions');
+          if (sec) {
+            document.querySelectorAll('main > section, [id^="sec-"]').forEach(s => s.classList.add('hidden'));
+            sec.classList.remove('hidden');
+          }
+        }
+        ensureBackButtons();
+      };
+    }
+  }
+
+  /* ৪. প্রতিটি সাব-পেজে (হোম ছাড়া) উপরে '← ব্যাক' বাটন যোগ করা */
+  function ensureBackButtons() {
+    const sections = document.querySelectorAll('[id^="sec-"]');
+    sections.forEach(sec => {
+      if (sec.id === 'sec-dashboard') return;
+      if (!sec.querySelector('.aj-auto-back-btn')) {
+        const backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.className = 'aj-auto-back-btn';
+        backBtn.innerHTML = '← হোমে ফিরুন';
+        backBtn.style.cssText = 'display:inline-flex; align-items:center; gap:5px; margin-bottom:10px; padding:6px 12px; border-radius:9999px; background:#1e293b; color:#e2e8f0; border:1px solid #334155; font-size:12px; font-weight:700; cursor:pointer;';
+        backBtn.onclick = function () {
+          if (typeof showSection === 'function') showSection('dashboard');
+          else {
+            sections.forEach(s => s.classList.add('hidden'));
+            const d = document.getElementById('sec-dashboard');
+            if (d) d.classList.remove('hidden');
+          }
+        };
+        sec.insertBefore(backBtn, sec.firstChild);
+      }
+    });
+  }
+
+  function applyFixes() {
+    fixThemeBar();
+    fixSidebarOrder();
+    fixHomeSubButton();
+    ensureBackButtons();
+  }
+
+  const _origRender = window.renderAllSections;
+  window.renderAllSections = function () {
+    if (typeof _origRender === 'function') _origRender();
+    applyFixes();
+  };
+
+  setTimeout(applyFixes, 250);
+  setTimeout(applyFixes, 750);
+})();
+</script>
