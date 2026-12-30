@@ -3086,3 +3086,77 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   };
 })();
 </script>
+<script>
+/* Auth Update: মোবাইল নাম্বার + ৪ সংখ্যার PIN দিয়ে লগইন সিস্টেম */
+(function () {
+  function injectLoginMobileField() {
+    const loginBox = document.getElementById('loginBox');
+    if (!loginBox || document.getElementById('loginMobileInput')) return;
+
+    const pinWrap = loginBox.firstElementChild;
+    if (!pinWrap) return;
+
+    const mobileDiv = document.createElement('div');
+    mobileDiv.innerHTML = `
+      <label class="block text-xs text-slate-300 mb-1">মোবাইল নাম্বার</label>
+      <input id="loginMobileInput" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"
+        onkeydown="if(event.key==='Enter') document.getElementById('loginPinInput').focus()"
+        class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-white text-center text-base font-bold tracking-wider focus:outline-none focus:border-red-400" />
+    `;
+    loginBox.insertBefore(mobileDiv, pinWrap);
+  }
+
+  injectLoginMobileField();
+
+  window.loginWithPin = function () {
+    const msg = document.getElementById('loginStatusMsg');
+    const now = Date.now();
+
+    if (vault.auth.lockUntil && now < vault.auth.lockUntil) {
+      const secLeft = Math.ceil((vault.auth.lockUntil - now) / 1000);
+      msg.textContent = `ভুল চেষ্টার কারণে লক আছে। ${secLeft} সেকেন্ড পর আবার চেষ্টা করুন।`;
+      return;
+    }
+
+    if (!vault.auth.created || !vault.auth.user) {
+      msg.textContent = 'কোনো অ্যাকাউন্ট পাওয়া যায়নি। আগে অ্যাকাউন্ট তৈরি করুন।';
+      return;
+    }
+
+    const enteredMobile = (document.getElementById('loginMobileInput')?.value || '').trim();
+    const enteredPin = (document.getElementById('loginPinInput')?.value || '').trim();
+
+    if (!enteredMobile) {
+      msg.textContent = 'আপনার মোবাইল নাম্বার দিন।';
+      return;
+    }
+    if (!/^\d{4}$/.test(enteredPin)) {
+      msg.textContent = '৪ সংখ্যার সঠিক PIN দিন।';
+      return;
+    }
+
+    const savedMobile = String(vault.auth.user.mobile || '').trim();
+    const savedPin = String(vault.auth.user.pin || '').trim();
+
+    if (enteredMobile !== savedMobile || enteredPin !== savedPin) {
+      vault.auth.failedAttempts = (vault.auth.failedAttempts || 0) + 1;
+      if (vault.auth.failedAttempts >= 4) {
+        vault.auth.lockUntil = Date.now() + 30000;
+        vault.auth.failedAttempts = 0;
+        msg.textContent = '৪ বার ভুল তথ্য! ৩০ সেকেন্ডের জন্য লক করা হলো।';
+      } else {
+        msg.textContent = `নাম্বার অথবা PIN মিলেনি (${vault.auth.failedAttempts}/4)।`;
+      }
+      persistVault();
+      return;
+    }
+
+    vault.auth.failedAttempts = 0;
+    vault.auth.lockUntil = 0;
+    persistVault();
+    document.getElementById('loginPinInput').value = '';
+    msg.textContent = '';
+    enterWorkspace();
+  };
+})();
+</script>
