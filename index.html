@@ -4676,3 +4676,210 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   setTimeout(enhanceChannelModal, 300);
 })();
 </script>
+<script>
+/* ===== FIXED: Eye-Comfort New Channel Form Overhaul (Works in Both Bangla & English) ===== */
+(function () {
+  const css = document.createElement('style');
+  css.id = 'ajChannelFormFixCSS';
+  css.textContent = `
+    .aj-hide { display: none !important; }
+    .aj-eye-modal {
+      background: #141b24 !important;
+      border: 1px solid #2b3a4d !important;
+      color: #dbe4ef !important;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6) !important;
+    }
+    .aj-eye-modal label { color: #9cb0c9 !important; font-weight: 600 !important; }
+    .aj-eye-modal input, .aj-eye-modal select, .aj-eye-modal textarea {
+      background: #1c2633 !important;
+      border: 1px solid #304156 !important;
+      color: #e6edf5 !important;
+      border-radius: 10px !important;
+    }
+    .aj-eye-modal input:focus, .aj-eye-modal select:focus {
+      border-color: #38bdf8 !important; outline: none !important;
+    }
+    .aj-pill {
+      margin-top: 6px; padding: 6px 10px; border-radius: 10px;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3);
+      color: #7dd3fc; font-size: 11px; font-weight: 700;
+    }
+    .aj-act-btn {
+      background: #0284c7 !important; color: #fff !important; border-color: #38bdf8 !important;
+    }
+  `;
+  document.head.appendChild(css);
+
+  function findChannelModal() {
+    const allDivs = Array.from(document.querySelectorAll('div'));
+    for (let i = allDivs.length - 1; i >= 0; i--) {
+      const d = allDivs[i];
+      if (d.offsetParent === null || d.clientHeight < 250) continue;
+      const t = (d.textContent || '').toUpperCase();
+      // বাংলা ও ইংরেজি উভয় ভাষাতেই মোডালটি ধরবে
+      const hasOverview = t.includes('CHANNEL OVERVIEW') || t.includes('চ্যানেল ওভারভিউ');
+      const hasName = t.includes('CHANNEL NAME') || t.includes('চ্যানেলের নাম');
+      const hasLink = t.includes('CHANNEL LINK') || t.includes('চ্যানেলের লিংক');
+      if (hasOverview && (hasName || hasLink)) {
+        // একদম ভেতরের মোডাল কন্টেইনারটি রিটার্ন করবে
+        if (d.clientWidth > 260 && d.clientWidth < 900) return d;
+      }
+    }
+    return null;
+  }
+
+  function hideFields(modal, list) {
+    modal.querySelectorAll('label').forEach(lbl => {
+      const txt = (lbl.textContent || '').trim().toUpperCase();
+      if (list.some(k => txt.includes(k.toUpperCase()))) {
+        const box = lbl.parentElement;
+        if (box && box !== modal) box.classList.add('aj-hide');
+      }
+    });
+  }
+
+  function countdown(targetMs, doneText) {
+    const diff = targetMs - Date.now();
+    if (diff <= 0) return doneText;
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    return `${d} দিন ${h} ঘণ্টা ${m} মিনিট বাকি`;
+  }
+
+  function runModalFix() {
+    const modal = findChannelModal();
+    if (!modal) return;
+
+    // ১. চোখ শীতল করা রঙ
+    modal.classList.add('aj-eye-modal');
+
+    // Back বাটন ঠিক করা
+    modal.querySelectorAll('button').forEach(b => {
+      const bt = (b.textContent || '').trim();
+      if (bt.includes('Back') || bt.includes('ব্যাক')) {
+        b.style.cssText = 'background:#243244 !important; color:#fff !important; border:1px solid #3c506b !important; padding:4px 12px; border-radius:9999px; font-weight:700;';
+      }
+    });
+
+    // ২. অপ্রয়োজনীয় ঘরগুলো লুকানো (বাংলা + ইংরেজি)
+    hideFields(modal, [
+      'CHANNEL CATEGORY', 'চ্যানেলের ক্যাটাগরি',
+      'PRIMARY OWNER CHANGE',
+      'BUYER FACEBOOK',
+      'BUYER WHATSAPP',
+      'GMAIL / SIM OWNER',
+      'SPECIAL NOTES',
+      'PROFILE NAME / NUMBER'
+    ]);
+
+    // পুরোনো "ADSENSE CONNECTED" হ্যাঁ/না সেকশনটি লুকানো
+    modal.querySelectorAll('label').forEach(lbl => {
+      const t = (lbl.textContent || '').trim().toUpperCase();
+      if (t === 'ADSENSE CONNECTED') {
+        if (lbl.parentElement) lbl.parentElement.classList.add('aj-hide');
+      }
+    });
+
+    // ৩. ১০টি ব্যাকআপ কোড (প্রথম ঘরে সব পেস্ট -> অটো ১০ ঘরে বসবে)
+    const codes = Array.from(modal.querySelectorAll('input[placeholder*="Code"], input[placeholder*="code"]'));
+    if (codes.length >= 2 && !codes[0].dataset.ajPasteOk) {
+      codes[0].dataset.ajPasteOk = '1';
+      codes[0].addEventListener('paste', e => {
+        const raw = (e.clipboardData || window.clipboardData).getData('text') || '';
+        const arr = raw.match(/\b\d{6,10}\b/g) || raw.split(/[\s,;|\n]+/).filter(Boolean);
+        if (arr.length > 1) {
+          e.preventDefault();
+          codes.forEach((inp, i) => { if (arr[i]) inp.value = arr[i].trim(); });
+        }
+      });
+    }
+
+    // ৪. কমিউনিটি গাইডলাইন স্ট্রাইক স্মার্ট ড্রপডাউন (0/1/2/3)
+    const cgBoxes = [];
+    modal.querySelectorAll('label').forEach(lbl => {
+      const t = (lbl.textContent || '').toUpperCase();
+      if (t.includes('COMMUNITY GUIDELINES STRIKE') || t.includes('কমিউনিটি গাইডলাইন স্ট্রাইক')) {
+        if (lbl.parentElement) cgBoxes.push(lbl.parentElement);
+      }
+    });
+    if (cgBoxes.length > 0 && !modal.querySelector('#ajSmartCg')) {
+      const w = document.createElement('div');
+      w.style.cssText = 'margin:8px 0;';
+      w.innerHTML = `
+        <label style="display:block; font-size:11px; margin-bottom:4px;">কমিউনিটি গাইডলাইন স্ট্রাইক আছে কি না?</label>
+        <select id="ajSmartCg" style="width:100%; padding:8px;">
+          <option value="0">কোনো স্ট্রাইক নেই</option>
+          <option value="1">১টি স্ট্রাইক</option>
+          <option value="2">২টি স্ট্রাইক</option>
+          <option value="3">৩টি স্ট্রাইক</option>
+        </select>
+      `;
+      cgBoxes[0].parentElement.insertBefore(w, cgBoxes[0]);
+      const sel = w.querySelector('#ajSmartCg');
+      const sync = () => {
+        const n = Number(sel.value || 0);
+        cgBoxes.forEach((b, i) => b.style.display = i < n ? '' : 'none');
+      };
+      sel.addEventListener('change', sync);
+      sync();
+    }
+
+    // ৫. অ্যাডসেন্স ৩২ দিনের কাউন্টডাউন
+    const adLbl = Array.from(modal.querySelectorAll('label')).find(l => (l.textContent || '').toUpperCase().includes('ADSENSE CONNECTED (DATE'));
+    if (adLbl && !modal.querySelector('#ajAd32Pill')) {
+      const box = adLbl.parentElement;
+      const dInp = box.querySelector('input[type="date"]');
+      const tInp = box.querySelector('input[type="time"]');
+      const pill = document.createElement('div');
+      pill.id = 'ajAd32Pill';
+      pill.className = 'aj-pill';
+      pill.textContent = 'তারিখ ও সময় দিলে ৩২ দিনের কাউন্টডাউন দেখাবে';
+      box.appendChild(pill);
+      const upd = () => {
+        if (!dInp || !dInp.value) return;
+        const ts = (tInp && tInp.value) ? tInp.value : '00:00';
+        const target = new Date(`${dInp.value}T${ts}`).getTime() + 32 * 86400000;
+        pill.textContent = 'অ্যাডসেন্স চেঞ্জ হতে: ' + countdown(target, '✅ ৩২ দিন পূর্ণ হয়েছে!');
+      };
+      if (dInp) dInp.addEventListener('change', upd);
+      if (tInp) tInp.addEventListener('change', upd);
+    }
+
+    // ৬. IP ক্রয়ের তারিখ -> অটো ৩০ দিন
+    const ipLbl = Array.from(modal.querySelectorAll('label')).find(l => (l.textContent || '').toUpperCase().includes('IP PURCHASE DATE'));
+    if (ipLbl && !modal.querySelector('#ajIp30Pill')) {
+      const box = ipLbl.parentElement;
+      const pInp = box.querySelector('input[type="date"]');
+      const pill = document.createElement('div');
+      pill.id = 'ajIp30Pill';
+      pill.className = 'aj-pill';
+      pill.textContent = 'IP ক্রয়ের তারিখ দিলে অটো ৩০ দিনের মেয়াদ দেখাবে';
+      box.appendChild(pill);
+      const upd = () => {
+        if (!pInp || !pInp.value) return;
+        const expMs = new Date(pInp.value).getTime() + 30 * 86400000;
+        pill.textContent = `মেয়াদ শেষ: ${new Date(expMs).toISOString().slice(0,10)} (${countdown(expMs, '❌ মেয়াদ শেষ!')})`;
+      };
+      if (pInp) pInp.addEventListener('change', upd);
+    }
+
+    // ৭. হ্যাঁ/না ও On/Off বাটনগুলো ক্লিকেবল করা
+    modal.querySelectorAll('button').forEach(btn => {
+      const t = (btn.textContent || '').trim();
+      if ((t === 'হ্যাঁ' || t === 'না' || t === 'On' || t === 'Off') && !btn.dataset.ajBtnOk) {
+        btn.dataset.ajBtnOk = '1';
+        btn.addEventListener('click', () => {
+          const g = btn.parentElement;
+          if (!g) return;
+          g.querySelectorAll('button').forEach(s => s.classList.remove('aj-act-btn'));
+          btn.classList.add('aj-act-btn');
+        });
+      }
+    });
+  }
+
+  // প্রতি আধা সেকেন্ডে চেক করবে যাতে ফর্ম খুললেই সাথে সাথে কাজ করে
+  setInterval(runModalFix, 400);
+})();
+</script>
