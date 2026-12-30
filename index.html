@@ -3515,3 +3515,233 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   applyLangMode(localStorage.getItem(LANG_KEY) || 'bn');
 })();
 </script>
+<script>
+/* ===== Live Counters (Channel/Gmail/AdSense) + Account Dashboard + YT Fund ===== */
+(function () {
+  const ACC_KEY = 'aj_yt_account_ledger_v2';
+  const defaultAcc = {
+    entries: [],   // { id, date, type: 'income'|'expense'|'paona'|'dena', amount, note }
+    ytFund: 0,
+    ytLogs: []     // { id, date, type: 'in'|'out', amount, note }
+  };
+  let acc = JSON.parse(localStorage.getItem(ACC_KEY) || 'null') || { ...defaultAcc };
+
+  function saveAcc() {
+    localStorage.setItem(ACC_KEY, JSON.stringify(acc));
+    renderHomeWidgets();
+    renderAccountDashboard();
+  }
+
+  function todayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  /* ১. উপরের বাটনগুলোতে (Channel, Gmail, AdSense) লাইভ সংখ্যা দেখানো */
+  function updateLiveBadges() {
+    const dash = document.getElementById('sec-dashboard');
+    if (!dash) return;
+
+    const chCount = (typeof vault !== 'undefined' && Array.isArray(vault.channels)) ? vault.channels.length : 0;
+    const gmCount = (typeof vault !== 'undefined' && Array.isArray(vault.channels))
+      ? new Set(vault.channels.map(c => (c.gmail || c.email || '').trim()).filter(Boolean)).size
+      : 0;
+    const adCount = (typeof vault !== 'undefined' && Array.isArray(vault.adsense)) ? vault.adsense.length : 0;
+
+    const targets = [
+      { label: 'Channel', count: chCount, color: '#ef4444' },
+      { label: 'Gmail', count: gmCount, color: '#f59e0b' },
+      { label: 'AdSense', count: adCount, color: '#22c55e' }
+    ];
+
+    dash.querySelectorAll('button, a, div').forEach(el => {
+      if (el.children.length > 4) return;
+      const txt = (el.textContent || '').trim();
+      targets.forEach(t => {
+        if (txt === t.label || txt === `${t.label}${t.count}` || txt.startsWith(t.label + ' ')) {
+          el.style.position = 'relative';
+          let badge = el.querySelector('.aj-live-badge');
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'aj-live-badge';
+            badge.style.cssText = `position:absolute; top:6px; right:6px; background:${t.color}; color:#fff; font-size:11px; font-weight:800; padding:2px 7px; border-radius:9999px; line-height:1.2; box-shadow:0 2px 6px rgba(0,0,0,0.35);`;
+            el.appendChild(badge);
+          }
+          badge.textContent = t.count;
+        }
+      });
+    });
+  }
+
+  /* ২. হোম পেজে ক্লিন Account ও YT Fund বাটন যুক্ত করা */
+  function renderHomeWidgets() {
+    const dash = document.getElementById('sec-dashboard');
+    if (!dash) return;
+
+    let wrap = document.getElementById('ajAccountHomeCards');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'ajAccountHomeCards';
+      wrap.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); gap:10px; margin-top:12px;';
+      dash.appendChild(wrap);
+    }
+
+    const totalIn = acc.entries.filter(e => e.type === 'income').reduce((s, e) => s + e.amount, 0);
+    const totalOut = acc.entries.filter(e => e.type === 'expense').reduce((s, e) => s + e.amount, 0);
+    const balance = totalIn - totalOut;
+    const totalPaona = acc.entries.filter(e => e.type === 'paona').reduce((s, e) => s + e.amount, 0);
+    const totalDena = acc.entries.filter(e => e.type === 'dena').reduce((s, e) => s + e.amount, 0);
+
+    wrap.innerHTML = `
+      <div onclick="window._ajOpenAccountModal()" style="cursor:pointer; background:#0f172a; border:1px solid #334155; border-radius:16px; padding:14px; color:#fff;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:13px; font-weight:800; color:#38bdf8;">Account (হিসাব)</span>
+          <span style="font-size:10px; background:#1e293b; padding:2px 8px; border-radius:999px; color:#cbd5e1;">ওপেন করুন</span>
+        </div>
+        <div style="font-size:22px; font-weight:800; color:${balance >= 0 ? '#34d399' : '#f87171'}; margin-top:6px;">৳${balance}</div>
+        <div style="font-size:11px; color:#94a3b8; margin-top:4px;">পাবো: ৳${totalPaona} | দেবো: ৳${totalDena}</div>
+      </div>
+
+      <div onclick="window._ajAddYtFund()" style="cursor:pointer; background:#0f172a; border:1px solid #3b2b66; border-radius:16px; padding:14px; color:#fff;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:13px; font-weight:800; color:#c4b5fd;">YT Fund (সাহায্য)</span>
+          <span style="font-size:10px; background:#2e1065; padding:2px 8px; border-radius:999px; color:#ddd6fe;">+ / -</span>
+        </div>
+        <div style="font-size:22px; font-weight:800; color:#a78bfa; margin-top:6px;">৳${acc.ytFund}</div>
+        <div style="font-size:11px; color:#94a3b8; margin-top:4px;">ট্যাপ করে জমা বা সাহায্য করুন</div>
+      </div>
+    `;
+  }
+
+  /* ৩. Account ড্যাশবোর্ড মোডাল (দৈনিক/সাপ্তাহিক/মাসিক খরচ + দেনা-পাওনা + লিস্ট) */
+  function ensureAccountModal() {
+    if (document.getElementById('ajAccountModal')) return;
+    const modal = document.createElement('div');
+    modal.id = 'ajAccountModal';
+    modal.style.cssText = 'display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.75); padding:12px; overflow-y:auto;';
+    modal.innerHTML = `<div id="ajAccountModalBody" style="max-width:640px; margin:16px auto; background:#0f172a; border:1px solid #334155; border-radius:20px; padding:16px; color:#e2e8f0;"></div>`;
+    document.body.appendChild(modal);
+  }
+
+  function renderAccountDashboard() {
+    const body = document.getElementById('ajAccountModalBody');
+    if (!body) return;
+
+    const now = new Date();
+    const today = todayStr();
+    const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
+    const monthPrefix = today.slice(0, 7);
+
+    const dayExp = acc.entries.filter(e => e.type === 'expense' && e.date === today).reduce((s, e) => s + e.amount, 0);
+    const weekExp = acc.entries.filter(e => e.type === 'expense' && e.date >= weekAgo).reduce((s, e) => s + e.amount, 0);
+    const monthExp = acc.entries.filter(e => e.type === 'expense' && e.date.startsWith(monthPrefix)).reduce((s, e) => s + e.amount, 0);
+    const totalIn = acc.entries.filter(e => e.type === 'income').reduce((s, e) => s + e.amount, 0);
+    const totalOut = acc.entries.filter(e => e.type === 'expense').reduce((s, e) => s + e.amount, 0);
+    const paona = acc.entries.filter(e => e.type === 'paona').reduce((s, e) => s + e.amount, 0);
+    const dena = acc.entries.filter(e => e.type === 'dena').reduce((s, e) => s + e.amount, 0);
+
+    const typeLabel = { income: 'ইনকাম', expense: 'খরচ', paona: 'পাওনা', dena: 'দেনা' };
+    const typeColor = { income: '#34d399', expense: '#f87171', paona: '#fbbf24', dena: '#fb923c' };
+
+    const rows = acc.entries.slice().reverse().map(e => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:10px; background:#1e293b; margin-top:6px; font-size:12px;">
+        <div>
+          <span style="color:${typeColor[e.type]}; font-weight:700;">[${typeLabel[e.type]}]</span>
+          <span style="margin-left:4px; color:#f1f5f9;">${e.note || 'বিবরণ নেই'}</span>
+          <div style="font-size:10px; color:#94a3b8;">${e.date}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <b style="color:${typeColor[e.type]};">৳${e.amount}</b>
+          <button onclick="window._ajDelEntry('${e.id}')" style="background:#450a0a; color:#fca5a5; border:none; border-radius:6px; padding:2px 6px; font-size:10px; cursor:pointer;">✕</button>
+        </div>
+      </div>
+    `).join('') || '<div style="font-size:12px; color:#64748b; text-align:center; padding:14px;">কোনো হিসাব যোগ করা হয়নি।</div>';
+
+    body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:17px; font-weight:800; color:#fff;">Account ড্যাশবোর্ড (হিসাব-নিকাশ)</h3>
+        <button onclick="document.getElementById('ajAccountModal').style.display='none'" style="background:#334155; color:#fff; border:none; border-radius:8px; padding:4px 10px; cursor:pointer;">বন্ধ করুন</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:8px; margin-bottom:12px;">
+        <div style="background:#1e293b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#94a3b8;">আজকের খরচ</div>
+          <div style="font-size:16px; font-weight:800; color:#f87171;">৳${dayExp}</div>
+        </div>
+        <div style="background:#1e293b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#94a3b8;">এই সপ্তাহের খরচ</div>
+          <div style="font-size:16px; font-weight:800; color:#fb923c;">৳${weekExp}</div>
+        </div>
+        <div style="background:#1e293b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#94a3b8;">এই মাসের খরচ</div>
+          <div style="font-size:16px; font-weight:800; color:#f43f5e;">৳${monthExp}</div>
+        </div>
+        <div style="background:#1e293b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#94a3b8;">বর্তমান ব্যালেন্স</div>
+          <div style="font-size:16px; font-weight:800; color:#34d399;">৳${totalIn - totalOut}</div>
+        </div>
+        <div style="background:#1e293b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#94a3b8;">মোট পাওনা</div>
+          <div style="font-size:16px; font-weight:800; color:#fbbf24;">৳${paona}</div>
+        </div>
+        <div style="background:#1e293b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#94a3b8;">মোট দেনা</div>
+          <div style="font-size:16px; font-weight:800; color:#fb923c;">৳${dena}</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <button onclick="window._ajAddEntry('income')" style="background:#065f46; color:#fff; border:none; border-radius:10px; padding:9px; font-size:12px; font-weight:700; cursor:pointer;">+ ইনকাম</button>
+        <button onclick="window._ajAddEntry('expense')" style="background:#991b1b; color:#fff; border:none; border-radius:10px; padding:9px; font-size:12px; font-weight:700; cursor:pointer;">- খরচ</button>
+        <button onclick="window._ajAddEntry('paona')" style="background:#92400e; color:#fff; border:none; border-radius:10px; padding:9px; font-size:12px; font-weight:700; cursor:pointer;">+ পাওনা (পাবো)</button>
+        <button onclick="window._ajAddEntry('dena')" style="background:#7c2d12; color:#fff; border:none; border-radius:10px; padding:9px; font-size:12px; font-weight:700; cursor:pointer;">+ দেনা (দেবো)</button>
+      </div>
+
+      <div style="font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:4px;">বিস্তারিত লিস্ট (ইতিহাস)</div>
+      <div style="max-height:280px; overflow-y:auto;">${rows}</div>
+    `;
+  }
+
+  window._ajOpenAccountModal = function () {
+    ensureAccountModal();
+    renderAccountDashboard();
+    document.getElementById('ajAccountModal').style.display = 'block';
+  };
+
+  window._ajAddEntry = function (type) {
+    const amount = Number(prompt('টাকার পরিমাণ লিখুন:', ''));
+    if (isNaN(amount) || amount <= 0) return;
+    const note = (prompt('বিবরণ / কার সাথে বা কোন খাতে:', '') || '').trim();
+    acc.entries.push({ id: String(Date.now()), date: todayStr(), type, amount, note });
+    saveAcc();
+  };
+
+  window._ajDelEntry = function (id) {
+    if (!confirm('এই হিসাবটি মুছে ফেলবেন?')) return;
+    acc.entries = acc.entries.filter(e => e.id !== id);
+    saveAcc();
+  };
+
+  window._ajAddYtFund = function () {
+    const mode = prompt('YT Fund আপডেট:\n1 = ফান্ডে টাকা জমা\n2 = কাউকে সাহায্য (খরচ)', '1');
+    if (mode !== '1' && mode !== '2') return;
+    const amount = Number(prompt('টাকার পরিমাণ লিখুন:', ''));
+    if (isNaN(amount) || amount <= 0) return;
+    if (mode === '1') acc.ytFund += amount;
+    else acc.ytFund = Math.max(0, acc.ytFund - amount);
+    saveAcc();
+  };
+
+  function syncAll() {
+    updateLiveBadges();
+    renderHomeWidgets();
+  }
+
+  const _prevRender = window.renderAllSections;
+  window.renderAllSections = function () {
+    if (typeof _prevRender === 'function') _prevRender();
+    syncAll();
+  };
+
+  setTimeout(syncAll, 300);
+})();
+</script>
