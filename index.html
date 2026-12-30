@@ -3160,3 +3160,358 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   };
 })();
 </script>
+<script>
+/* ===== Multi-Theme (Light / Dark / Night / 4 Eye-Comfort Colors) + Bangla/English Switch ===== */
+(function () {
+  const THEME_KEY = 'aj_yt_theme_mode_v1';
+  const LANG_KEY = 'aj_yt_lang_mode_v1';
+
+  const THEMES = {
+    light: {
+      label: 'Light', dark: false,
+      bg: '#f8fafc', surface: '#ffffff', surface2: '#f1f5f9',
+      border: '#e2e8f0', text: '#0f172a', muted: '#64748b',
+      accent: '#dc2626', accentSoft: 'rgba(220,38,38,0.10)',
+      swatch: '#f8fafc'
+    },
+    dark: {
+      label: 'Dark', dark: true,
+      bg: '#0f172a', surface: '#1e293b', surface2: '#0b1220',
+      border: '#334155', text: '#e2e8f0', muted: '#94a3b8',
+      accent: '#ef4444', accentSoft: 'rgba(239,68,68,0.16)',
+      swatch: '#1e293b'
+    },
+    night: {
+      label: 'Night', dark: true,
+      bg: '#05070c', surface: '#0e131f', surface2: '#070a12',
+      border: '#1f2937', text: '#d1d5db', muted: '#8b95a5',
+      accent: '#f43f5e', accentSoft: 'rgba(244,63,94,0.16)',
+      swatch: '#05070c'
+    },
+    ocean: {
+      label: 'Ocean', dark: true,
+      bg: '#081421', surface: '#0f2336', surface2: '#0a1929',
+      border: '#1e3a5f', text: '#dbeafe', muted: '#8cb4dc',
+      accent: '#38bdf8', accentSoft: 'rgba(56,189,248,0.16)',
+      swatch: '#0284c7'
+    },
+    emerald: {
+      label: 'Emerald', dark: true,
+      bg: '#061a14', surface: '#0d2b22', surface2: '#082019',
+      border: '#1b4b3c', text: '#d1fae5', muted: '#86c5b0',
+      accent: '#34d399', accentSoft: 'rgba(52,211,153,0.16)',
+      swatch: '#059669'
+    },
+    amethyst: {
+      label: 'Amethyst', dark: true,
+      bg: '#130c24', surface: '#1f1538', surface2: '#170f2b',
+      border: '#3b2b66', text: '#ede9fe', muted: '#b3a3e0',
+      accent: '#a78bfa', accentSoft: 'rgba(167,139,250,0.16)',
+      swatch: '#7c3aed'
+    }
+  };
+
+  /* ডাইনামিক CSS ইনজেকশন যাতে পুরো পেজ, কার্ড, হেডার ও মেনুতে থিম কাজ করে */
+  const st = document.createElement('style');
+  st.id = 'ajMultiThemeStyle';
+  st.textContent = `
+    :root {
+      --aj-bg: #f8fafc; --aj-surface: #ffffff; --aj-surface2: #f1f5f9;
+      --aj-border: #e2e8f0; --aj-text: #0f172a; --aj-muted: #64748b;
+      --aj-accent: #dc2626; --aj-accent-soft: rgba(220,38,38,0.10);
+    }
+    html, body, #workspaceShell {
+      background-color: var(--aj-bg) !important;
+      color: var(--aj-text) !important;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    header.sticky, nav.fixed {
+      background: var(--aj-surface) !important;
+      border-color: var(--aj-border) !important;
+      color: var(--aj-text) !important;
+    }
+    aside {
+      background: var(--aj-surface2) !important;
+      border-color: var(--aj-border) !important;
+    }
+    #workspaceShell .bg-white,
+    #workspaceShell .dark\\:bg-slate-900,
+    #channelsContainer > div,
+    #dashboardStats > div,
+    #sec-dashboard .bg-white,
+    #sec-channels .bg-white,
+    #sec-schedule .bg-white,
+    #sec-voice .bg-white,
+    #sec-deals .bg-white,
+    #sec-adsense .bg-white,
+    #sec-recovery .bg-white,
+    #sec-subscriptions .bg-white,
+    #sec-notes .bg-white,
+    #sec-settings .bg-white {
+      background-color: var(--aj-surface) !important;
+      border-color: var(--aj-border) !important;
+      color: var(--aj-text) !important;
+    }
+    #workspaceShell .bg-slate-50,
+    #workspaceShell .bg-slate-100,
+    #workspaceShell .dark\\:bg-slate-800,
+    #workspaceShell .dark\\:bg-slate-800\\/70 {
+      background-color: var(--aj-surface2) !important;
+      color: var(--aj-text) !important;
+    }
+    #workspaceShell .text-slate-500,
+    #workspaceShell .text-slate-400,
+    #workspaceShell .dark\\:text-slate-400 {
+      color: var(--aj-muted) !important;
+    }
+    #workspaceShell input:not([type=checkbox]):not([type=radio]),
+    #workspaceShell select,
+    #workspaceShell textarea {
+      background-color: var(--aj-surface2) !important;
+      border-color: var(--aj-border) !important;
+      color: var(--aj-text) !important;
+    }
+    #movingTickerText { color: #fff !important; }
+    .bg-red-600.text-white, .nav-btn.bg-red-600 {
+      background-color: var(--aj-accent) !important;
+    }
+    .mob-nav.text-red-600 { color: var(--aj-accent) !important; }
+
+    /* হোম পেজ থিম ও ভাষা কন্ট্রোল বার */
+    #ajControlBar {
+      background: var(--aj-surface);
+      border: 1px solid var(--aj-border);
+      border-radius: 18px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .aj-theme-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 9999px;
+      font-size: 11px; font-weight: 700;
+      border: 1px solid var(--aj-border);
+      background: var(--aj-surface2);
+      color: var(--aj-text);
+      cursor: pointer; transition: transform .15s ease, border-color .15s ease;
+    }
+    .aj-theme-btn:active { transform: scale(0.95); }
+    .aj-theme-btn.active {
+      border-color: var(--aj-accent);
+      background: var(--aj-accent-soft);
+      color: var(--aj-text);
+      box-shadow: 0 0 0 1px var(--aj-accent);
+    }
+    .aj-dot {
+      width: 11px; height: 11px; border-radius: 9999px;
+      border: 1px solid rgba(255,255,255,0.45);
+      display: inline-block; flex-shrink: 0;
+    }
+    .aj-lang-wrap {
+      display: inline-flex; padding: 3px; border-radius: 9999px;
+      background: var(--aj-surface2); border: 1px solid var(--aj-border);
+    }
+    .aj-lang-btn {
+      padding: 4px 10px; border-radius: 9999px;
+      font-size: 11px; font-weight: 700;
+      color: var(--aj-muted); cursor: pointer;
+    }
+    .aj-lang-btn.active {
+      background: var(--aj-accent); color: #fff;
+    }
+  `;
+  document.head.appendChild(st);
+
+  /* বাংলা ↔ ইংলিশ ডিকশনারি (সিস্টেম UI) */
+  const BN_EN = [
+    ['ড্যাশবোর্ড (হোম)', 'Dashboard (Home)'],
+    ['১. ড্যাশবোর্ড (হোম)', '1. Dashboard (Home)'],
+    ['২. চ্যানেল', '2. Channels'],
+    ['৩. ভিডিও ও আপলোড শিডিউল', '3. Video & Upload Schedule'],
+    ['৪. ভয়েস লাইব্রেরি', '4. Voice Library'],
+    ['৫. চ্যানেল বিক্রি ও ডিল', '5. Channel Sales & Deals'],
+    ['৬. অ্যাডসেন্স', '6. AdSense'],
+    ['৭. রিকভারি সেন্টার', '7. Recovery Center'],
+    ['৮. সাবস্ক্রিপশন', '8. Subscriptions'],
+    ['নোট (হোম/দ্রুত নোট)', 'Notes (Quick Notes)'],
+    ['৯. সেটিংস ও ব্যাকআপ', '9. Settings & Backup'],
+    ['+ নোট যোগ করুন', '+ Add Note'],
+    ['+ চ্যানেল যোগ', '+ Add Channel'],
+    ['+ শিডিউল যোগ', '+ Add Schedule'],
+    ['+ ভয়েস যোগ', '+ Add Voice'],
+    ['+ নতুন ডিল', '+ New Deal'],
+    ['+ অ্যাডসেন্স যোগ', '+ Add AdSense'],
+    ['+ রিকভারি যোগ', '+ Add Recovery'],
+    ['+ সাবস্ক্রিপশন যোগ', '+ Add Subscription'],
+    ['+ নতুন নোট', '+ New Note'],
+    ['চ্যানেল প্রোফাইলসমূহ', 'Channel Profiles'],
+    ['ভিডিও ও আপলোড শিডিউল', 'Video & Upload Schedule'],
+    ['ভয়েস লাইব্রেরি', 'Voice Library'],
+    ['চ্যানেল বিক্রি ও ডিল', 'Channel Sales & Deals'],
+    ['অ্যাডসেন্স অ্যাকাউন্ট', 'AdSense Accounts'],
+    ['রিকভারি সেন্টার', 'Recovery Center'],
+    ['সাবস্ক্রিপশন', 'Subscriptions'],
+    ['নোট (Notes)', 'Notes'],
+    ['সেটিংস ও নিরাপত্তা', 'Settings & Security'],
+    ['অ্যাকাউন্ট ও PIN শেয়ার', 'Account & PIN Share'],
+    ['অটো লক, রিমাইন্ডার ও রিঅ্যাপ্লাই নিয়ম', 'Auto Lock, Reminders & Reapply Rules'],
+    ['ডাটা ব্যাকআপ ও রিস্টোর', 'Data Backup & Restore'],
+    ['ব্যাকআপ ডাউনলোড (.json)', 'Download Backup (.json)'],
+    ['ব্যাকআপ রিস্টোর', 'Restore Backup'],
+    ['PIN কপি করুন', 'Copy PIN'],
+    ['PIN বদলান', 'Change PIN'],
+    ['Fingerprint সেটআপ', 'Setup Fingerprint'],
+    ['ক্যালেন্ডার ভিউ', 'Calendar View'],
+    ['লিস্ট ভিউ', 'List View'],
+    ['থিম', 'Theme'],
+    ['লক', 'Lock'],
+    ['খুঁজুন', 'Search'],
+    ['হোম', 'Home'],
+    ['চ্যানেল', 'Channels'],
+    ['শিডিউল', 'Schedule'],
+    ['ভয়েস', 'Voice'],
+    ['নোট', 'Notes'],
+    ['সেটিংস', 'Settings'],
+    ['মুছুন', 'Delete'],
+    ['কোনো চ্যানেল যোগ করা হয়নি।', 'No channels added yet.'],
+    ['কোনো শিডিউল নেই।', 'No schedules yet.'],
+    ['ভয়েস লাইব্রেরি খালি।', 'Voice library is empty.'],
+    ['কোনো ডিল নেই।', 'No deals yet.'],
+    ['কোনো অ্যাডসেন্স তথ্য নেই।', 'No AdSense info yet.'],
+    ['কোনো রিকভারি তথ্য নেই।', 'No recovery info yet.'],
+    ['কোনো সাবস্ক্রিপশন নেই।', 'No subscriptions yet.'],
+    ['কোনো নোট নেই।', 'No notes yet.'],
+    ['আজকের কাজ ও আপলোড', "Today's Tasks & Uploads"],
+    ['এই সপ্তাহের রিমাইন্ডার', "This Week's Reminders"],
+    ['হোম নোট (Quick Notes)', 'Quick Notes'],
+    ['মোবাইল নাম্বার', 'Mobile Number'],
+    ['৪ সংখ্যার Login PIN', '4-Digit Login PIN'],
+    ['লগইন করুন', 'Login'],
+    ['PIN লগইন', 'PIN Login'],
+    ['অ্যাকাউন্ট তৈরি', 'Create Account'],
+    ['Fingerprint দিয়ে লগইন', 'Login with Fingerprint'],
+    ['Fingerprint যুক্ত করুন', 'Link Fingerprint'],
+    ['PIN ভুলে গেলে', 'Forgot PIN?']
+  ];
+
+  const PH_MAP = [
+    ['চ্যানেল, জিমেইল, নাম্বার, আইপি বা ক্রেতা খুঁজুন...', 'Search channel, Gmail, number, IP or buyer...'],
+    ['চ্যানেল সার্চ...', 'Search channels...'],
+    ['নাম্বার বা জিমেইল দিয়ে খুঁজুন...', 'Search by number or Gmail...']
+  ];
+
+  function applyThemeMode(name) {
+    const t = THEMES[name] || THEMES.dark;
+    const r = document.documentElement.style;
+    r.setProperty('--aj-bg', t.bg);
+    r.setProperty('--aj-surface', t.surface);
+    r.setProperty('--aj-surface2', t.surface2);
+    r.setProperty('--aj-border', t.border);
+    r.setProperty('--aj-text', t.text);
+    r.setProperty('--aj-muted', t.muted);
+    r.setProperty('--aj-accent', t.accent);
+    r.setProperty('--aj-accent-soft', t.accentSoft);
+
+    if (t.dark) {
+      document.documentElement.classList.add('dark');
+      if (typeof vault !== 'undefined' && vault.prefs) vault.prefs.dark = true;
+    } else {
+      document.documentElement.classList.remove('dark');
+      if (typeof vault !== 'undefined' && vault.prefs) vault.prefs.dark = false;
+    }
+    localStorage.setItem(THEME_KEY, name);
+    document.querySelectorAll('.aj-theme-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.theme === name);
+    });
+  }
+
+  function applyLangMode(lang) {
+    localStorage.setItem(LANG_KEY, lang);
+    const toEn = lang === 'en';
+    const root = document.body;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || ['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT'].includes(parent.tagName)) continue;
+      if (parent.closest('#ajControlBar')) continue;
+      const raw = node.nodeValue.trim();
+      if (!raw) continue;
+      for (let i = 0; i < BN_EN.length; i++) {
+        const [bn, en] = BN_EN[i];
+        if (toEn && raw === bn) { node.nodeValue = node.nodeValue.replace(bn, en); break; }
+        if (!toEn && raw === en) { node.nodeValue = node.nodeValue.replace(en, bn); break; }
+      }
+    }
+    document.querySelectorAll('input[placeholder]').forEach(inp => {
+      for (let i = 0; i < PH_MAP.length; i++) {
+        const [bn, en] = PH_MAP[i];
+        if (toEn && inp.placeholder === bn) inp.placeholder = en;
+        if (!toEn && inp.placeholder === en) inp.placeholder = bn;
+      }
+    });
+    document.querySelectorAll('.aj-lang-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.lang === lang);
+    });
+  }
+
+  function mountControlBar() {
+    const dash = document.getElementById('sec-dashboard');
+    if (!dash || document.getElementById('ajControlBar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'ajControlBar';
+
+    const themeBtns = Object.entries(THEMES).map(([key, t]) =>
+      `<button type="button" class="aj-theme-btn" data-theme="${key}" onclick="window._ajSetTheme('${key}')">
+        <span class="aj-dot" style="background:${t.swatch}"></span>${t.label}
+      </button>`
+    ).join('');
+
+    bar.innerHTML = `
+      <div class="flex flex-wrap items-center gap-1.5">${themeBtns}</div>
+      <div class="aj-lang-wrap">
+        <button type="button" class="aj-lang-btn" data-lang="bn" onclick="window._ajSetLang('bn')">বাংলা</button>
+        <button type="button" class="aj-lang-btn" data-lang="en" onclick="window._ajSetLang('en')">English</button>
+      </div>
+    `;
+    const first = dash.firstElementChild;
+    if (first && first.nextSibling) dash.insertBefore(bar, first.nextSibling);
+    else dash.appendChild(bar);
+  }
+
+  window._ajSetTheme = function (name) {
+    applyThemeMode(name);
+    if (typeof persistVault === 'function') persistVault();
+  };
+
+  window._ajSetLang = function (lang) {
+    applyLangMode(lang);
+  };
+
+  /* পুরোনো থিম বাটনটিকেও মাল্টি-থিমের সাথে যুক্ত করা */
+  const _origToggleTheme = window.toggleTheme;
+  window.toggleTheme = function () {
+    const cur = localStorage.getItem(THEME_KEY) || 'light';
+    const next = cur === 'light' ? 'dark' : 'light';
+    applyThemeMode(next);
+    if (typeof persistVault === 'function') persistVault();
+  };
+
+  const _origRenderAll = window.renderAllSections;
+  window.renderAllSections = function () {
+    if (typeof _origRenderAll === 'function') _origRenderAll();
+    mountControlBar();
+    applyThemeMode(localStorage.getItem(THEME_KEY) || (vault?.prefs?.dark ? 'dark' : 'light'));
+    applyLangMode(localStorage.getItem(LANG_KEY) || 'bn');
+  };
+
+  mountControlBar();
+  applyThemeMode(localStorage.getItem(THEME_KEY) || (typeof vault !== 'undefined' && vault?.prefs?.dark ? 'dark' : 'light'));
+  applyLangMode(localStorage.getItem(LANG_KEY) || 'bn');
+})();
+</script>
