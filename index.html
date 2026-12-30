@@ -3745,3 +3745,190 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   setTimeout(syncAll, 300);
 })();
 </script>
+<script>
+/* ===== Final Cleanup: Header Theme Bar, Remove More/Notes/Overview, Add Subscriptions & YT Grow ===== */
+(function () {
+  const GROW_KEY = 'aj_yt_grow_tools_v1';
+  let growTools = JSON.parse(localStorage.getItem(GROW_KEY) || 'null') || [
+    { id: '1', name: 'RapidTags (ট্যাগ জেনারেটর)', url: 'https://rapidtags.io/generator' },
+    { id: '2', name: 'YouTube Studio', url: 'https://studio.youtube.com' }
+  ];
+
+  function saveGrowTools() {
+    localStorage.setItem(GROW_KEY, JSON.stringify(growTools));
+    renderGrowModal();
+  }
+
+  /* ১. সাইডবার: শুধু ড্যাশবোর্ড, সাবস্ক্রিপশন ও সেটিংস রাখবে (বাকি সব কাটবে) */
+  function fixSidebar() {
+    document.querySelectorAll('aside .nav-btn, aside button, aside a').forEach(btn => {
+      const txt = (btn.textContent || '').trim();
+      const keep = txt.includes('ড্যাশবোর্ড') || txt.includes('সাবস্ক্রিপশন') || txt.includes('সেটিংস') || txt.includes('Dashboard') || txt.includes('Subscription') || txt.includes('Settings');
+      if (!keep && txt.length > 0) {
+        btn.style.setProperty('display', 'none', 'important');
+      } else if (keep) {
+        btn.style.setProperty('display', 'flex', 'important');
+      }
+    });
+  }
+
+  /* ২. হেডার: পুরোনো থিম ও লক বাটন বাদ দিয়ে থিম কালার বার উপরে নেওয়া + নোটিফিকেশন বড় করা */
+  function moveThemeToHeader() {
+    const header = document.querySelector('header');
+    if (!header) return;
+
+    // পুরোনো 'থিম' ও 'লক' বাটন সরানো
+    header.querySelectorAll('button').forEach(b => {
+      const t = (b.textContent || '').trim();
+      if (t === 'থিম' || t === 'Theme' || t === 'লক' || t === 'Lock') {
+        b.style.setProperty('display', 'none', 'important');
+      }
+    });
+
+    // থিম বারকে হেডারের একদম উপরে নিয়ে আসা
+    const bar = document.getElementById('ajControlBar');
+    if (bar && !header.contains(bar)) {
+      bar.style.cssText = 'background:transparent; border:none; box-shadow:none; padding:4px 8px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; width:100%; border-bottom:1px solid rgba(255,255,255,0.08);';
+      header.insertBefore(bar, header.firstChild);
+    }
+
+    // নোটিফিকেশন বেল / বার বড় করা
+    const dash = document.getElementById('sec-dashboard');
+    if (dash) {
+      dash.querySelectorAll('button').forEach(b => {
+        const html = b.innerHTML || '';
+        if (html.includes('🔔') || b.title?.toLowerCase().includes('notif') || b.getAttribute('aria-label')?.toLowerCase().includes('notif')) {
+          b.style.transform = 'scale(1.28)';
+          b.style.margin = '0 6px';
+        }
+      });
+    }
+    const ticker = document.getElementById('movingTickerText');
+    if (ticker && ticker.parentElement) {
+      ticker.parentElement.style.padding = '8px 12px';
+      ticker.style.fontSize = '14px';
+      ticker.style.fontWeight = '700';
+    }
+  }
+
+  /* ৩. হোম পেজ থেকে More..., + নোট যোগ করুন, Monetized/Demonetized ও AdSense Overview কাটা */
+  function removeUnwantedHomeItems() {
+    const dash = document.getElementById('sec-dashboard');
+    if (!dash) return;
+
+    dash.querySelectorAll('button, a, div, h2, h3, section').forEach(el => {
+      const txt = (el.textContent || '').trim();
+      if (
+        (txt === 'More...' && el.children.length <= 3) ||
+        (txt.includes('নোট যোগ করুন') && el.tagName === 'BUTTON') ||
+        (txt.includes('Add Note') && el.tagName === 'BUTTON') ||
+        (txt.includes('Monetized') && txt.includes('Demonetized') && el.children.length <= 5) ||
+        (txt === 'AdSense Overview') ||
+        (txt.includes('Multi-Channel AdSense') && txt.includes('Single-Channel AdSense') && el.children.length <= 5)
+      ) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+
+  /* ৪. ছোট বাটন গ্রিডে Subscriptions ও YT Grow যুক্ত করা */
+  function addGridButtons() {
+    const dash = document.getElementById('sec-dashboard');
+    if (!dash) return;
+
+    const channelBtn = Array.from(dash.querySelectorAll('button, a, div')).find(el => (el.textContent || '').trim() === 'Channel' && el.children.length <= 3);
+    if (!channelBtn || !channelBtn.parentElement) return;
+    const grid = channelBtn.parentElement;
+
+    // Subscriptions বাটন
+    if (!document.getElementById('ajGridSubBtn')) {
+      const subBtn = channelBtn.cloneNode(false);
+      subBtn.id = 'ajGridSubBtn';
+      subBtn.style.cssText = 'position:relative; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;';
+      subBtn.onclick = function () { if (typeof showSection === 'function') showSection('subscriptions'); };
+      subBtn.innerHTML = `
+        <div style="width:42px; height:42px; border-radius:12px; background:rgba(16,185,129,0.18); display:flex; align-items:center; justify-content:center; font-size:20px;">💳</div>
+        <span style="font-size:12px; font-weight:700;">Subscriptions</span>
+      `;
+      grid.appendChild(subBtn);
+    }
+
+    // YT Grow বাটন
+    if (!document.getElementById('ajGridGrowBtn')) {
+      const growBtn = channelBtn.cloneNode(false);
+      growBtn.id = 'ajGridGrowBtn';
+      growBtn.style.cssText = 'position:relative; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;';
+      growBtn.onclick = function () { window._ajOpenGrowModal(); };
+      growBtn.innerHTML = `
+        <div style="width:42px; height:42px; border-radius:12px; background:rgba(245,158,11,0.18); display:flex; align-items:center; justify-content:center; font-size:20px;">🚀</div>
+        <span style="font-size:12px; font-weight:700;">YT Grow</span>
+      `;
+      grid.appendChild(growBtn);
+    }
+  }
+
+  /* ৫. YT Grow টুলস ও ট্যাগ মোডাল */
+  function ensureGrowModal() {
+    if (document.getElementById('ajGrowModal')) return;
+    const modal = document.createElement('div');
+    modal.id = 'ajGrowModal';
+    modal.style.cssText = 'display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.78); padding:14px; overflow-y:auto;';
+    modal.innerHTML = `<div id="ajGrowModalBody" style="max-width:540px; margin:20px auto; background:#0f172a; border:1px solid #334155; border-radius:20px; padding:16px; color:#e2e8f0;"></div>`;
+    document.body.appendChild(modal);
+  }
+
+  function renderGrowModal() {
+    const body = document.getElementById('ajGrowModalBody');
+    if (!body) return;
+    const listHtml = growTools.map(t => `
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:10px 12px; border-radius:12px; margin-top:8px;">
+        <a href="${t.url}" target="_blank" style="color:#38bdf8; text-decoration:none; font-weight:700; font-size:13px;">🔗 ${t.name}</a>
+        <button onclick="window._ajDelGrowTool('${t.id}')" style="background:#450a0a; color:#fca5a5; border:none; border-radius:6px; padding:3px 8px; font-size:11px; cursor:pointer;">✕</button>
+      </div>
+    `).join('');
+
+    body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:16px; font-weight:800; color:#fff;">🚀 YT Grow (ট্যাগ ও টুলস)</h3>
+        <button onclick="document.getElementById('ajGrowModal').style.display='none'" style="background:#334155; color:#fff; border:none; border-radius:8px; padding:4px 10px; cursor:pointer;">বন্ধ করুন</button>
+      </div>
+      <button onclick="window._ajAddGrowTool()" style="width:100%; background:#d97706; color:#fff; border:none; border-radius:10px; padding:9px; font-size:12px; font-weight:700; cursor:pointer;">+ নতুন ট্যাগ/টুল লিংক যোগ করুন</button>
+      <div style="margin-top:8px;">${listHtml}</div>
+    `;
+  }
+
+  window._ajOpenGrowModal = function () {
+    ensureGrowModal();
+    renderGrowModal();
+    document.getElementById('ajGrowModal').style.display = 'block';
+  };
+  window._ajAddGrowTool = function () {
+    const name = (prompt('টুলস বা ট্যাগের নাম লিখুন:') || '').trim();
+    if (!name) return;
+    const url = (prompt('লিংক (URL) দিন (https:// সহ):', 'https://') || '').trim();
+    if (!url) return;
+    growTools.push({ id: String(Date.now()), name, url });
+    saveGrowTools();
+  };
+  window._ajDelGrowTool = function (id) {
+    growTools = growTools.filter(t => t.id !== id);
+    saveGrowTools();
+  };
+
+  function applyEverything() {
+    fixSidebar();
+    moveThemeToHeader();
+    removeUnwantedHomeItems();
+    addGridButtons();
+  }
+
+  const _prev = window.renderAllSections;
+  window.renderAllSections = function () {
+    if (typeof _prev === 'function') _prev();
+    applyEverything();
+  };
+
+  setTimeout(applyEverything, 250);
+  setTimeout(applyEverything, 800);
+})();
+</script>
