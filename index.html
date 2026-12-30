@@ -4410,3 +4410,269 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   setTimeout(() => translateAll(localStorage.getItem(LANG_KEY) || 'bn'), 250);
 })();
 </script>
+<script>
+/* ===== Clean Eye-Comfort New Channel Form Overhaul (All Requested Fields + Smart Countdowns) ===== */
+(function () {
+  // ১. চোখ শীতল করা (Eye-Comfort) ও ক্লিন CSS
+  const style = document.createElement('style');
+  style.id = 'ajCleanChannelFormCSS';
+  style.textContent = `
+    .aj-hide-field { display: none !important; }
+    .aj-soft-modal {
+      background: #141b24 !important;
+      border: 1px solid #2a3748 !important;
+      color: #dbe4ef !important;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55) !important;
+    }
+    .aj-soft-modal label {
+      color: #9cb0c9 !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.2px !important;
+    }
+    .aj-soft-modal input,
+    .aj-soft-modal select,
+    .aj-soft-modal textarea {
+      background: #1c2633 !important;
+      border: 1px solid #304156 !important;
+      color: #e6edf5 !important;
+      border-radius: 10px !important;
+    }
+    .aj-soft-modal input:focus,
+    .aj-soft-modal select:focus {
+      border-color: #38bdf8 !important;
+      outline: none !important;
+    }
+    .aj-countdown-pill {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .aj-toggle-active {
+      background: #0284c7 !important;
+      color: #ffffff !important;
+      border-color: #38bdf8 !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  function hideByLabel(modal, keywords) {
+    modal.querySelectorAll('label').forEach(lbl => {
+      const txt = (lbl.textContent || '').trim().toUpperCase();
+      if (keywords.some(k => txt.includes(k))) {
+        const box = lbl.closest('div');
+        if (box && box !== modal) box.classList.add('aj-hide-field');
+      }
+    });
+  }
+
+  function formatCountdown(targetMs, doneText) {
+    const diff = targetMs - Date.now();
+    if (diff <= 0) return doneText;
+    const days = Math.floor(diff / 86400000);
+    const hrs = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    return `${days} দিন ${hrs} ঘণ্টা ${mins} মিনিট বাকি`;
+  }
+
+  function enhanceChannelModal() {
+    // New Channel মোডাল খুঁজে বের করা
+    const modals = Array.from(document.querySelectorAll('div')).filter(d => {
+      const t = (d.textContent || '');
+      return t.includes('CHANNEL OVERVIEW') && t.includes('CHANNEL NAME') && d.offsetParent !== null && d.clientHeight > 250;
+    });
+    const modal = modals[modals.length - 1];
+    if (!modal) return;
+
+    // সফট আই-কমফোর্ট ক্লাস যোগ করা
+    modal.classList.add('aj-soft-modal');
+
+    // Back বাটনের রঙ ঠিক করা যাতে পরিষ্কার পড়া যায়
+    modal.querySelectorAll('button').forEach(b => {
+      const bt = (b.textContent || '').trim();
+      if (bt.includes('Back') || bt.includes('ব্যাক')) {
+        b.style.cssText = 'background:#243244 !important; color:#e2e8f0 !important; border:1px solid #3c506b !important; padding:5px 12px; border-radius:9999px; font-weight:700;';
+      }
+    });
+
+    // ২. অপ্রয়োজনীয় ফিল্ডগুলো লুকানো
+    hideByLabel(modal, [
+      'CHANNEL CATEGORY',
+      'চ্যানেলের ক্যাটাগরি',
+      'ADSENSE CONNECTED (হ্যাঁ',
+      'PRIMARY OWNER CHANGE (FOR BUYER)',
+      'PRIMARY OWNER CHANGE (FOR ME)',
+      'BUYER FACEBOOK',
+      'BUYER WHATSAPP',
+      'GMAIL / SIM OWNER',
+      'SPECIAL NOTES',
+      'PROFILE NAME / NUMBER'
+    ]);
+
+    // পুরোনো "ADSENSE CONNECTED" হ্যাঁ/না সেকশনটি লুকানো (Date & Time রেখে)
+    modal.querySelectorAll('label').forEach(lbl => {
+      const txt = (lbl.textContent || '').trim().toUpperCase();
+      if (txt === 'ADSENSE CONNECTED') {
+        const box = lbl.closest('div');
+        if (box) box.classList.add('aj-hide-field');
+      }
+    });
+
+    // ৩. ১০টি ব্যাকআপ কোড: প্রথম ঘরে সব পেস্ট করলেই অটো ১০টি ঘরে বসে যাবে
+    const codeInputs = Array.from(modal.querySelectorAll('input[placeholder*="Code"], input[placeholder*="code"]'));
+    if (codeInputs.length >= 2 && !codeInputs[0].dataset.ajPasteBound) {
+      codeInputs[0].dataset.ajPasteBound = '1';
+      codeInputs[0].addEventListener('paste', function (e) {
+        const text = (e.clipboardData || window.clipboardData).getData('text') || '';
+        const codes = text.match(/\b\d{6,10}\b/g) || text.split(/[\s,;|\n]+/).filter(Boolean);
+        if (codes.length > 1) {
+          e.preventDefault();
+          codeInputs.forEach((inp, i) => {
+            if (codes[i]) inp.value = codes[i].trim();
+          });
+        }
+      });
+    }
+
+    // ৪. কমিউনিটি গাইডলাইন স্ট্রাইক: ৩টি খোলা না রেখে স্মার্ট সিলেক্ট (0/1/2/3)
+    const cgBoxes = [];
+    modal.querySelectorAll('label').forEach(lbl => {
+      const t = (lbl.textContent || '').toUpperCase();
+      if (t.includes('COMMUNITY GUIDELINES STRIKE') || t.includes('কমিউনিটি গাইডলাইন স্ট্রাইক')) {
+        const b = lbl.closest('div');
+        if (b) cgBoxes.push(b);
+      }
+    });
+    if (cgBoxes.length > 0 && !modal.querySelector('#ajCgSelect')) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'margin:8px 0;';
+      wrap.innerHTML = `
+        <label style="display:block; font-size:11px; margin-bottom:4px;">কমিউনিটি গাইডলাইন স্ট্রাইক আছে কি না?</label>
+        <select id="ajCgSelect" style="width:100%; padding:8px 10px;">
+          <option value="0">কোনো স্ট্রাইক নেই</option>
+          <option value="1">১টি স্ট্রাইক</option>
+          <option value="2">২টি স্ট্রাইক</option>
+          <option value="3">৩টি স্ট্রাইক</option>
+        </select>
+      `;
+      cgBoxes[0].parentElement.insertBefore(wrap, cgBoxes[0]);
+      const sel = wrap.querySelector('#ajCgSelect');
+      const syncCg = () => {
+        const cnt = Number(sel.value || 0);
+        cgBoxes.forEach((box, idx) => {
+          box.style.display = idx < cnt ? '' : 'none';
+        });
+      };
+      sel.addEventListener('change', syncCg);
+      syncCg();
+    }
+
+    // ৫. মনিটাইজেশন: Reused / Demonetized সিলেক্ট করলে রি-অ্যাপ্লাই কাউন্টডাউন
+    const monSelect = Array.from(modal.querySelectorAll('select')).find(s => {
+      const txt = (s.textContent || '').toLowerCase();
+      return txt.includes('monetiz') || txt.includes('reused') || txt.includes('রিইউজ');
+    });
+    if (monSelect && !modal.querySelector('#ajReapplyBox')) {
+      const rBox = document.createElement('div');
+      rBox.id = 'ajReapplyBox';
+      rBox.style.cssText = 'display:none; margin-top:8px; padding:10px; border-radius:10px; background:#192330; border:1px solid #304156;';
+      rBox.innerHTML = `
+        <label style="display:block; font-size:11px; margin-bottom:4px;">রি-অ্যাপ্লাই কত দিন পর? (ডিফল্ট ৩০ দিন)</label>
+        <div style="display:flex; gap:8px;">
+          <input id="ajReapplyDate" type="date" style="flex:1; padding:6px 8px;" />
+          <input id="ajReapplyDays" type="number" value="30" min="1" style="width:80px; padding:6px 8px;" />
+        </div>
+        <div id="ajReapplyStatus" class="aj-countdown-pill">তারিখ দিলে রি-অ্যাপ্লাই কাউন্টডাউন দেখাবে</div>
+      `;
+      monSelect.closest('div').parentElement.appendChild(rBox);
+
+      const updateReapply = () => {
+        const v = (monSelect.value || '').toLowerCase();
+        const txt = (monSelect.options[monSelect.selectedIndex]?.text || '').toLowerCase();
+        const show = v.includes('reus') || v.includes('demon') || txt.includes('রিইউজ') || txt.includes('ডিমনিটাইজ');
+        rBox.style.display = show ? 'block' : 'none';
+        const dVal = rBox.querySelector('#ajReapplyDate').value;
+        const days = Number(rBox.querySelector('#ajReapplyDays').value || 30);
+        if (dVal) {
+          const target = new Date(dVal).getTime() + days * 86400000;
+          rBox.querySelector('#ajReapplyStatus').textContent = 'রি-অ্যাপ্লাই: ' + formatCountdown(target, '✅ রি-অ্যাপ্লাই করার সময় হয়েছে!');
+        }
+      };
+      monSelect.addEventListener('change', updateReapply);
+      rBox.querySelector('#ajReapplyDate').addEventListener('change', updateReapply);
+      rBox.querySelector('#ajReapplyDays').addEventListener('input', updateReapply);
+    }
+
+    // ৬. অ্যাডসেন্স ৩২ দিনের লাইভ কাউন্টডাউন
+    const adDateLbl = Array.from(modal.querySelectorAll('label')).find(l => (l.textContent || '').toUpperCase().includes('ADSENSE CONNECTED (DATE'));
+    if (adDateLbl && !modal.querySelector('#ajAdsense32Status')) {
+      const box = adDateLbl.closest('div');
+      const dInp = box.querySelector('input[type="date"]');
+      const tInp = box.querySelector('input[type="time"]');
+      const pill = document.createElement('div');
+      pill.id = 'ajAdsense32Status';
+      pill.className = 'aj-countdown-pill';
+      pill.textContent = 'তারিখ ও সময় দিলে ৩২ দিনের কাউন্টডাউন শুরু হবে';
+      box.appendChild(pill);
+
+      const update32 = () => {
+        if (!dInp || !dInp.value) return;
+        const timeStr = (tInp && tInp.value) ? tInp.value : '00:00';
+        const startMs = new Date(`${dInp.value}T${timeStr}`).getTime();
+        const targetMs = startMs + 32 * 86400000;
+        pill.textContent = 'অ্যাডসেন্স চেঞ্জ হতে: ' + formatCountdown(targetMs, '✅ ৩২ দিন পূর্ণ হয়েছে! এখন চেঞ্জ করা যাবে।');
+      };
+      if (dInp) dInp.addEventListener('change', update32);
+      if (tInp) tInp.addEventListener('change', update32);
+      update32();
+    }
+
+    // ৭. IP ক্রয়ের তারিখ → অটো ৩০ দিন কাউন্টডাউন
+    const ipPurchaseLbl = Array.from(modal.querySelectorAll('label')).find(l => (l.textContent || '').toUpperCase().includes('IP PURCHASE DATE'));
+    if (ipPurchaseLbl && !modal.querySelector('#ajIp30Status')) {
+      const pBox = ipPurchaseLbl.closest('div');
+      const pInp = pBox.querySelector('input[type="date"]');
+      const expPill = document.createElement('div');
+      expPill.id = 'ajIp30Status';
+      expPill.className = 'aj-countdown-pill';
+      expPill.textContent = 'IP ক্রয়ের তারিখ দিলে অটো ৩০ দিনের মেয়াদ দেখাবে';
+      pBox.appendChild(expPill);
+
+      const updateIp30 = () => {
+        if (!pInp || !pInp.value) return;
+        const startMs = new Date(pInp.value).getTime();
+        const expMs = startMs + 30 * 86400000;
+        const expDateStr = new Date(expMs).toISOString().slice(0, 10);
+        expPill.textContent = `মেয়াদ শেষ: ${expDateStr} (${formatCountdown(expMs, '❌ মেয়াদ শেষ!')})`;
+      };
+      if (pInp) pInp.addEventListener('change', updateIp30);
+      updateIp30();
+    }
+
+    // ৮. চ্যানেল সেল 'হ্যাঁ / না' ও On/Off বাটনগুলোকে সক্রিয় (Active) করা
+    modal.querySelectorAll('button').forEach(btn => {
+      const txt = (btn.textContent || '').trim();
+      if ((txt === 'হ্যাঁ' || txt === 'না' || txt === 'On' || txt === 'Off') && !btn.dataset.ajToggleFixed) {
+        btn.dataset.ajToggleFixed = '1';
+        btn.addEventListener('click', function () {
+          const group = btn.parentElement;
+          if (!group) return;
+          group.querySelectorAll('button').forEach(sib => sib.classList.remove('aj-toggle-active'));
+          btn.classList.add('aj-toggle-active');
+        });
+      }
+    });
+  }
+
+  // মোডাল খুললেই অটো-অ্যাপ্লাই হবে
+  const obs = new MutationObserver(() => {
+    setTimeout(enhanceChannelModal, 100);
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+  setTimeout(enhanceChannelModal, 300);
+})();
+</script>
