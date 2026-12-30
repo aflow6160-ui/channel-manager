@@ -4046,3 +4046,151 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   setTimeout(applyFixes, 750);
 })();
 </script>
+<script>
+/* ===== Combined Update: Remove Search Bar + Soft Refresh + Red Ticker + Full BN/EN + Auto-Fill Login Mobile ===== */
+(function () {
+  /* ১. উপরের সার্চবার পুরোপুরি সরানো */
+  function removeHeaderSearchBar() {
+    const header = document.querySelector('header');
+    if (!header) return;
+    header.querySelectorAll('input').forEach(inp => {
+      const ph = (inp.placeholder || '').trim();
+      if (ph.includes('চ্যানেল') || ph.includes('জিমেইল') || ph.includes('আইপি') || ph.includes('Search')) {
+        if (inp.parentElement && inp.parentElement.children.length === 1) {
+          inp.parentElement.style.setProperty('display', 'none', 'important');
+        } else {
+          inp.style.setProperty('display', 'none', 'important');
+        }
+      }
+    });
+  }
+
+  /* ২. রিফ্রেশ বাটন ফিক্স: পেজ রিলোড না করে শুধু ভেতরের ডেটা ও স্ক্রিন আপডেট করবে */
+  function fixSoftRefresh() {
+    const refBtn = document.getElementById('ajHeaderRefreshBtn');
+    if (refBtn) {
+      refBtn.onclick = function () {
+        if (typeof renderAllSections === 'function') renderAllSections();
+        updateRedTicker();
+        applyFullLanguage(localStorage.getItem('aj_yt_lang_mode_v1') || 'bn');
+        refBtn.style.transition = 'transform 0.4s ease';
+        refBtn.style.transform = 'rotate(360deg)';
+        setTimeout(() => { refBtn.style.transform = 'rotate(0deg)'; }, 420);
+      };
+    }
+  }
+
+  /* ৩. উপরের লাল টিকার আপডেট (মোট চ্যানেল, জিমেইল, অ্যাডসেন্স, মনিটাইজড, ডিমনিটাইজড) */
+  function updateRedTicker() {
+    const ticker = document.getElementById('movingTickerText');
+    if (!ticker) return;
+
+    const chList = (typeof vault !== 'undefined' && Array.isArray(vault.channels)) ? vault.channels : [];
+    const totalCh = chList.length;
+    const totalGm = new Set(chList.map(c => (c.gmail || c.email || '').trim()).filter(Boolean)).size;
+    const totalAds = (typeof vault !== 'undefined' && Array.isArray(vault.adsense)) ? vault.adsense.length : 0;
+    const monCount = chList.filter(c => String(c.monetized || c.status || '').toLowerCase().includes('monetiz') && !String(c.monetized || c.status || '').toLowerCase().includes('de')).length;
+    const demonCount = chList.filter(c => String(c.monetized || c.status || '').toLowerCase().includes('demonetiz')).length;
+
+    const lang = localStorage.getItem('aj_yt_lang_mode_v1') || 'bn';
+    if (lang === 'en') {
+      ticker.textContent = `Adil Jahid Yt • Channels: ${totalCh} • Gmail: ${totalGm} • AdSense: ${totalAds} • Monetized: ${monCount} • Demonetized: ${demonCount} •`;
+    } else {
+      ticker.textContent = `Adil Jahid Yt • মোট চ্যানেল: ${totalCh} • মোট জিমেইল: ${totalGm} • অ্যাডসেন্স: ${totalAds} • মনিটাইজড: ${monCount} • ডিমনিটাইজড: ${demonCount} •`;
+    }
+  }
+
+  /* ৪. ১০০% বাংলা ↔ English ট্রান্সলেশন (বাটন, কার্ড ও মেনুসহ) */
+  const FULL_MAP = [
+    ['Channel', 'চ্যানেল'],
+    ['Gmail', 'জিমেইল'],
+    ['AdSense', 'অ্যাডসেন্স'],
+    ['All Work', 'সব কাজ'],
+    ['My Note', 'আমার নোট'],
+    ['Subscriptions', 'সাবস্ক্রিপশন'],
+    ['YT Grow', 'ওয়াইটি গ্রো'],
+    ['Account (হিসাব)', 'হিসাব (Account)'],
+    ['Account', 'হিসাব'],
+    ['YT Fund (সাহায্য)', 'ওয়াইটি ফান্ড (সাহায্য)'],
+    ['YT Fund', 'ওয়াইটি ফান্ড'],
+    ['ওপেন করুন', 'Open'],
+    ['ট্যাপ করে জমা বা সাহায্য করুন', 'Tap to deposit or help'],
+    ['← হোমে ফিরুন', '← Back to Home'],
+    ['ড্যাশবোর্ড (হোম)', 'Dashboard (Home)'],
+    ['১. ড্যাশবোর্ড (হোম)', '1. Dashboard (Home)'],
+    ['২. সেটিংস ও ব্যাকআপ', '2. Settings & Backup'],
+    ['সাবস্ক্রিপশন', 'Subscriptions']
+  ];
+
+  function applyFullLanguage(lang) {
+    localStorage.setItem('aj_yt_lang_mode_v1', lang);
+    const toEn = lang === 'en';
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const p = node.parentElement;
+      if (!p || ['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA'].includes(p.tagName)) continue;
+      if (p.closest('#ajControlBar') || p.id === 'movingTickerText') continue;
+      const val = node.nodeValue.trim();
+      if (!val) continue;
+      for (let i = 0; i < FULL_MAP.length; i++) {
+        const [a, b] = FULL_MAP[i];
+        if (toEn && val === b) { node.nodeValue = node.nodeValue.replace(b, a); break; }
+        if (!toEn && val === a) { node.nodeValue = node.nodeValue.replace(a, b); break; }
+      }
+    }
+    updateRedTicker();
+    document.querySelectorAll('.aj-lang-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.lang === lang);
+    });
+  }
+
+  window._ajSetLang = function (lang) {
+    applyFullLanguage(lang);
+  };
+
+  /* ৫. লগইন স্ক্রিনে সেভ করা মোবাইল নাম্বার অটো-ফিল করা ও PIN ঘরে কার্সার নেওয়া */
+  function autoFillLoginMobile() {
+    const mobileInp = document.getElementById('loginMobileInput');
+    const pinInp = document.getElementById('loginPinInput');
+    if (!mobileInp) return;
+
+    const savedMobile = (typeof vault !== 'undefined' && vault.auth && vault.auth.user && vault.auth.user.mobile)
+      ? String(vault.auth.user.mobile).trim()
+      : '';
+
+    if (savedMobile && !mobileInp.value) {
+      mobileInp.value = savedMobile;
+    }
+
+    if (savedMobile && pinInp && document.activeElement !== pinInp) {
+      setTimeout(() => { pinInp.focus(); }, 120);
+    }
+  }
+
+  const _origLock = window.lockWorkspace;
+  if (typeof _origLock === 'function') {
+    window.lockWorkspace = function () {
+      _origLock();
+      setTimeout(autoFillLoginMobile, 150);
+    };
+  }
+
+  function runUpdates() {
+    removeHeaderSearchBar();
+    fixSoftRefresh();
+    updateRedTicker();
+    applyFullLanguage(localStorage.getItem('aj_yt_lang_mode_v1') || 'bn');
+    autoFillLoginMobile();
+  }
+
+  const _origRender = window.renderAllSections;
+  window.renderAllSections = function () {
+    if (typeof _origRender === 'function') _origRender();
+    runUpdates();
+  };
+
+  setTimeout(runUpdates, 250);
+  setTimeout(runUpdates, 800);
+})();
+</script>
