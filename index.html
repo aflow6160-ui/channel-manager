@@ -5214,3 +5214,262 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   setTimeout(organizeOverview, 300);
 })();
 </script>
+<script>
+/* ===== FINAL CLEAN PACK: IP Days (5/7/15/30), 2FA Secret Key, Reused Appeal (14d) + Re-apply, Responsive Home Grid ===== */
+(function () {
+  const style = document.createElement('style');
+  style.id = 'ajFinalCleanPackCSS';
+  style.textContent = `
+    .aj-mini-pill {
+      margin-top: 6px; padding: 6px 10px; border-radius: 8px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc; font-size: 11px; font-weight: 700;
+    }
+    .aj-chip-btn {
+      padding: 4px 10px; border-radius: 999px; border: 1px solid #304156;
+      background: #1c2633; color: #dbe4ef; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .aj-chip-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .aj-tog-btn {
+      padding: 5px 14px; border-radius: 8px; border: 1px solid #304156;
+      background: #1c2633; color: #dbe4ef; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .aj-tog-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+
+    /* মোবাইল ও ল্যাপটপে হোম শর্টকাট বাটন সমান গ্রিডে সাজানো */
+    .aj-responsive-grid {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)) !important;
+      gap: 12px !important;
+      align-items: stretch !important;
+    }
+    @media (max-width: 640px) {
+      .aj-responsive-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px !important;
+      }
+      .aj-home-restored-btn { padding: 10px 6px !important; font-size: 12px !important; }
+    }
+  `;
+  document.head.appendChild(style);
+
+  function fmtLeft(targetMs, doneText) {
+    const diff = targetMs - Date.now();
+    if (diff <= 0) return doneText;
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    return `⏳ বাকি: ${d} দিন ${h} ঘণ্টা ${m} মিনিট`;
+  }
+
+  /* ১. IP-এর মেয়াদ (শুধু দিন সংখ্যা: 5, 7, 15, 30 বা কাস্টম) */
+  function setupIpDaysOnly() {
+    const ipLbl = Array.from(document.querySelectorAll('label')).find(l => {
+      const t = (l.textContent || '').trim().toUpperCase();
+      return t.includes('IP PURCHASE DATE') || t.includes('IP কেনার তারিখ');
+    });
+    if (!ipLbl || document.getElementById('ajIpDaysOnlyBox')) return;
+
+    const pInp = ipLbl.parentElement.querySelector('input[type="date"]');
+    const box = document.createElement('div');
+    box.id = 'ajIpDaysOnlyBox';
+    box.style.cssText = 'margin-top:8px;';
+    box.innerHTML = `
+      <label style="display:block; font-size:11px; margin-bottom:4px; color:#9cb0c9;">আইপির মেয়াদ (কয়দিন?)</label>
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <input id="ajIpDaysNum" type="number" min="1" placeholder="দিন লিখুন" style="width:90px; padding:6px 8px; border-radius:8px; border:1px solid #304156; background:#1c2633; color:#e6edf5;" />
+        <button type="button" class="aj-chip-btn" data-d="5">5 দিন</button>
+        <button type="button" class="aj-chip-btn" data-d="7">7 দিন</button>
+        <button type="button" class="aj-chip-btn" data-d="15">15 দিন</button>
+        <button type="button" class="aj-chip-btn" data-d="30">30 দিন</button>
+      </div>
+      <div id="ajIpDaysStatus" class="aj-mini-pill">দিন সিলেক্ট করুন বা লিখুন</div>
+    `;
+    ipLbl.parentElement.appendChild(box);
+
+    const numInp = box.querySelector('#ajIpDaysNum');
+    const st = box.querySelector('#ajIpDaysStatus');
+    const calc = () => {
+      const days = Number(numInp.value || 0);
+      if (days <= 0) return;
+      localStorage.setItem('aj_last_ip_days', String(days));
+      const startMs = (pInp && pInp.value) ? new Date(pInp.value).getTime() : Date.now();
+      const targetMs = startMs + days * 86400000;
+      st.textContent = `${days} দিনের মেয়াদ • ${fmtLeft(targetMs, '❌ IP-এর মেয়াদ শেষ!')}`;
+    };
+    const savedDays = localStorage.getItem('aj_last_ip_days');
+    if (savedDays) { numInp.value = savedDays; calc(); }
+
+    numInp.addEventListener('input', calc);
+    if (pInp) pInp.addEventListener('change', calc);
+    box.querySelectorAll('.aj-chip-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        box.querySelectorAll('.aj-chip-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        numInp.value = b.dataset.d;
+        calc();
+      });
+    });
+  }
+
+  /* ২. Login & Security-তে 2FA Secret Key (On/Off + Copy) */
+  function setup2faSecretKey() {
+    const authLbl = Array.from(document.querySelectorAll('label')).find(l => {
+      const t = (l.textContent || '').trim().toUpperCase();
+      return t.includes('AUTHENTICATOR APP') || t.includes('অথেন্টিকেটর');
+    });
+    if (!authLbl || document.getElementById('aj2faSecretBox')) return;
+
+    const box = document.createElement('div');
+    box.id = 'aj2faSecretBox';
+    box.style.cssText = 'margin:10px 0; padding:10px; border-radius:10px; border:1px solid #304156; background:rgba(28,38,51,0.55);';
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <label style="font-size:11px; font-weight:700; color:#9cb0c9;">2FA Secret Key (2FA সিক্রেট কী)</label>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="aj2faOn" class="aj-tog-btn">On</button>
+          <button type="button" id="aj2faOff" class="aj-tog-btn active">Off</button>
+        </div>
+      </div>
+      <div id="aj2faInputWrap" style="display:none; margin-top:8px;">
+        <div style="display:flex; gap:6px;">
+          <input id="aj2faSecretVal" type="text" placeholder="BK5V TVQ7 D2RB..." style="flex:1; padding:7px 10px; border-radius:8px; border:1px solid #304156; background:#1c2633; color:#e6edf5;" />
+          <button type="button" id="aj2faCopyBtn" class="aj-tog-btn active">Copy</button>
+        </div>
+      </div>
+    `;
+    (authLbl.closest('div').parentElement || authLbl.parentElement).appendChild(box);
+
+    const onBtn = box.querySelector('#aj2faOn');
+    const offBtn = box.querySelector('#aj2faOff');
+    const wrap = box.querySelector('#aj2faInputWrap');
+    const inp = box.querySelector('#aj2faSecretVal');
+    const copyBtn = box.querySelector('#aj2faCopyBtn');
+
+    const savedKey = localStorage.getItem('aj_2fa_secret_key') || '';
+    if (savedKey) inp.value = savedKey;
+
+    onBtn.addEventListener('click', () => {
+      onBtn.classList.add('active'); offBtn.classList.remove('active');
+      wrap.style.display = 'block';
+    });
+    offBtn.addEventListener('click', () => {
+      offBtn.classList.add('active'); onBtn.classList.remove('active');
+      wrap.style.display = 'none';
+    });
+    inp.addEventListener('input', () => localStorage.setItem('aj_2fa_secret_key', inp.value));
+    copyBtn.addEventListener('click', () => {
+      if (!inp.value.trim()) return;
+      navigator.clipboard?.writeText(inp.value.trim());
+      copyBtn.textContent = 'Copied ✓';
+      setTimeout(() => copyBtn.textContent = 'Copy', 1200);
+    });
+  }
+
+  /* ৩. Reused Content / Demonetized -> Appeal (14 দিন) + Re-apply (15/30/90 দিন) */
+  function setupReusedAppealAndReapply() {
+    const monSel = Array.from(document.querySelectorAll('select')).find(s => {
+      const txt = (s.textContent || '').toLowerCase();
+      return txt.includes('reused') || txt.includes('রিইউজ') || txt.includes('demonetiz');
+    });
+    if (!monSel || document.getElementById('ajReusedLogicBox')) return;
+
+    const box = document.createElement('div');
+    box.id = 'ajReusedLogicBox';
+    box.style.cssText = 'display:none; margin-top:8px; padding:10px; border-radius:10px; border:1px solid #304156; background:rgba(28,38,51,0.55);';
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <label style="font-size:11px; font-weight:700; color:#9cb0c9;">Appeal করার সুযোগ আছে? (১৪ দিন)</label>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="ajAppealOn" class="aj-tog-btn">On</button>
+          <button type="button" id="ajAppealOff" class="aj-tog-btn active">Off</button>
+        </div>
+      </div>
+      <div id="ajAppealDateWrap" style="display:none; margin-bottom:8px;">
+        <label style="display:block; font-size:11px; color:#9cb0c9; margin-bottom:4px;">Appeal করার তারিখ (১৪ দিনের কাউন্টডাউন)</label>
+        <input id="ajAppealDate" type="date" style="width:100%; padding:7px 8px; border-radius:8px; border:1px solid #304156; background:#1c2633; color:#e6edf5;" />
+        <div id="ajAppealStatus" class="aj-mini-pill">তারিখ দিলে ১৪ দিনের কাউন্টডাউন দেখাবে</div>
+      </div>
+      <div id="ajReapplyWrap">
+        <label style="display:block; font-size:11px; color:#9cb0c9; margin-bottom:4px;">Re-apply কবে? (কত দিন পর)</label>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <input id="ajReapplyDate" type="date" style="flex:1; min-width:130px; padding:6px 8px; border-radius:8px; border:1px solid #304156; background:#1c2633; color:#e6edf5;" />
+          <input id="ajReapplyDays" type="number" min="1" value="30" style="width:70px; padding:6px 8px; border-radius:8px; border:1px solid #304156; background:#1c2633; color:#e6edf5;" />
+          <button type="button" class="aj-chip-btn" data-rd="15">15</button>
+          <button type="button" class="aj-chip-btn" data-rd="30">30</button>
+          <button type="button" class="aj-chip-btn" data-rd="90">90</button>
+        </div>
+        <div id="ajReapplyStatus" class="aj-mini-pill">তারিখ ও দিন দিলে Re-apply কাউন্টডাউন দেখাবে</div>
+      </div>
+    `;
+    (monSel.closest('div').parentElement || monSel.parentElement).appendChild(box);
+
+    const apOn = box.querySelector('#ajAppealOn');
+    const apOff = box.querySelector('#ajAppealOff');
+    const apWrap = box.querySelector('#ajAppealDateWrap');
+    const apDate = box.querySelector('#ajAppealDate');
+    const apSt = box.querySelector('#ajAppealStatus');
+    const reWrap = box.querySelector('#ajReapplyWrap');
+    const reDate = box.querySelector('#ajReapplyDate');
+    const reDays = box.querySelector('#ajReapplyDays');
+    const reSt = box.querySelector('#ajReapplyStatus');
+
+    const toggleMon = () => {
+      const val = (monSel.value || '').toLowerCase();
+      const txt = (monSel.options[monSel.selectedIndex]?.text || '').toLowerCase();
+      const show = val.includes('reus') || val.includes('demon') || txt.includes('রিইউজ') || txt.includes('ডিমনিটাইজ');
+      box.style.display = show ? 'block' : 'none';
+    };
+    monSel.addEventListener('change', toggleMon);
+    toggleMon();
+
+    apOn.addEventListener('click', () => {
+      apOn.classList.add('active'); apOff.classList.remove('active');
+      apWrap.style.display = 'block'; reWrap.style.display = 'none';
+    });
+    apOff.addEventListener('click', () => {
+      apOff.classList.add('active'); apOn.classList.remove('active');
+      apWrap.style.display = 'none'; reWrap.style.display = 'block';
+    });
+
+    apDate.addEventListener('change', () => {
+      if (!apDate.value) return;
+      const target = new Date(apDate.value).getTime() + 14 * 86400000;
+      apSt.textContent = 'Appeal Last Date • ' + fmtLeft(target, '✅ ১৪ দিন শেষ!');
+    });
+
+    const calcRe = () => {
+      if (!reDate.value) return;
+      const d = Number(reDays.value || 30);
+      const target = new Date(reDate.value).getTime() + d * 86400000;
+      reSt.textContent = `Re-apply (${d} দিন) • ` + fmtLeft(target, '✅ Re-apply করার সময় হয়েছে!');
+    };
+    reDate.addEventListener('change', calcRe);
+    reDays.addEventListener('input', calcRe);
+    box.querySelectorAll('[data-rd]').forEach(b => b.addEventListener('click', () => {
+      reDays.value = b.dataset.rd;
+      calcRe();
+    }));
+  }
+
+  /* ৪. মোবাইল ও ল্যাপটপে হোম শর্টকাট গ্রিড সমান করা */
+  function fixHomeGridResponsive() {
+    const grids = Array.from(document.querySelectorAll('div')).filter(d => {
+      const t = (d.textContent || '');
+      return t.includes('চ্যানেল') && t.includes('জিমেইল') && t.includes('অ্যাডসেন্স') && d.children.length >= 3 && d.children.length <= 10;
+    });
+    if (grids[0]) grids[0].classList.add('aj-responsive-grid');
+  }
+
+  function runAll() {
+    setupIpDaysOnly();
+    setup2faSecretKey();
+    setupReusedAppealAndReapply();
+    fixHomeGridResponsive();
+  }
+
+  const obs = new MutationObserver(() => setTimeout(runAll, 150));
+  obs.observe(document.body, { childList: true, subtree: true });
+  setTimeout(runAll, 300);
+})();
+</script>
