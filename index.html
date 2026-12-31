@@ -6099,3 +6099,504 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   setTimeout(runAll, 250);
 })();
 </script>
+<script>
+/* ===== FINAL MASTER ALL-IN-ONE FIX ===== */
+(function () {
+  const style = document.createElement('style');
+  style.id = 'ajUltimateMasterCSS';
+  style.textContent = `
+    .aj-vert-row {
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      width: 100% !important;
+      clear: both !important;
+      box-sizing: border-box !important;
+      padding: 9px 0 !important;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+      font-size: 13px !important;
+      line-height: 1.4 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    .aj-vert-row > *:first-child {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: inherit !important;
+      opacity: 0.78;
+      text-align: left !important;
+      white-space: nowrap !important;
+    }
+    .aj-vert-row > *:last-child {
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      text-align: right !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+    }
+    .aj-uniform-copy-btn {
+      padding: 3px 10px !important;
+      border-radius: 6px !important;
+      border: 1px solid rgba(148, 163, 184, 0.45) !important;
+      background: rgba(148, 163, 184, 0.15) !important;
+      color: inherit !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+      line-height: 1.3 !important;
+      white-space: nowrap !important;
+      transition: background 0.15s ease !important;
+    }
+    .aj-uniform-copy-btn:hover { background: rgba(148, 163, 184, 0.28) !important; }
+    .aj-uniform-copy-btn.copied {
+      background: #10b981 !important;
+      border-color: #10b981 !important;
+      color: #ffffff !important;
+    }
+    .aj-ot-badge-live {
+      padding: 2px 9px !important;
+      border-radius: 999px !important;
+      background: rgba(56, 189, 248, 0.16) !important;
+      color: #0284c7 !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      white-space: nowrap !important;
+    }
+    .aj-ot-date-muted {
+      font-size: 11px !important;
+      opacity: 0.72;
+      font-weight: 500 !important;
+    }
+    .aj-tog-btn {
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: transparent;
+      color: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .aj-tog-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  `;
+  document.head.appendChild(style);
+
+  function getLang() {
+    return localStorage.getItem('aj_yt_lang_mode_v1') || 'bn';
+  }
+
+  /* ===== সুপার ফাস্ট ইনস্ট্যান্ট কপি ফাংশন (০ সেকেন্ডে কাজ করে) ===== */
+  function instantCopy(text, btn) {
+    const clean = (text || '').trim();
+    if (!clean) return;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = clean;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(clean).catch(() => {});
+    }
+    if (btn) {
+      const orig = btn.dataset.ajOrigLabel || 'Copy';
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('copied');
+      clearTimeout(btn._ajCopyTimer);
+      btn._ajCopyTimer = setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1000);
+    }
+  }
+
+  /* ===== থিম সিঙ্ক: ওভারভিউ ও এডিটরের ভেতরে একসাথে একই কালার ===== */
+  function syncThemeAcrossApp() {
+    const bodyBg = getComputedStyle(document.body).backgroundColor;
+    const bodyColor = getComputedStyle(document.body).color;
+    document.querySelectorAll('[role="dialog"], .modal, form, .card').forEach(el => {
+      if (el.id === 'aj2faSecretBox') return;
+      el.style.backgroundColor = bodyBg;
+      el.style.color = bodyColor;
+    });
+  }
+
+  function findCard(keyword) {
+    const divs = Array.from(document.querySelectorAll('div')).filter(d => {
+      if (d.offsetParent === null || d.clientHeight < 60) return false;
+      const head = (d.firstElementChild?.textContent || '').trim();
+      return head.includes(keyword);
+    });
+    return divs[divs.length - 1] || null;
+  }
+
+  function findRow(root, keyword) {
+    return Array.from((root || document).querySelectorAll('div, tr')).find(el => {
+      if (el.children.length < 2 || el.children.length > 4) return false;
+      const first = (el.firstElementChild?.textContent || '').trim().toLowerCase();
+      return first.includes(keyword.toLowerCase());
+    }) || null;
+  }
+
+  function fmtLiveCountdown(targetMs, doneEn, doneBn) {
+    const isEn = getLang() === 'en';
+    const diff = targetMs - Date.now();
+    if (diff <= 0) return isEn ? doneEn : doneBn;
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    return isEn ? `⏳ ${d}d ${h}h ${m}m ${s}s` : `⏳ ${d} দিন ${h} ঘণ্টা ${m} মিনিট ${s} সেকেন্ড`;
+  }
+
+  /* ===== ১. এডিট ফর্ম থেকে আসল ইমেইল/পাসওয়ার্ড ও তারিখ সিঙ্ক + অপ্রয়োজনীয় ঘর হাইড ===== */
+  function syncInputsAndHideUnused() {
+    const eyeMap = JSON.parse(localStorage.getItem('aj_eye_cache_map') || '{}');
+
+    // অপ্রয়োজনীয় ঘর লুকিয়ে ফেলা
+    const hideTerms = ['additional note', 'facebook id', 'whatsapp id', 'whatsapp number', 'ip expire', 'expire date'];
+    document.querySelectorAll('label').forEach(l => {
+      const t = (l.textContent || '').trim().toLowerCase();
+      if (hideTerms.some(h => t.includes(h))) {
+        const row = l.closest('div');
+        if (row) row.style.display = 'none';
+      }
+    });
+
+    document.querySelectorAll('input').forEach(inp => {
+      const wrap = inp.closest('div')?.parentElement || inp.parentElement;
+      const lbl = (wrap?.querySelector('label')?.textContent || inp.placeholder || '').trim().toLowerCase();
+
+      if (inp.value && !inp.value.includes('••••') && inp.type !== 'date' && inp.type !== 'time' && inp.type !== 'number') {
+        if (lbl.includes('channel gmail')) eyeMap['channel gmail'] = inp.value;
+        else if (lbl.includes('gmail password')) eyeMap['gmail password'] = inp.value;
+        else if (lbl.includes('recovery number')) eyeMap['recovery number'] = inp.value;
+        else if (lbl.includes('recovery gmail')) eyeMap['recovery gmail'] = inp.value;
+        else if (lbl.includes('adsense gmail')) eyeMap['adsense gmail'] = inp.value;
+        else if (lbl.includes('adsense password')) eyeMap['adsense password'] = inp.value;
+        else if (lbl.includes('buyer ownership gmail') || lbl.includes('buyer primary owner') || lbl.includes('buyer gmail')) eyeMap['buyer ownership gmail'] = inp.value;
+        else if (lbl.includes('primary owner transfer for me') || lbl.includes('my owner gmail')) eyeMap['my owner gmail'] = inp.value;
+      }
+
+      if (lbl.includes('for me') && (inp.type === 'date' || inp.type === 'datetime-local') && inp.value) {
+        localStorage.setItem('aj_owner_me_iso', inp.value);
+      }
+      if ((lbl.includes('for buyer') || lbl.includes('sale start')) && (inp.type === 'date' || inp.type === 'datetime-local') && inp.value) {
+        localStorage.setItem('aj_owner_buyer_iso', inp.value);
+      }
+      if (lbl.includes('ip purchase') && inp.type === 'date' && inp.value) {
+        localStorage.setItem('aj_ip_purchase_date', inp.value);
+      }
+    });
+    localStorage.setItem('aj_eye_cache_map', JSON.stringify(eyeMap));
+  }
+
+  /* ===== ২. 2FA Secret Key (Passkey-এর নিচে) ও IP দিন লেখার ঘর ===== */
+  function setup2faAndIpInputs() {
+    const authLbl = Array.from(document.querySelectorAll('label')).find(l => /AUTHENTICATOR APP|অথেন্টিকেটর/i.test(l.textContent || ''));
+    if (authLbl && !document.getElementById('aj2faSecretBox')) {
+      const box = document.createElement('div');
+      box.id = 'aj2faSecretBox';
+      box.style.cssText = 'margin:8px 0; padding:10px; border-radius:10px; border:1px solid rgba(148,163,184,0.35);';
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <label style="font-size:11px; font-weight:700;">2FA Secret Key</label>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="aj2faOn" class="aj-tog-btn">On</button>
+            <button type="button" id="aj2faOff" class="aj-tog-btn active">Off</button>
+          </div>
+        </div>
+        <div id="aj2faInputWrap" style="display:none; margin-top:8px;">
+          <div style="display:flex; gap:6px;">
+            <input id="aj2faSecretVal" type="text" placeholder="BK5V TVQ7 D2RB..." style="flex:1; padding:7px 10px; border-radius:8px; border:1px solid rgba(148,163,184,0.4); background:transparent; color:inherit;" />
+            <button type="button" id="aj2faCopyBtn" class="aj-uniform-copy-btn" data-aj-orig-label="Copy">Copy</button>
+          </div>
+        </div>
+      `;
+      const passLbl = Array.from(document.querySelectorAll('label')).find(l => /PASSKEY|পাসকি/i.test(l.textContent || ''));
+      const anchor = (passLbl || authLbl).closest('div');
+      if (anchor) anchor.insertAdjacentElement('afterend', box);
+
+      const onBtn = box.querySelector('#aj2faOn'), offBtn = box.querySelector('#aj2faOff');
+      const wrap = box.querySelector('#aj2faInputWrap'), inp = box.querySelector('#aj2faSecretVal');
+      const copyBtn = box.querySelector('#aj2faCopyBtn');
+      const saved = localStorage.getItem('aj_2fa_secret_key') || '';
+      if (saved) inp.value = saved;
+
+      onBtn.onclick = () => { onBtn.classList.add('active'); offBtn.classList.remove('active'); wrap.style.display = 'block'; };
+      offBtn.onclick = () => { offBtn.classList.add('active'); onBtn.classList.remove('active'); wrap.style.display = 'none'; };
+      inp.oninput = () => localStorage.setItem('aj_2fa_secret_key', inp.value);
+      copyBtn.onclick = () => instantCopy(inp.value, copyBtn);
+    }
+
+    const ipLbl = Array.from(document.querySelectorAll('label')).find(l => /IP PURCHASE DATE|IP কেনার তারিখ/i.test(l.textContent || ''));
+    if (ipLbl && !document.getElementById('ajIpCleanDaysWrap')) {
+      const pInp = ipLbl.parentElement.querySelector('input[type="date"]');
+      const wrap = document.createElement('div');
+      wrap.id = 'ajIpCleanDaysWrap';
+      wrap.style.cssText = 'margin-top:8px;';
+      wrap.innerHTML = `<label style="display:block; font-size:11px; margin-bottom:4px;">IP-এর মেয়াদ (দিন সংখ্যা)</label><input id="ajIpCleanDaysNum" type="number" min="1" placeholder="যেমন: 30" style="width:120px; padding:6px 8px; border-radius:8px; border:1px solid rgba(148,163,184,0.4); background:transparent; color:inherit;" />`;
+      ipLbl.parentElement.appendChild(wrap);
+
+      const numInp = wrap.querySelector('#ajIpCleanDaysNum');
+      const savedDays = localStorage.getItem('aj_ip_valid_days') || '';
+      if (savedDays) numInp.value = savedDays;
+      const saveIp = () => {
+        if (numInp.value) localStorage.setItem('aj_ip_valid_days', numInp.value);
+        if (pInp && pInp.value) localStorage.setItem('aj_ip_purchase_date', pInp.value);
+      };
+      numInp.oninput = saveIp;
+      if (pInp) pInp.onchange = saveIp;
+    }
+  }
+
+  /* ===== ৩. সব জায়গায় ফাস্ট Copy বাটন + চোখ আইকন ফিক্স ===== */
+  function fixCopyAndEye() {
+    document.querySelectorAll('button').forEach(btn => {
+      const t = (btn.textContent || '').trim();
+      if ((t === '📋' || t === '📄' || t.includes('📋')) && !btn.dataset.ajFastCopy) {
+        btn.dataset.ajFastCopy = '1';
+        btn.dataset.ajOrigLabel = 'Copy';
+        btn.classList.add('aj-uniform-copy-btn');
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', () => {
+          const row = btn.closest('.aj-vert-row, div');
+          const lbl = (row?.firstElementChild?.textContent || '').trim().toLowerCase();
+          const eyeMap = JSON.parse(localStorage.getItem('aj_eye_cache_map') || '{}');
+          const txt = eyeMap[lbl] || (row?.lastElementChild?.textContent || '').replace(/Copy|Copied ✓/g, '').trim();
+          instantCopy(txt, btn);
+        });
+      }
+    });
+
+    document.querySelectorAll('button, span').forEach(btn => {
+      const t = (btn.textContent || '').trim();
+      if ((t === '👁' || t === '👁️' || t === '🙈') && !btn.dataset.ajEyeV3) {
+        btn.dataset.ajEyeV3 = '1';
+        btn.style.cursor = 'pointer';
+        btn.addEventListener('click', function (e) {
+          if (btn.closest('div')?.querySelector('input')) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const row = btn.closest('.aj-vert-row, div');
+          if (!row) return;
+          const lbl = (row.firstElementChild?.textContent || '').trim().toLowerCase();
+          const eyeMap = JSON.parse(localStorage.getItem('aj_eye_cache_map') || '{}');
+          const real = eyeMap[lbl] || '';
+
+          const valEl = row.querySelector('[data-real], [data-value], .masked-val') ||
+                        Array.from(row.lastElementChild?.children || []).find(el => (el.textContent || '').includes('••') || el.dataset.ajMask);
+          if (!valEl) return;
+
+          const finalReal = real || valEl.getAttribute('data-real') || valEl.getAttribute('data-value') || '';
+          if (valEl.dataset.ajShown === '1') {
+            valEl.textContent = valEl.dataset.ajMask || '••••••';
+            valEl.dataset.ajShown = '0';
+          } else if (finalReal) {
+            valEl.dataset.ajMask = valEl.textContent;
+            valEl.textContent = finalReal;
+            valEl.dataset.ajShown = '1';
+          }
+        });
+      }
+    });
+  }
+
+  /* ===== ৪. ওভারভিউ পেজ পুরোপুরি সাজানো ===== */
+  function polishOverview() {
+    /* ১) Channel Overview (Channel Link সবার ওপরে + Copy বাটন, সব লম্বালম্বি) */
+    const chCard = findCard('Channel Overview');
+    if (chCard) {
+      const linkRow = findRow(chCard, 'Channel Link');
+      if (linkRow && !linkRow.querySelector('.aj-uniform-copy-btn')) {
+        const cb = document.createElement('button');
+        cb.type = 'button';
+        cb.className = 'aj-uniform-copy-btn';
+        cb.dataset.ajOrigLabel = 'Copy';
+        cb.textContent = 'Copy';
+        cb.onclick = () => instantCopy((linkRow.lastElementChild?.textContent || '').replace(/Copy|Copied ✓/g, ''), cb);
+        linkRow.lastElementChild.appendChild(cb);
+      }
+
+      const order = ['Channel Link', 'Status', 'Strike', 'Strike 1', 'Strike 2', 'Strike 3', 'Warning', 'Community Guidelines Strike 1', 'Community Guidelines Strike 2', 'Community Guidelines Strike 3', 'Opening Date'];
+      const sl = Array.from(chCard.querySelectorAll('button, div')).find(b => /^(Show less|Show more)/.test((b.textContent || '').trim()));
+      const cont = (sl && sl.parentElement) ? sl.parentElement : chCard;
+      cont.style.display = 'flex';
+      cont.style.flexDirection = 'column';
+      order.forEach(lbl => {
+        const r = findRow(chCard, lbl);
+        if (r) {
+          r.classList.add('aj-vert-row');
+          if (sl && sl.parentElement === cont) cont.insertBefore(r, sl);
+        }
+      });
+    }
+
+    /* ২) Login & Security সঠিক সিরিয়াল + All Code Copy */
+    const secCard = findCard('Login & Security');
+    if (secCard) {
+      const sl = Array.from(secCard.querySelectorAll('button, div')).find(b => /^(Show less|Show more)/.test((b.textContent || '').trim()));
+      const cont = (sl && sl.parentElement) ? sl.parentElement : secCard;
+      cont.style.display = 'flex';
+      cont.style.flexDirection = 'column';
+
+      const secOrder = ['Channel Gmail', 'Gmail Password', 'Recovery Number', 'Recovery Gmail', '2-Step Verification', 'Authenticator App', 'Passkey', 'Backup Codes'];
+      secOrder.forEach(lbl => {
+        const r = findRow(secCard, lbl);
+        if (r) {
+          if (lbl !== 'Backup Codes') r.classList.add('aj-vert-row');
+          if (sl && sl.parentElement === cont) cont.insertBefore(r, sl);
+        }
+      });
+
+      // All Backup Codes Copy বাটন
+      const bkRow = Array.from(secCard.querySelectorAll('div, span, label')).find(el => (el.textContent || '').trim() === 'Backup Codes');
+      if (bkRow && !document.getElementById('ajAllBkCopyBtn')) {
+        const allBtn = document.createElement('button');
+        allBtn.id = 'ajAllBkCopyBtn';
+        allBtn.type = 'button';
+        allBtn.className = 'aj-uniform-copy-btn';
+        allBtn.dataset.ajOrigLabel = 'All Code Copy';
+        allBtn.textContent = 'All Code Copy';
+        allBtn.style.marginLeft = '10px';
+        allBtn.onclick = () => {
+          const codes = [];
+          secCard.querySelectorAll('div, span').forEach(el => {
+            const m = (el.textContent || '').trim().match(/^(\d{1,2})\s+(\d{4,8})$/);
+            if (m) codes.push(`${m[1]}. ${m[2]}`);
+          });
+          instantCopy(codes.join('\n'), allBtn);
+        };
+        bkRow.appendChild(allBtn);
+      }
+    }
+
+    /* ৩) Monetization & AdSense (Connected হাইড + Publisher ID পাশে একটিই Copy বাটন) */
+    const adsCard = findCard('Monetization & AdSense');
+    if (adsCard) {
+      const connRow = findRow(adsCard, 'AdSense Connected');
+      if (connRow) connRow.style.display = 'none';
+      const pubRow = findRow(adsCard, 'AdSense Publisher ID');
+      if (pubRow) {
+        pubRow.classList.add('aj-vert-row');
+        const oldBtns = pubRow.querySelectorAll('.aj-uniform-copy-btn');
+        if (oldBtns.length > 1) {
+          for (let i = 1; i < oldBtns.length; i++) oldBtns[i].remove();
+        }
+        if (oldBtns.length === 0) {
+          const cb = document.createElement('button');
+          cb.type = 'button';
+          cb.className = 'aj-uniform-copy-btn';
+          cb.dataset.ajOrigLabel = 'Copy';
+          cb.textContent = 'Copy';
+          cb.onclick = () => instantCopy((pubRow.lastElementChild?.textContent || '').replace(/Copy|Copied ✓/g, ''), cb);
+          pubRow.lastElementChild.appendChild(cb);
+        }
+      }
+    }
+
+    /* ৪) Channel Sale & Transfer (ডুপ্লিকেট বাদ + For Me & For Buyer লম্বালম্বি ৭ দিন কাউন্টডাউন) */
+    const saleCard = findCard('Channel Sale & Transfer');
+    if (saleCard) {
+      const sl = Array.from(saleCard.querySelectorAll('button, div')).find(b => /^(Show less|Show more)/.test((b.textContent || '').trim()));
+      const cont = (sl && sl.parentElement) ? sl.parentElement : saleCard;
+      cont.style.display = 'flex';
+      cont.style.flexDirection = 'column';
+
+      function upsertOt(id, label, isoKey, mailKey) {
+        let row = document.getElementById(id);
+        if (!row) {
+          row = document.createElement('div');
+          row.id = id;
+          row.className = 'aj-vert-row';
+          row.innerHTML = `<span>${label}</span><span><span class="aj-ot-date-muted"></span><span class="aj-ot-badge-live"></span></span>`;
+          if (sl && sl.parentElement === cont) cont.insertBefore(row, sl);
+          else cont.appendChild(row);
+        }
+        const eyeMap = JSON.parse(localStorage.getItem('aj_eye_cache_map') || '{}');
+        const mail = eyeMap[mailKey] || '';
+        const iso = localStorage.getItem(isoKey) || '';
+        row.querySelector('.aj-ot-date-muted').textContent = mail ? `${mail}` : '';
+        if (iso) {
+          const startMs = new Date(iso).getTime();
+          if (!isNaN(startMs)) {
+            row.querySelector('.aj-ot-badge-live').textContent = fmtLiveCountdown(startMs + 7 * 86400000, '✅ Complete', '✅ সময় শেষ');
+            return;
+          }
+        }
+        row.querySelector('.aj-ot-badge-live').textContent = getLang() === 'en' ? 'Set date & time' : 'সময় দিন';
+      }
+
+      upsertOt('ajOtRowForMe', 'Owner Transfer (For Me)', 'aj_owner_me_iso', 'my owner gmail');
+      upsertOt('ajOtRowForBuyer', 'Owner Transfer (For Buyer)', 'aj_owner_buyer_iso', 'buyer ownership gmail');
+
+      // পুরোনো ডুপ্লিকেট Owner Transfer লাইন হাইড
+      Array.from(saleCard.querySelectorAll('div')).forEach(el => {
+        if (el.id === 'ajOtRowForMe' || el.id === 'ajOtRowForBuyer') return;
+        const first = (el.firstElementChild?.textContent || '').trim().toLowerCase();
+        if (first === 'owner transfer (for me)' || first === 'owner transfer (for buyer)') {
+          el.style.display = 'none';
+        }
+      });
+    }
+
+    /* ৫) IP কাউন্টডাউন (৩০ দিন দিলে বরাবর ৩০ দিন থেকে কাউন্টডাউন) */
+    const ipCard = findCard('IP') || findCard('Proxy');
+    if (ipCard) {
+      const validDays = Number(localStorage.getItem('aj_ip_valid_days') || 0);
+      if (validDays > 0) {
+        let ipRow = document.getElementById('ajIpOverviewRow');
+        if (!ipRow) {
+          ipRow = document.createElement('div');
+          ipRow.id = 'ajIpOverviewRow';
+          ipRow.className = 'aj-vert-row';
+          ipRow.innerHTML = `<span>IP Validity (${validDays} Days)</span><span class="aj-ot-badge-live"></span>`;
+          ipCard.appendChild(ipRow);
+        }
+        const pDate = localStorage.getItem('aj_ip_purchase_date');
+        const start = pDate ? new Date(pDate + 'T00:00:00').getTime() : new Date().setHours(0, 0, 0, 0);
+        const exactTarget = start + validDays * 86400000;
+        ipRow.querySelector('.aj-ot-badge-live').textContent = fmtLiveCountdown(exactTarget, '❌ Expired', '❌ মেয়াদ শেষ');
+      }
+    }
+  }
+
+  function runAll() {
+    syncThemeAcrossApp();
+    syncInputsAndHideUnused();
+    setup2faAndIpInputs();
+    fixCopyAndEye();
+    polishOverview();
+  }
+
+  setInterval(() => {
+    const meIso = localStorage.getItem('aj_owner_me_iso');
+    const byIso = localStorage.getItem('aj_owner_buyer_iso');
+    const meEl = document.querySelector('#ajOtRowForMe .aj-ot-badge-live');
+    const byEl = document.querySelector('#ajOtRowForBuyer .aj-ot-badge-live');
+    if (meEl && meIso) meEl.textContent = fmtLiveCountdown(new Date(meIso).getTime() + 7 * 86400000, '✅ Complete', '✅ সময় শেষ');
+    if (byEl && byIso) byEl.textContent = fmtLiveCountdown(new Date(byIso).getTime() + 7 * 86400000, '✅ Complete', '✅ সময় শেষ');
+
+    const vDays = Number(localStorage.getItem('aj_ip_valid_days') || 0);
+    const ipEl = document.querySelector('#ajIpOverviewRow .aj-ot-badge-live');
+    if (ipEl && vDays > 0) {
+      const pDate = localStorage.getItem('aj_ip_purchase_date');
+      const start = pDate ? new Date(pDate + 'T00:00:00').getTime() : new Date().setHours(0, 0, 0, 0);
+      ipEl.textContent = fmtLiveCountdown(start + vDays * 86400000, '❌ Expired', '❌ মেয়াদ শেষ');
+    }
+  }, 1000);
+
+  const obs = new MutationObserver(() => setTimeout(runAll, 120));
+  obs.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('input', syncInputsAndHideUnused);
+  document.addEventListener('change', syncInputsAndHideUnused);
+  setTimeout(runAll, 250);
+})();
+</script>
