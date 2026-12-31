@@ -5096,3 +5096,121 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   setTimeout(runAll, 250);
 })();
 </script>
+<script>
+/* ===== Exact Overview Organizer (Channel Strike/Warning, AdSense Merge, Eye Icons, Owner Transfer 7-Day) ===== */
+(function () {
+  function findCardByTitle(keyword) {
+    const cards = Array.from(document.querySelectorAll('div')).filter(d => {
+      if (d.offsetParent === null || d.clientHeight < 60) return false;
+      const firstText = (d.firstElementChild ? d.firstElementChild.textContent : d.textContent) || '';
+      return firstText.includes(keyword);
+    });
+    return cards[cards.length - 1] || null;
+  }
+
+  function findRowByLabel(root, labelText) {
+    const rows = Array.from((root || document).querySelectorAll('div, tr, li')).filter(el => {
+      if (el.children.length < 2 || el.children.length > 4) return false;
+      const txt = (el.firstElementChild?.textContent || '').trim();
+      return txt.toLowerCase().includes(labelText.toLowerCase());
+    });
+    return rows[0] || null;
+  }
+
+  function organizeOverview() {
+    const chCard = findCardByTitle('Channel Overview');
+    const adsCard = findCardByTitle('Monetization & AdSense');
+    const saleCard = findCardByTitle('Channel Sale & Transfer');
+
+    // ১. Warning ও Community Guidelines Strike -> Channel Overview কার্ডে সরানো
+    if (chCard) {
+      const chBody = chCard.querySelector('.space-y-0, .divide-y') || chCard;
+      const openingRow = findRowByLabel(chCard, 'Opening Date');
+      ['Warning', 'Community Guidelines Strike 1', 'Community Guidelines Strike 2', 'Community Guidelines Strike 3'].forEach(lbl => {
+        const row = findRowByLabel(document, lbl);
+        if (row && !chCard.contains(row)) {
+          row.style.fontSize = '13px';
+          if (openingRow && openingRow.parentElement) {
+            openingRow.parentElement.insertBefore(row, openingRow);
+          } else {
+            chBody.appendChild(row);
+          }
+        }
+      });
+    }
+
+    // ২. AdSense Publisher ID ও AdSense Name -> Monetization & AdSense কার্ডে সরানো
+    if (adsCard) {
+      ['AdSense Publisher ID', 'AdSense Name'].forEach(lbl => {
+        const row = findRowByLabel(document, lbl);
+        if (row && !adsCard.contains(row)) {
+          const showLess = Array.from(adsCard.querySelectorAll('button, div')).find(b => (b.textContent || '').trim().includes('Show less'));
+          if (showLess && showLess.parentElement) {
+            showLess.parentElement.insertBefore(row, showLess);
+          } else {
+            adsCard.appendChild(row);
+          }
+        }
+      });
+
+      // ৩. দুটি AdSense change রো-কে একত্র করে "AdSense Changing Date" করা
+      const changeInRow = findRowByLabel(adsCard, 'AdSense change in');
+      const changeDateRow = findRowByLabel(adsCard, 'Change date (32 days)');
+      if (changeInRow && changeDateRow && !adsCard.dataset.ajMergedAds) {
+        adsCard.dataset.ajMergedAds = '1';
+        const countdownTxt = (changeInRow.lastElementChild?.textContent || '').trim();
+        const dateTxt = (changeDateRow.lastElementChild?.textContent || '').trim();
+        changeDateRow.firstElementChild.textContent = 'AdSense Changing Date';
+        changeDateRow.lastElementChild.innerHTML = `<span style="margin-right:8px;">${dateTxt}</span><span style="padding:2px 8px; border-radius:999px; background:#fef3c7; color:#b45309; font-size:12px; font-weight:700;">${countdownTxt}</span>`;
+        changeInRow.style.display = 'none';
+      }
+    }
+
+    // ৪. Channel Sale & Transfer -> ৭ দিনের Owner Transfer কাউন্টডাউন যোগ করা
+    if (saleCard && !saleCard.dataset.ajOtOverview) {
+      const saleStartRow = findRowByLabel(saleCard, 'Sale Start');
+      if (saleStartRow) {
+        saleCard.dataset.ajOtOverview = '1';
+        saleStartRow.firstElementChild.textContent = 'Owner Transfer (For Buyer)';
+        const dateStr = (saleStartRow.lastElementChild?.textContent || '').trim();
+        if (dateStr && !saleStartRow.querySelector('.aj-ot-badge')) {
+          const badge = document.createElement('span');
+          badge.className = 'aj-ot-badge';
+          badge.style.cssText = 'margin-left:8px; padding:2px 8px; border-radius:999px; background:rgba(56,189,248,0.15); color:#0284c7; font-size:11px; font-weight:700;';
+          badge.textContent = '⏳ 7d Countdown';
+          saleStartRow.lastElementChild.appendChild(badge);
+        }
+      }
+    }
+
+    // ৫. সবগুলো 👁️ চোখ আইকন ক্লিকেবল করা
+    document.querySelectorAll('button, span').forEach(btn => {
+      const t = (btn.textContent || '').trim();
+      if ((t === '👁' || t === '👁️' || t === '🙈') && !btn.dataset.ajEyeFixed) {
+        btn.dataset.ajEyeFixed = '1';
+        btn.style.cursor = 'pointer';
+        btn.addEventListener('click', function () {
+          const row = btn.closest('div');
+          if (!row) return;
+          const valEl = row.querySelector('[data-real], [data-value], .masked-val');
+          if (valEl) {
+            const real = valEl.getAttribute('data-real') || valEl.getAttribute('data-value') || '';
+            if (valEl.dataset.shown === '1') {
+              valEl.textContent = valEl.dataset.mask || '••••••';
+              valEl.dataset.shown = '0';
+            } else if (real) {
+              valEl.dataset.mask = valEl.textContent;
+              valEl.textContent = real;
+              valEl.dataset.shown = '1';
+            }
+          }
+        });
+      }
+    });
+  }
+
+  const obs = new MutationObserver(() => setTimeout(organizeOverview, 150));
+  obs.observe(document.body, { childList: true, subtree: true });
+  setTimeout(organizeOverview, 300);
+})();
+</script>
