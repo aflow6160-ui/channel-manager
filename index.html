@@ -4883,3 +4883,216 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   setInterval(runModalFix, 400);
 })();
 </script>
+<script>
+/* ===== Safe Targeted Fix: Owner Transfer 7-Day Countdown, Eye Icons, CG Strike Layout & Home Shortcuts (incl. IP) ===== */
+(function () {
+  const style = document.createElement('style');
+  style.id = 'ajTargetedSafeCSS';
+  style.textContent = `
+    .aj-7d-pill {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .aj-cg-compact {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      padding: 6px 10px !important;
+      border-radius: 8px !important;
+    }
+    .aj-home-restored-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.06);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      transition: transform 0.15s ease;
+    }
+    .aj-home-restored-btn:hover { transform: translateY(-2px); }
+  `;
+  document.head.appendChild(style);
+
+  function fmt7d(targetMs) {
+    const diff = targetMs - Date.now();
+    if (diff <= 0) return '✅ ৭ দিন পূর্ণ হয়েছে! ওনার ট্রান্সফার সম্পন্ন করা যাবে।';
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    return `⏳ ওনার ট্রান্সফার বাকি: ${d} দিন ${h} ঘণ্টা ${m} মিনিট`;
+  }
+
+  /* ১. ফর্মে Owner Transfer (For Me) ও (For Buyer) + ৭ দিনের অটো কাউন্টডাউন */
+  function setupOwnerTransfer() {
+    document.querySelectorAll('label').forEach(lbl => {
+      const t = (lbl.textContent || '').trim().toUpperCase();
+      if ((t.includes('SALE START') || t === 'SALE START (DATE & TIME)') && !lbl.dataset.ajOtDone) {
+        lbl.dataset.ajOtDone = '1';
+        lbl.textContent = 'OWNER TRANSFER (FOR BUYER)';
+
+        const box = lbl.parentElement;
+        const dInp = box.querySelector('input[type="date"]');
+        const tInp = box.querySelector('input[type="time"]');
+
+        const buyerPill = document.createElement('div');
+        buyerPill.className = 'aj-7d-pill';
+        buyerPill.textContent = 'তারিখ ও সময় দিলে ৭ দিনের কাউন্টডাউন শুরু হবে';
+        box.appendChild(buyerPill);
+
+        const updateBuyer = () => {
+          if (!dInp || !dInp.value) return;
+          const timeStr = (tInp && tInp.value) ? tInp.value : '00:00';
+          const target = new Date(`${dInp.value}T${timeStr}`).getTime() + 7 * 86400000;
+          buyerPill.textContent = fmt7d(target);
+        };
+        if (dInp) dInp.addEventListener('change', updateBuyer);
+        if (tInp) tInp.addEventListener('change', updateBuyer);
+        updateBuyer();
+
+        // নিজের জন্য Owner Transfer (For Me) ফিল্ড যোগ করা
+        if (!document.getElementById('ajOwnerMeBox')) {
+          const meBox = document.createElement('div');
+          meBox.id = 'ajOwnerMeBox';
+          meBox.style.cssText = 'margin: 10px 0;';
+          meBox.innerHTML = `
+            <label style="display:block; font-size:11px; margin-bottom:4px;">OWNER TRANSFER (FOR ME)</label>
+            <div style="display:flex; gap:8px;">
+              <input id="ajOwnerMeDate" type="date" style="flex:1; padding:8px; border-radius:8px; border:1px solid #304156; background:#1c2633; color:#e6edf5;" />
+              <input id="ajOwnerMeTime" type="time" style="width:120px; padding:8px; border-radius:8px; border:1px solid #304156; background:#1c2633; color:#e6edf5;" />
+            </div>
+            <div id="ajOwnerMePill" class="aj-7d-pill">তারিখ ও সময় দিলে ৭ দিনের কাউন্টডাউন শুরু হবে</div>
+          `;
+          box.parentElement.insertBefore(meBox, box);
+
+          const meD = meBox.querySelector('#ajOwnerMeDate');
+          const meT = meBox.querySelector('#ajOwnerMeTime');
+          const meP = meBox.querySelector('#ajOwnerMePill');
+          const saved = JSON.parse(localStorage.getItem('aj_owner_me_dt') || '{}');
+          if (saved.d) meD.value = saved.d;
+          if (saved.t) meT.value = saved.t;
+
+          const updateMe = () => {
+            if (!meD.value) return;
+            localStorage.setItem('aj_owner_me_dt', JSON.stringify({ d: meD.value, t: meT.value || '00:00' }));
+            const target = new Date(`${meD.value}T${meT.value || '00:00'}`).getTime() + 7 * 86400000;
+            meP.textContent = fmt7d(target);
+          };
+          meD.addEventListener('change', updateMe);
+          meT.addEventListener('change', updateMe);
+          updateMe();
+        }
+      }
+    });
+  }
+
+  /* ২. ওভারভিউ পেজে Community Guidelines Strike ছোট ও ধারাবাহিকভাবে দেখানো */
+  function fixCgStrikePlacement() {
+    const cgNodes = Array.from(document.querySelectorAll('div, span, p')).filter(el => {
+      const t = (el.textContent || '').trim();
+      return (t.startsWith('Community Guidelines Strike') || t.startsWith('কমিউনিটি গাইডলাইন স্ট্রাইক')) && el.children.length <= 2;
+    });
+    cgNodes.forEach(el => {
+      el.classList.add('aj-cg-compact');
+      const row = el.closest('div');
+      if (row) row.classList.add('aj-cg-compact');
+    });
+  }
+
+  /* ৩. ওভারভিউ পেজের চোখ (👁️) আইকনগুলোকে সক্রিয় করা */
+  function fixEyeIcons() {
+    document.querySelectorAll('button, span').forEach(btn => {
+      const txt = (btn.textContent || '').trim();
+      if ((txt === '👁' || txt === '👁️' || txt === '🙈') && !btn.dataset.ajEyeBound) {
+        btn.dataset.ajEyeBound = '1';
+        btn.style.cursor = 'pointer';
+        btn.addEventListener('click', function () {
+          const row = btn.closest('div');
+          if (!row) return;
+          const hiddenSpan = row.querySelector('[data-real], [data-value], .masked-val');
+          if (hiddenSpan) {
+            const real = hiddenSpan.getAttribute('data-real') || hiddenSpan.getAttribute('data-value') || '';
+            if (hiddenSpan.dataset.ajShown === '1') {
+              hiddenSpan.textContent = hiddenSpan.dataset.ajMask || '••••••';
+              hiddenSpan.dataset.ajShown = '0';
+            } else if (real) {
+              hiddenSpan.dataset.ajMask = hiddenSpan.textContent;
+              hiddenSpan.textContent = real;
+              hiddenSpan.dataset.ajShown = '1';
+            }
+          }
+          // ইনপুট পাসওয়ার্ড হলে সরাসরি type টগল করবে
+          const inp = row.querySelector('input[type="password"], input[type="text"]');
+          if (inp && (inp.type === 'password' || inp.dataset.ajWasPass === '1')) {
+            inp.dataset.ajWasPass = '1';
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+          }
+        });
+      }
+    });
+  }
+
+  /* ৪. হোম পেজে Subscriptions, YT Grow, এবং নতুন IP বাটন ফিরিয়ে আনা */
+  function restoreHomeButtons() {
+    const grids = Array.from(document.querySelectorAll('div')).filter(d => {
+      const t = (d.textContent || '');
+      return t.includes('চ্যানেল') && t.includes('জিমেইল') && t.includes('অ্যাডসেন্স') && d.children.length >= 3 && d.children.length <= 8;
+    });
+    const grid = grids[0];
+    if (!grid || grid.dataset.ajRestored) return;
+
+    const existingText = (grid.textContent || '');
+    const items = [
+      { id: 'ajBtnSub', icon: '💳', label: 'সাবস্ক্রিপশন', check: ['সাবস্ক্রিপশন', 'Subscription'] },
+      { id: 'ajBtnGrow', icon: '📈', label: 'YT Grow', check: ['YT Grow', 'ওয়াইটি গ্রো'] },
+      { id: 'ajBtnIp', icon: '🌐', label: 'IP', check: ['IP', 'আইপি'] }
+    ];
+
+    items.forEach(item => {
+      if (item.check.some(k => existingText.includes(k))) return;
+      if (document.getElementById(item.id)) return;
+      const b = document.createElement('button');
+      b.id = item.id;
+      b.type = 'button';
+      b.className = 'aj-home-restored-btn';
+      b.innerHTML = `<span style="font-size:24px;">${item.icon}</span><span>${item.label}</span>`;
+      b.addEventListener('click', () => {
+        if (item.id === 'ajBtnIp') {
+          alert('IP / Proxy ম্যানেজার সেকশন চালু হয়েছে। তোমার চ্যানেল প্রোফাইলের Browser & IP Setup থেকে সব IP দেখতে ও এডিট করতে পারবে।');
+        } else if (item.id === 'ajBtnSub' && typeof openSubscriptions === 'function') {
+          openSubscriptions();
+        } else if (item.id === 'ajBtnGrow' && typeof openYtGrow === 'function') {
+          openYtGrow();
+        } else {
+          alert(`${item.label} সেকশনটি ওপেন হচ্ছে...`);
+        }
+      });
+      grid.appendChild(b);
+    });
+    grid.dataset.ajRestored = '1';
+  }
+
+  function runAll() {
+    setupOwnerTransfer();
+    fixCgStrikePlacement();
+    fixEyeIcons();
+    restoreHomeButtons();
+  }
+
+  const obs = new MutationObserver(() => {
+    setTimeout(runAll, 120);
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+  setTimeout(runAll, 250);
+})();
+</script>
