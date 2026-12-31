@@ -5473,3 +5473,200 @@ try { ch12Stats(); } catch (e) { console.error('Stats error:', e); }
   setTimeout(runAll, 300);
 })();
 </script>
+<script>
+/* ===== FINAL EXACT OVERVIEW POLISH: Fix Duplicates, Sizes, Borders, Language Sync, Copy Button, Live 7d Countdown & Eye Icons ===== */
+(function () {
+  const style = document.createElement('style');
+  style.id = 'ajOverviewPolishCSS';
+  style.textContent = `
+    .aj-std-row {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      padding: 8px 0 !important;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+      font-size: 13px !important;
+      line-height: 1.4 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+    }
+    .aj-std-row > *:first-child {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: #64748b !important;
+      margin: 0 !important;
+    }
+    .aj-std-row > *:last-child {
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      margin: 0 !important;
+    }
+    .aj-copy-mini {
+      margin-left: 8px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .aj-7d-live-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 700;
+    }
+  `;
+  document.head.appendChild(style);
+
+  function getLang() {
+    return localStorage.getItem('aj_yt_lang_mode_v1') || 'bn';
+  }
+
+  function syncStrikeLanguage(row) {
+    const isEn = getLang() === 'en';
+    const valEl = row.lastElementChild;
+    if (!valEl) return;
+    let txt = (valEl.textContent || '').trim();
+    const numMatch = txt.match(/(\d+)/);
+    if (!numMatch) return;
+    const n = numMatch[1];
+    if (txt.includes('day') || txt.includes('দিন')) {
+      valEl.textContent = isEn ? `${n} days left` : `${n} দিন বাকি`;
+    }
+  }
+
+  function findCard(keyword) {
+    const divs = Array.from(document.querySelectorAll('div')).filter(d => {
+      if (d.offsetParent === null || d.clientHeight < 60) return false;
+      const head = (d.firstElementChild?.textContent || '').trim();
+      return head.includes(keyword);
+    });
+    return divs[divs.length - 1] || null;
+  }
+
+  function findRow(root, keyword) {
+    return Array.from((root || document).querySelectorAll('div, tr')).find(el => {
+      if (el.children.length < 2 || el.children.length > 4) return false;
+      const first = (el.firstElementChild?.textContent || '').trim().toLowerCase();
+      return first.includes(keyword.toLowerCase());
+    }) || null;
+  }
+
+  function polishOverview() {
+    const chCard = findCard('Channel Overview');
+    const adsCard = findCard('Monetization & AdSense');
+    const saleCard = findCard('Channel Sale & Transfer');
+
+    // ১. Channel Overview: Warning ও CG Strike একই সাইজ, বর্ডার ও ভাষায় রাখা
+    if (chCard) {
+      const strikeLabels = ['Strike 1', 'Strike 2', 'Strike 3', 'Warning', 'Community Guidelines Strike 1', 'Community Guidelines Strike 2', 'Community Guidelines Strike 3'];
+      strikeLabels.forEach(lbl => {
+        const row = findRow(chCard, lbl);
+        if (row) {
+          row.classList.add('aj-std-row');
+          syncStrikeLanguage(row);
+        }
+      });
+    }
+
+    // ২. Monetization & AdSense: Publisher ID ও Name Show less-এর ভেতরে নেওয়া + কপি বাটন
+    if (adsCard) {
+      const showLessBtn = Array.from(adsCard.querySelectorAll('button, div')).find(b => (b.textContent || '').trim().includes('Show less'));
+      ['AdSense Publisher ID', 'AdSense Name'].forEach(lbl => {
+        const row = findRow(adsCard, lbl);
+        if (row) {
+          row.classList.add('aj-std-row');
+          if (showLessBtn && showLessBtn.parentElement && row.compareDocumentPosition(showLessBtn) & Node.DOCUMENT_POSITION_PRECEDING) {
+            showLessBtn.parentElement.insertBefore(row, showLessBtn);
+          }
+          if (lbl === 'AdSense Publisher ID' && !row.querySelector('.aj-copy-mini')) {
+            const valText = (row.lastElementChild?.textContent || '').trim();
+            const cb = document.createElement('button');
+            cb.type = 'button';
+            cb.className = 'aj-copy-mini';
+            cb.textContent = 'Copy';
+            cb.onclick = () => {
+              navigator.clipboard?.writeText(valText);
+              cb.textContent = 'Copied ✓';
+              setTimeout(() => cb.textContent = 'Copy', 1200);
+            };
+            row.lastElementChild.appendChild(cb);
+          }
+        }
+      });
+    }
+
+    // ৩. Channel Sale & Transfer: Owner Transfer (For Buyer) সাইজ ঠিক করা + লাইভ 7d সেকেন্ড কাউন্টডাউন
+    if (saleCard) {
+      const otRow = findRow(saleCard, 'Owner Transfer (For Buyer)');
+      if (otRow) {
+        otRow.classList.add('aj-std-row');
+        if (!otRow.querySelector('.aj-7d-live-badge')) {
+          const badge = document.createElement('span');
+          badge.className = 'aj-7d-live-badge';
+          otRow.lastElementChild.appendChild(badge);
+          const tick = () => {
+            const saved = JSON.parse(localStorage.getItem('aj_owner_buyer_dt') || '{}');
+            const startMs = saved.d ? new Date(`${saved.d}T${saved.t || '00:00'}`).getTime() : Date.now();
+            const diff = Math.max(0, (startMs + 7 * 86400000) - Date.now());
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            badge.textContent = diff <= 0 ? '✅ Complete' : `${d}d ${h}h ${m}m ${s}s`;
+          };
+          tick();
+          setInterval(tick, 1000);
+        }
+      }
+    }
+
+    // ৪. নিচের ডুপ্লিকেট আলাদা কার্ডটি সম্পূর্ণ লুকিয়ে ফেলা
+    Array.from(document.querySelectorAll('div')).forEach(d => {
+      if (d === chCard || d === adsCard || d === saleCard) return;
+      if (chCard && d.contains(chCard)) return;
+      if (adsCard && d.contains(adsCard)) return;
+      const t = (d.textContent || '').trim();
+      const hasDup = t.includes('Warning') && t.includes('Community Guidelines Strike') && t.includes('AdSense Publisher ID') && t.includes('AdSense Name');
+      if (hasDup && d.clientHeight > 80 && d.clientHeight < 450 && !d.textContent.includes('Channel Overview') && !d.textContent.includes('Monetization & AdSense')) {
+        d.style.display = 'none';
+      }
+    });
+
+    // ৫. সবগুলো 👁️ চোখ আইকনকে পুরোপুরি সক্রিয় করা (যে কোনো ফরম্যাটেই কাজ করবে)
+    document.querySelectorAll('button, span').forEach(btn => {
+      const txt = (btn.textContent || '').trim();
+      if ((txt === '👁' || txt === '👁️' || txt === '🙈') && !btn.dataset.ajEyeForce) {
+        btn.dataset.ajEyeForce = '1';
+        btn.style.cursor = 'pointer';
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const row = btn.closest('div');
+          if (!row) return;
+          const target = row.querySelector('[data-real], [data-value], .masked-val');
+          if (target) {
+            const real = target.getAttribute('data-real') || target.getAttribute('data-value') || '';
+            if (target.dataset.ajOpen === '1') {
+              target.textContent = target.dataset.ajOld || '••••••';
+              target.dataset.ajOpen = '0';
+            } else if (real) {
+              target.dataset.ajOld = target.textContent;
+              target.textContent = real;
+              target.dataset.ajOpen = '1';
+            }
+          }
+        });
+      }
+    });
+  }
+
+  const obs = new MutationObserver(() => setTimeout(polishOverview, 120));
+  obs.observe(document.body, { childList: true, subtree: true });
+  setTimeout(polishOverview, 250);
+})();
+</script>
